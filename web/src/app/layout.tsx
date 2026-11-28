@@ -154,7 +154,9 @@ export function AppLayout() {
   const isOnline = readinessQuery.isSuccess && readinessQuery.data.status === "ready";
   const isHomeRoute = location.pathname === "/";
   const isContentManagerRoute = location.pathname.startsWith("/content-manager");
-  const hideTopHeader = isHomeRoute || isContentManagerRoute;
+  const isMediaLibraryRoute = location.pathname.startsWith("/media-library");
+  const isFullBleedSubnavRoute = isContentManagerRoute || isMediaLibraryRoute;
+  const hideTopHeader = isHomeRoute || isFullBleedSubnavRoute;
   const initials = getInitials(user?.firstname, user?.lastname, user?.email);
 
   return (
@@ -394,7 +396,7 @@ export function AppLayout() {
         <main
           className={cn(
             "flex-1",
-            isContentManagerRoute
+            isFullBleedSubnavRoute
               ? "p-0"
               : isHomeRoute
                 ? "px-8 py-9 lg:px-12"
@@ -403,7 +405,7 @@ export function AppLayout() {
         >
           <div
             className={cn(
-              isContentManagerRoute
+              isFullBleedSubnavRoute
                 ? "w-full"
                 : isHomeRoute
                   ? "mx-auto max-w-[1360px]"
