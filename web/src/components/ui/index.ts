@@ -2,6 +2,7 @@ export * from "./badge";
 export * from "./button";
 export * from "./card";
 export * from "./checkbox";
+export * from "./confirm-dialog";
 export * from "./data-table";
 export * from "./dialog";
 export * from "./dropdown-menu";

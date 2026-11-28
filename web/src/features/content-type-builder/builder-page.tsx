@@ -17,6 +17,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Accessibility,
+  AlertCircle,
   AlignLeft,
   ArrowDown,
   ArrowLeft,
@@ -108,7 +109,15 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Checkbox, Dialog, DialogContent, Select, Switch, useToast } from "@/components/ui";
+import {
+  Checkbox,
+  ConfirmDialog,
+  Dialog,
+  DialogContent,
+  Select,
+  Switch,
+  useToast,
+} from "@/components/ui";
 import { Tooltip } from "@/components/ui/tooltip";
 import {
   api,
@@ -326,15 +335,6 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
     renderGlyph: () => <Link2 className="h-3.5 w-3.5" />,
   },
   {
-    choice: "richtext",
-    title: "Rich text (Markdown)",
-    description: "The classic rich text editor",
-    badgeBg: "bg-[#eaf5ff]",
-    badgeBorder: "border-[#bae0ff]",
-    badgeText: "text-[#0c75af]",
-    renderGlyph: () => <FileText className="h-3.5 w-3.5" />,
-  },
-  {
     choice: "uid",
     title: "UID",
     description: "Unique identifier",
@@ -343,6 +343,15 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
     badgeText: "text-[#0c75af]",
     hideInComponent: true,
     renderGlyph: () => <KeyRound className="h-3.5 w-3.5" />,
+  },
+  {
+    choice: "richtext",
+    title: "Rich text (Markdown)",
+    description: "The classic rich text editor",
+    badgeBg: "bg-[#eaf5ff]",
+    badgeBorder: "border-[#bae0ff]",
+    badgeText: "text-[#0c75af]",
+    renderGlyph: () => <FileText className="h-3.5 w-3.5" />,
   },
   {
     choice: "component",
@@ -364,6 +373,28 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
     renderGlyph: () => <InfinityIcon className="h-3.5 w-3.5" />,
   },
 ];
+
+function SchemaKindBadge({ kind }: { kind: ContentKind }) {
+  if (kind === "collectionType") {
+    return (
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#4945ff] text-[10px] font-bold tracking-tight text-white italic">
+        CT
+      </span>
+    );
+  }
+  if (kind === "singleType") {
+    return (
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#0c75af] text-[10px] font-bold tracking-tight text-white italic">
+        ST
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] text-[#666687]">
+      <Wrench className="h-3.5 w-3.5" />
+    </span>
+  );
+}
 
 const RELATION_TYPES: { value: RelationKind; label: string }[] = [
   { value: "manyToOne", label: "Many-to-One (belongs to)" },
@@ -544,6 +575,86 @@ function FieldTypeBadge({ fieldType }: { fieldType: FieldType }) {
         </span>
       );
   }
+}
+
+type PendingFieldDelete =
+  | {
+      kind: "schema-field";
+      fieldIndex: number;
+      fieldName: string;
+      schemaDisplayName: string;
+    }
+  | {
+      kind: "component-field";
+      compUid: string;
+      fieldIndex: number;
+      fieldName: string;
+      schemaDisplayName: string;
+    }
+  | {
+      kind: "dz-component";
+      dzFieldIndex: number;
+      dzFieldName: string;
+      compUid: string;
+      compDisplayName: string;
+      isLastComponent: boolean;
+    };
+
+function removeFieldAttributeFromSchema(
+  schema: ContentTypeSchema,
+  fieldIndex: number,
+): ContentTypeSchema {
+  const targetField = schema.fields[fieldIndex];
+  if (!targetField) return schema;
+  const deletedName = targetField.name;
+
+  const remainingFields = schema.fields
+    .filter((_, idx) => idx !== fieldIndex)
+    .map((f) => {
+      let nextField = f;
+      if (f.validation?.targetField === deletedName) {
+        nextField = {
+          ...nextField,
+          validation: { ...nextField.validation, targetField: undefined },
+        };
+      }
+      if (f.validation?.conditions?.visible?.field === deletedName) {
+        nextField = {
+          ...nextField,
+          validation: { ...nextField.validation, conditions: undefined },
+        };
+      }
+      return nextField;
+    });
+
+  let nextOptions = schema.options;
+  if (nextOptions && typeof nextOptions === "object" && "contentManagerView" in nextOptions) {
+    const rawView = (nextOptions.contentManagerView ?? {}) as Record<string, unknown>;
+    const nextView: Record<string, unknown> = { ...rawView };
+    if (Array.isArray(rawView.displayedFields)) {
+      nextView.displayedFields = rawView.displayedFields.filter((n) => n !== deletedName);
+    }
+    if (rawView.entryTitle === deletedName) {
+      nextView.entryTitle =
+        remainingFields.find((f) => f.fieldType === "string" || f.fieldType === "uid")?.name ??
+        "id";
+    }
+    if (rawView.fieldLabels && typeof rawView.fieldLabels === "object") {
+      const nextLabels = { ...(rawView.fieldLabels as Record<string, string>) };
+      delete nextLabels[deletedName];
+      nextView.fieldLabels = nextLabels;
+    }
+    nextOptions = {
+      ...nextOptions,
+      contentManagerView: nextView,
+    };
+  }
+
+  return {
+    ...schema,
+    fields: remainingFields,
+    options: nextOptions,
+  };
 }
 
 // ============================================================================
@@ -1022,10 +1133,17 @@ export function ContentTypeBuilderPage() {
   const [createSingular, setCreateSingular] = useState("");
   const [createPlural, setCreatePlural] = useState("");
   const [createCategory, setCreateCategory] = useState("");
+  const [createFolder, setCreateFolder] = useState("");
+  const [folderDropdownOpen, setFolderDropdownOpen] = useState(false);
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [createIcon, setCreateIcon] = useState("layers");
   const [createDraftPub, setCreateDraftPub] = useState(true);
   const [createI18n, setCreateI18n] = useState(false);
+
+  // Unsaved modal close confirmation popup state (Screenshot 5)
+  const [discardCloseTarget, setDiscardCloseTarget] = useState<
+    "create" | "edit" | "wizard" | null
+  >(null);
 
   // Post-component-creation continuation (when creating a component from inside a field or DZ wizard)
   const [pendingAttachDzFieldIdx, setPendingAttachDzFieldIdx] = useState<number | null>(null);
@@ -1037,11 +1155,29 @@ export function ContentTypeBuilderPage() {
     setCreateSingular("");
     setCreatePlural("");
     setCreateCategory("");
+    setCreateFolder("");
     setCreateIcon("layers");
     setCreateDraftPub(true);
     setCreateI18n(false);
     setPendingAttachDzFieldIdx(attachToDzIdx);
     setCreateModalOpen(true);
+  };
+
+  const isCreateModalDirty =
+    Boolean(createDisplayName.trim()) ||
+    Boolean(createSingular.trim()) ||
+    Boolean(createPlural.trim()) ||
+    Boolean(createCategory.trim()) ||
+    Boolean(createFolder.trim()) ||
+    !createDraftPub ||
+    createI18n;
+
+  const requestCloseCreateModal = () => {
+    if (isCreateModalDirty) {
+      setDiscardCloseTarget("create");
+    } else {
+      setCreateModalOpen(false);
+    }
   };
 
   const handleCreateDisplayName = (val: string) => {
@@ -1072,6 +1208,7 @@ export function ContentTypeBuilderPage() {
         icon: createIcon,
         draftAndPublish: createKind === "component" ? false : createDraftPub,
         i18nEnabled: createKind === "component" ? false : createI18n,
+        options: createFolder.trim() ? { folder: createFolder.trim() } : undefined,
         fields: [],
       });
     },
@@ -1079,6 +1216,20 @@ export function ContentTypeBuilderPage() {
       queryClient.invalidateQueries({ queryKey: ["schemas-catalog"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
       setCreateModalOpen(false);
+
+      if (createFolder.trim() && createKind !== "component") {
+        const key = createKind === "collectionType" ? "collection" : "single";
+        const nextFolders = {
+          ...customFolders,
+          [key]: Array.from(new Set([...customFolders[key], createFolder.trim()])),
+        };
+        setCustomFolders(nextFolders);
+        try {
+          localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(nextFolders));
+        } catch {
+          // ignore
+        }
+      }
 
       if (created.category) {
         setExpandedCategories((prev) => new Set(prev).add(created.category!.toLowerCase()));
@@ -1126,7 +1277,84 @@ export function ContentTypeBuilderPage() {
   // ==========================================================================
 
   const [editSchemaOpen, setEditSchemaOpen] = useState(false);
+  const [deleteSchemaConfirmOpen, setDeleteSchemaConfirmOpen] = useState(false);
   const [editSchemaTab, setEditSchemaTab] = useState<"basic" | "advanced">("basic");
+  const [editDisplayName, setEditDisplayName] = useState("");
+  const [editFolder, setEditFolder] = useState("");
+  const [editFolderDropdownOpen, setEditFolderDropdownOpen] = useState(false);
+  const [editKind, setEditKind] = useState<ContentKind>("collectionType");
+  const [editDraftPub, setEditDraftPub] = useState(true);
+  const [editI18n, setEditI18n] = useState(false);
+  const [editInitialSnap, setEditInitialSnap] = useState("");
+
+  const openEditSchemaModal = (initialTab: "basic" | "advanced" = "basic") => {
+    if (!draft) return;
+    const savedFolder =
+      typeof draft.options?.folder === "string" ? draft.options.folder : "";
+    setEditSchemaTab(initialTab);
+    setEditDisplayName(draft.displayName);
+    setEditFolder(savedFolder);
+    setEditKind(draft.kind);
+    setEditDraftPub(draft.draftAndPublish);
+    setEditI18n(draft.i18nEnabled);
+    setEditInitialSnap(
+      JSON.stringify({
+        displayName: draft.displayName,
+        folder: savedFolder,
+        kind: draft.kind,
+        draftAndPublish: draft.draftAndPublish,
+        i18nEnabled: draft.i18nEnabled,
+      }),
+    );
+    setEditSchemaOpen(true);
+  };
+
+  const isEditModalDirty =
+    editSchemaOpen &&
+    JSON.stringify({
+      displayName: editDisplayName,
+      folder: editFolder,
+      kind: editKind,
+      draftAndPublish: editDraftPub,
+      i18nEnabled: editI18n,
+    }) !== editInitialSnap;
+
+  const requestCloseEditModal = () => {
+    if (isEditModalDirty) {
+      setDiscardCloseTarget("edit");
+    } else {
+      setEditSchemaOpen(false);
+    }
+  };
+
+  const commitEditSchemaModal = () => {
+    if (!draft) return;
+    if (editFolder.trim() && draft.kind !== "component") {
+      const key = editKind === "singleType" ? "single" : "collection";
+      const nextFolders = {
+        ...customFolders,
+        [key]: Array.from(new Set([...customFolders[key], editFolder.trim()])),
+      };
+      setCustomFolders(nextFolders);
+      try {
+        localStorage.setItem(FOLDERS_STORAGE_KEY, JSON.stringify(nextFolders));
+      } catch {
+        // ignore
+      }
+    }
+    updateDraftWithHistory({
+      ...draft,
+      displayName: editDisplayName.trim() || draft.displayName,
+      kind: draft.kind === "component" ? "component" : editKind,
+      draftAndPublish: draft.kind === "component" ? false : editDraftPub,
+      i18nEnabled: draft.kind === "component" ? false : editI18n,
+      options: {
+        ...(draft.options ?? {}),
+        ...(editFolder.trim() ? { folder: editFolder.trim() } : { folder: undefined }),
+      },
+    });
+    setEditSchemaOpen(false);
+  };
 
   const [folderModalKind, setFolderModalKind] = useState<"collection" | "single" | null>(null);
   const [newFolderName, setNewFolderName] = useState("");
@@ -1558,26 +1786,146 @@ export function ContentTypeBuilderPage() {
     setWizardOpen(false);
   };
 
-  // Inline Dynamic Zone & Component field handlers
+  // Field / attribute delete confirmation popup state & mutation
+  const [pendingFieldDelete, setPendingFieldDelete] = useState<PendingFieldDelete | null>(null);
+
+  const syncUpdatedSchemaIntoCatalog = (saved: ContentTypeSchema) => {
+    queryClient.setQueryData<{
+      contentTypes: ContentTypeSchema[];
+      components: ContentTypeSchema[];
+    }>(["schemas-catalog"], (old) => {
+      if (!old) return old;
+      if (saved.kind === "component") {
+        return {
+          ...old,
+          components: old.components.map((c) => (c.uid === saved.uid ? saved : c)),
+        };
+      }
+      return {
+        ...old,
+        contentTypes: old.contentTypes.map((ct) => (ct.uid === saved.uid ? saved : ct)),
+      };
+    });
+  };
+
+  const confirmDeleteFieldMut = useMutation({
+    mutationFn: async (target: PendingFieldDelete) => {
+      if (target.kind === "component-field") {
+        const comp = effectiveComponents.find((c) => c.uid === target.compUid);
+        if (!comp) throw new Error("Component schema not found");
+        const updatedComp = removeFieldAttributeFromSchema(comp, target.fieldIndex);
+        const savedComp = await api.updateSchema(updatedComp.uid, updatedComp);
+        let savedParent: ContentTypeSchema | null = null;
+        if (draft && isMainDirty) {
+          savedParent = await api.updateSchema(draft.uid, draft);
+        }
+        return { kind: target.kind, savedSchema: savedComp, savedParent, label: target.fieldName };
+      }
+
+      if (!draft) throw new Error("No active content-type schema selected");
+
+      // Persist any unsaved inline component schemas first so component references validate cleanly
+      for (const dirtyComp of Object.values(dirtyComponents)) {
+        const savedDirtyComp = await api.updateSchema(dirtyComp.uid, dirtyComp);
+        syncUpdatedSchemaIntoCatalog(savedDirtyComp);
+      }
+
+      let updatedDraft: ContentTypeSchema;
+      if (target.kind === "schema-field") {
+        updatedDraft = removeFieldAttributeFromSchema(draft, target.fieldIndex);
+      } else {
+        // Removing a component from a Dynamic Zone
+        if (target.isLastComponent) {
+          updatedDraft = removeFieldAttributeFromSchema(draft, target.dzFieldIndex);
+        } else {
+          const nextFields = structuredClone(draft.fields);
+          const dz = nextFields[target.dzFieldIndex];
+          if (dz?.component?.components) {
+            dz.component.components = dz.component.components.filter(
+              (u) => u !== target.compUid,
+            );
+          }
+          updatedDraft = { ...draft, fields: nextFields };
+        }
+      }
+
+      const savedSchema = await api.updateSchema(updatedDraft.uid, updatedDraft);
+      return {
+        kind: target.kind,
+        savedSchema,
+        savedParent: null as ContentTypeSchema | null,
+        label: target.kind === "dz-component" ? target.compDisplayName : target.fieldName,
+      };
+    },
+    onSuccess: ({ kind, savedSchema, savedParent, label }) => {
+      syncUpdatedSchemaIntoCatalog(savedSchema);
+      if (savedParent) {
+        syncUpdatedSchemaIntoCatalog(savedParent);
+        setDraft(structuredClone(savedParent));
+      }
+      if (kind === "component-field") {
+        setDirtyComponents((prev) => {
+          if (!(savedSchema.uid in prev)) return prev;
+          const next = { ...prev };
+          delete next[savedSchema.uid];
+          return next;
+        });
+      } else {
+        setDraft(structuredClone(savedSchema));
+        setDirtyComponents({});
+        setUndoStack([]);
+        setRedoStack([]);
+      }
+      setPendingFieldDelete(null);
+      queryClient.invalidateQueries({ queryKey: ["schemas-catalog"] });
+      if (selectedUid) {
+        queryClient.invalidateQueries({ queryKey: ["schema-inspection", selectedUid] });
+      }
+      pushToast({
+        title:
+          kind === "dz-component"
+            ? `Removed "${label}" component`
+            : `Deleted "${label}" attribute`,
+        tone: "success",
+      });
+    },
+    onError: (e: Error) => {
+      pushToast({
+        title: "Failed to delete field attribute",
+        description: e.message,
+        tone: "error",
+      });
+    },
+  });
+
+  // Inline Dynamic Zone & Component field handlers (open delete confirmation popup)
   const handleRemoveDzComponent = (fieldIdx: number, compUid: string) => {
     if (!draft) return;
-    const nextFields = structuredClone(draft.fields);
-    const dz = nextFields[fieldIdx];
-    if (!dz?.component?.components) return;
-    dz.component.components = dz.component.components.filter((u) => u !== compUid);
-    updateDraftWithHistory({ ...draft, fields: nextFields });
+    const dz = draft.fields[fieldIdx];
+    const assigned = dz?.component?.components ?? [];
+    if (!dz || !assigned.includes(compUid)) return;
+    const comp = effectiveComponents.find((c) => c.uid === compUid);
+    setPendingFieldDelete({
+      kind: "dz-component",
+      dzFieldIndex: fieldIdx,
+      dzFieldName: dz.name,
+      compUid,
+      compDisplayName: comp?.displayName ?? compUid,
+      isLastComponent: assigned.length <= 1,
+    });
   };
 
   const handleDeleteNestedComponentField = (compUid: string, cfIdx: number) => {
     const comp = effectiveComponents.find((c) => c.uid === compUid);
-    if (!comp) return;
-    setDirtyComponents((prev) => ({
-      ...prev,
-      [compUid]: {
-        ...comp,
-        fields: comp.fields.filter((_, i) => i !== cfIdx),
-      },
-    }));
+    const cf = comp?.fields[cfIdx];
+    if (!comp || !cf) return;
+    setPendingFieldDelete({
+      kind: "component-field",
+      compUid,
+      fieldIndex: cfIdx,
+      fieldName: cf.name,
+      schemaDisplayName: comp.displayName,
+    });
   };
 
   const handleDragEndMainFields = (ev: DragEndEvent) => {
@@ -2064,10 +2412,7 @@ export function ContentTypeBuilderPage() {
                     >
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditSchemaTab("advanced");
-                          setEditSchemaOpen(true);
-                        }}
+                        onClick={() => openEditSchemaModal("advanced")}
                         aria-label="Internationalization settings"
                         className={cn(
                           "inline-flex h-9 w-9 items-center justify-center rounded-[4px] border bg-white transition-colors cursor-pointer",
@@ -2100,10 +2445,7 @@ export function ContentTypeBuilderPage() {
                   {/* Edit Schema Button */}
                   <button
                     type="button"
-                    onClick={() => {
-                      setEditSchemaTab("basic");
-                      setEditSchemaOpen(true);
-                    }}
+                    onClick={() => openEditSchemaModal("basic")}
                     className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5 text-[#32324d]" />
@@ -2193,9 +2535,11 @@ export function ContentTypeBuilderPage() {
                               openEditExistingField(draft.uid, draft.displayName, idx, field)
                             }
                             onDeleteField={() => {
-                              updateDraftWithHistory({
-                                ...draft,
-                                fields: draft.fields.filter((_, i) => i !== idx),
+                              setPendingFieldDelete({
+                                kind: "schema-field",
+                                fieldIndex: idx,
+                                fieldName: field.name,
+                                schemaDisplayName: draft.displayName,
                               });
                             }}
                           />
@@ -2231,10 +2575,16 @@ export function ContentTypeBuilderPage() {
 
       {/* =================================================================== */}
       {/* MODAL A: Create Collection-Type / Single-Type / Component           */}
-      {/* (Matches Screenshots 4 & 5 pixel-for-pixel)                         */}
+      {/* (Matches Screenshots 1, 2, 4 & 5 pixel-for-pixel)                   */}
       {/* =================================================================== */}
-      <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
+      <Dialog
+        open={createModalOpen}
+        onOpenChange={(open) => {
+          if (!open) requestCloseCreateModal();
+        }}
+      >
         <DialogContent
+          hideHeader
           title={
             createKind === "component"
               ? "Create a component"
@@ -2244,12 +2594,10 @@ export function ContentTypeBuilderPage() {
           }
           className="max-w-[760px] p-0 overflow-hidden"
         >
-          {/* Custom Strapi Modal Header */}
-          <div className="-mx-5 -mt-5 mb-0 flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
+          {/* Custom Strapi Modal Header with CT / ST / Component Badge */}
+          <div className="flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] text-[#666687]">
-                <Wrench className="h-3.5 w-3.5" />
-              </span>
+              <SchemaKindBadge kind={createKind} />
               <span className="text-[14px] font-bold text-[#32324d]">
                 {createKind === "component"
                   ? "Create a component"
@@ -2260,8 +2608,9 @@ export function ContentTypeBuilderPage() {
             </div>
             <button
               type="button"
-              onClick={() => setCreateModalOpen(false)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#eaeaef] text-[#666687] hover:bg-[#f6f6f9] cursor-pointer"
+              onClick={requestCloseCreateModal}
+              aria-label="Close modal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -2273,10 +2622,10 @@ export function ContentTypeBuilderPage() {
               if (createDisplayName.trim()) createSchemaMut.mutate();
             }}
           >
-            <div className="px-7 py-6">
+            <div className="px-8 py-7">
               {/* Configurations Header + BASIC SETTINGS / ADVANCED SETTINGS Tabs */}
-              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eaeaef] pb-0">
-                <div className="pb-3">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eaeaef]">
+                <div className="pb-3.5">
                   <h3 className="text-[18px] font-bold text-[#32324d]">Configurations</h3>
                   <p className="mt-0.5 text-xs text-[#666687]">A type for modeling data</p>
                 </div>
@@ -2286,7 +2635,7 @@ export function ContentTypeBuilderPage() {
                     type="button"
                     onClick={() => setCreateTab("basic")}
                     className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                      "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       createTab === "basic"
                         ? "text-[#4945ff]"
                         : "text-[#666687] hover:text-[#32324d]",
@@ -2302,7 +2651,7 @@ export function ContentTypeBuilderPage() {
                     type="button"
                     onClick={() => setCreateTab("advanced")}
                     className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                      "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       createTab === "advanced"
                         ? "text-[#4945ff]"
                         : "text-[#666687] hover:text-[#32324d]",
@@ -2317,7 +2666,7 @@ export function ContentTypeBuilderPage() {
               </div>
 
               {createTab === "basic" ? (
-                <div className="mt-5 space-y-5">
+                <div className="mt-6 space-y-5">
                   {createKind === "component" ? (
                     <>
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -2335,7 +2684,7 @@ export function ContentTypeBuilderPage() {
                           />
                         </div>
 
-                        {/* Category Creatable Combobox (matches Screenshots 4 & 5) */}
+                        {/* Category Creatable Combobox */}
                         <div className="relative">
                           <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
                             Select a category or enter a name to create a new one
@@ -2382,7 +2731,7 @@ export function ContentTypeBuilderPage() {
                         </div>
                       </div>
 
-                      {/* Searchable / Scrollable Icon Grid (Screenshots 4 & 5) */}
+                      {/* Icon Grid */}
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
                           Icon
@@ -2410,8 +2759,11 @@ export function ContentTypeBuilderPage() {
                       </div>
                     </>
                   ) : (
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
+                    /* Exact 2x2 Grid matching Screenshot 1:
+                       Row 1: Display name (left) | API ID (Singular) + helper (right)
+                       Row 2: Select a folder or enter a value to create a new one (left) | API ID (Plural) (right) */
+                    <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
+                      <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
                           Display name
                         </label>
@@ -2419,10 +2771,9 @@ export function ContentTypeBuilderPage() {
                           type="text"
                           required
                           autoFocus
-                          placeholder={createKind === "singleType" ? "About" : "Article"}
                           value={createDisplayName}
                           onChange={(e) => handleCreateDisplayName(e.target.value)}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
                         />
                       </div>
 
@@ -2435,11 +2786,57 @@ export function ContentTypeBuilderPage() {
                           required
                           value={createSingular}
                           onChange={(e) => setCreateSingular(slugify(e.target.value))}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
                         />
-                        <p className="mt-1 text-[11px] text-[#666687]">
-                          The UID is used to generate the API routes and database tables
+                        <p className="mt-1.5 text-[12px] leading-snug text-[#666687]">
+                          The UID is used to generate the API routes and databases tables/collections
                         </p>
+                      </div>
+
+                      <div className="relative">
+                        <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                          Select a folder or enter a value to create a new one
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="text"
+                            value={createFolder}
+                            onFocus={() => setFolderDropdownOpen(true)}
+                            onBlur={() => setTimeout(() => setFolderDropdownOpen(false), 150)}
+                            onChange={(e) => {
+                              setCreateFolder(e.target.value);
+                              setFolderDropdownOpen(true);
+                            }}
+                            placeholder="Select or enter a value"
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                          />
+                          <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
+                        </div>
+                        {folderDropdownOpen &&
+                          (createKind === "collectionType"
+                            ? customFolders.collection
+                            : customFolders.single
+                          ).length > 0 && (
+                            <div className="absolute right-0 left-0 z-50 mt-1 max-h-36 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white p-1 shadow-lg">
+                              {(createKind === "collectionType"
+                                ? customFolders.collection
+                                : customFolders.single
+                              ).map((fld) => (
+                                <button
+                                  key={fld}
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setCreateFolder(fld);
+                                    setFolderDropdownOpen(false);
+                                  }}
+                                  className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                >
+                                  {fld}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                       </div>
 
                       <div>
@@ -2451,60 +2848,59 @@ export function ContentTypeBuilderPage() {
                           required
                           value={createPlural}
                           onChange={(e) => setCreatePlural(slugify(e.target.value))}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
                         />
                       </div>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="mt-5 space-y-4">
+                /* Exact Side-by-Side Unboxed Checkboxes matching Screenshot 2 */
+                <div className="mt-6 py-2">
                   {createKind === "component" ? (
-                    <p className="py-6 text-xs text-[#666687]">
+                    <p className="py-4 text-xs text-[#666687]">
                       Components automatically inherit Draft &amp; Publish and localization behavior from the parent content-type.
                     </p>
                   ) : (
-                    <>
-                      <label className="flex cursor-pointer items-start gap-3 rounded-[4px] border border-[#eaeaef] p-3.5">
-                        <Checkbox
-                          checked={createDraftPub}
-                          onCheckedChange={(v) => setCreateDraftPub(Boolean(v))}
-                          className="mt-0.5 border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
-                        />
-                        <div>
-                          <div className="text-xs font-bold text-[#32324d]">Draft &amp; publish</div>
-                          <p className="mt-0.5 text-xs text-[#666687]">
-                            Write a draft version of each entry before publishing it live
-                          </p>
-                        </div>
-                      </label>
+                    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                      <div>
+                        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#32324d]">
+                          <Checkbox
+                            checked={createDraftPub}
+                            onCheckedChange={(v) => setCreateDraftPub(Boolean(v))}
+                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          />
+                          <span>Draft &amp; publish</span>
+                        </label>
+                        <p className="mt-2 text-xs leading-relaxed text-[#666687]">
+                          Allows writing a draft version of an entry, before it is published
+                        </p>
+                      </div>
 
-                      <label className="flex cursor-pointer items-start gap-3 rounded-[4px] border border-[#eaeaef] p-3.5">
-                        <Checkbox
-                          checked={createI18n}
-                          onCheckedChange={(v) => setCreateI18n(Boolean(v))}
-                          className="mt-0.5 border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
-                        />
-                        <div>
-                          <div className="text-xs font-bold text-[#32324d]">
-                            Internationalization
-                          </div>
-                          <p className="mt-0.5 text-xs text-[#666687]">
-                            Allow translating an entry into different locales
-                          </p>
-                        </div>
-                      </label>
-                    </>
+                      <div>
+                        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#32324d]">
+                          <Checkbox
+                            checked={createI18n}
+                            onCheckedChange={(v) => setCreateI18n(Boolean(v))}
+                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          />
+                          <span>Internationalization</span>
+                        </label>
+                        <p className="mt-2 text-xs leading-relaxed text-[#666687]">
+                          Allows translating an entry into different languages
+                        </p>
+                      </div>
+                    </div>
                   )}
                 </div>
               )}
             </div>
 
             {/* Modal Footer: Cancel (left) | Continue (right lavender button) */}
-            <div className="-mx-5 -mb-5 flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/60 px-7 py-4">
+            <div className="flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/80 px-8 py-4">
               <button
                 type="button"
-                onClick={() => setCreateModalOpen(false)}
+                onClick={requestCloseCreateModal}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
                 Cancel
@@ -2512,7 +2908,7 @@ export function ContentTypeBuilderPage() {
 
               <button
                 type="submit"
-                disabled={!createDisplayName.trim() || createSchemaMut.isPending}
+                disabled={createSchemaMut.isPending}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] disabled:opacity-50 cursor-pointer"
               >
                 {createSchemaMut.isPending ? "Creating..." : "Continue"}
@@ -2524,15 +2920,27 @@ export function ContentTypeBuilderPage() {
 
       {/* =================================================================== */}
       {/* MODAL B: Multi-Step Field Selector & Configuration Wizard           */}
-      {/* (Matches Screenshots 6, 7, 8, 9, 10 pixel-for-pixel)                */}
+      {/* (Matches Screenshot 4 & earlier screenshots pixel-for-pixel)        */}
       {/* =================================================================== */}
-      <Dialog open={wizardOpen} onOpenChange={setWizardOpen}>
+      <Dialog
+        open={wizardOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            if (wizardStep !== "palette" && Boolean(fName.trim()) && editingFieldIdx === null) {
+              setDiscardCloseTarget("wizard");
+            } else {
+              setWizardOpen(false);
+            }
+          }
+        }}
+      >
         <DialogContent
+          hideHeader
           title={fieldTargetHeaderLabel || "Select a field"}
           className="max-w-[780px] p-0 overflow-hidden"
         >
-          {/* Custom Strapi Wizard Top Header */}
-          <div className="-mx-5 -mt-5 mb-0 flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
+          {/* Custom Strapi Wizard Top Header with ST / CT / Component Badge */}
+          <div className="flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
             <div className="flex items-center gap-2.5">
               {wizardStep !== "palette" && editingFieldIdx === null && (
                 <button
@@ -2548,9 +2956,7 @@ export function ContentTypeBuilderPage() {
               )}
 
               {wizardStep === "palette" ? (
-                <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] text-[#666687]">
-                  <Wrench className="h-3.5 w-3.5" />
-                </span>
+                <SchemaKindBadge kind={targetSchemaForWizard?.kind ?? "collectionType"} />
               ) : (
                 <FieldTypeBadge fieldType={fSubType} />
               )}
@@ -2562,20 +2968,31 @@ export function ContentTypeBuilderPage() {
 
             <button
               type="button"
-              onClick={() => setWizardOpen(false)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#eaeaef] text-[#666687] hover:bg-[#f6f6f9] cursor-pointer"
+              onClick={() => {
+                if (wizardStep !== "palette" && Boolean(fName.trim()) && editingFieldIdx === null) {
+                  setDiscardCloseTarget("wizard");
+                } else {
+                  setWizardOpen(false);
+                }
+              }}
+              aria-label="Close modal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* STEP 1: Field Type Palette (Screenshots 6 & 7) */}
+          {/* STEP 1: Field Type Palette (Screenshot 4) */}
           {wizardStep === "palette" && (
-            <div className="px-7 py-6">
+            <div className="px-8 py-6">
               <div className="flex items-end justify-between border-b border-[#eaeaef]">
-                <h3 className="pb-3 text-[18px] font-bold text-[#32324d]">
+                <h3 className="pb-3.5 text-[18px] font-bold text-[#32324d]">
                   Select a field for your{" "}
-                  {targetSchemaForWizard?.kind === "component" ? "component" : "content type"}
+                  {targetSchemaForWizard?.kind === "component"
+                    ? "component"
+                    : targetSchemaForWizard?.kind === "singleType"
+                      ? "single type"
+                      : "collection type"}
                 </h3>
 
                 <div className="flex items-center gap-6">
@@ -2583,7 +3000,7 @@ export function ContentTypeBuilderPage() {
                     type="button"
                     onClick={() => setPaletteTab("default")}
                     className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                      "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       paletteTab === "default"
                         ? "text-[#4945ff]"
                         : "text-[#666687] hover:text-[#32324d]",
@@ -2599,7 +3016,7 @@ export function ContentTypeBuilderPage() {
                     type="button"
                     onClick={() => setPaletteTab("custom")}
                     className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                      "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       paletteTab === "custom"
                         ? "text-[#4945ff]"
                         : "text-[#666687] hover:text-[#32324d]",
@@ -2614,33 +3031,71 @@ export function ContentTypeBuilderPage() {
               </div>
 
               {paletteTab === "default" ? (
-                <div className="mt-5 grid max-h-[62vh] grid-cols-1 gap-3 overflow-y-auto pr-1 sm:grid-cols-2">
-                  {DEFAULT_FIELD_CARDS.filter(
-                    (c) =>
-                      !(targetSchemaForWizard?.kind === "component" && c.hideInComponent),
-                  ).map((card) => (
-                    <button
-                      key={card.choice}
-                      type="button"
-                      onClick={() => selectPaletteCard(card.choice)}
-                      className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#d9d8ff] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
-                    >
-                      <span
-                        className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border",
-                          card.badgeBg,
-                          card.badgeBorder,
-                          card.badgeText,
-                        )}
+                <div className="mt-5 max-h-[66vh] space-y-5 overflow-y-auto pr-1">
+                  {/* Scalar & Reference Fields Grid */}
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {DEFAULT_FIELD_CARDS.filter(
+                      (c) =>
+                        c.choice !== "component" &&
+                        c.choice !== "dynamiczone" &&
+                        !(targetSchemaForWizard?.kind === "component" && c.hideInComponent),
+                    ).map((card) => (
+                      <button
+                        key={card.choice}
+                        type="button"
+                        onClick={() => selectPaletteCard(card.choice)}
+                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#d9d8ff] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
                       >
-                        {card.renderGlyph()}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#32324d]">{card.title}</div>
-                        <div className="truncate text-xs text-[#666687]">{card.description}</div>
-                      </div>
-                    </button>
-                  ))}
+                        <span
+                          className={cn(
+                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border",
+                            card.badgeBg,
+                            card.badgeBorder,
+                            card.badgeText,
+                          )}
+                        >
+                          {card.renderGlyph()}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-bold text-[#32324d]">{card.title}</div>
+                          <div className="truncate text-xs text-[#666687]">{card.description}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Subtle Horizontal Divider + Structural Fields (Component & Dynamic zone) matching Screenshot 4 */}
+                  <div className="h-px bg-[#f0f0f5]" />
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {DEFAULT_FIELD_CARDS.filter(
+                      (c) =>
+                        (c.choice === "component" || c.choice === "dynamiczone") &&
+                        !(targetSchemaForWizard?.kind === "component" && c.hideInComponent),
+                    ).map((card) => (
+                      <button
+                        key={card.choice}
+                        type="button"
+                        onClick={() => selectPaletteCard(card.choice)}
+                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#d9d8ff] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
+                      >
+                        <span
+                          className={cn(
+                            "flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border",
+                            card.badgeBg,
+                            card.badgeBorder,
+                            card.badgeText,
+                          )}
+                        >
+                          {card.renderGlyph()}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-bold text-[#32324d]">{card.title}</div>
+                          <div className="truncate text-xs text-[#666687]">{card.description}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 /* CUSTOM Tab Empty State (Screenshot 7) */
@@ -3390,10 +3845,16 @@ export function ContentTypeBuilderPage() {
               </div>
 
               {/* Wizard Footer */}
-              <div className="-mx-5 -mb-5 flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/60 px-7 py-4">
+              <div className="flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/80 px-8 py-4">
                 <button
                   type="button"
-                  onClick={() => setWizardOpen(false)}
+                  onClick={() => {
+                    if (Boolean(fName.trim()) && editingFieldIdx === null) {
+                      setDiscardCloseTarget("wizard");
+                    } else {
+                      setWizardOpen(false);
+                    }
+                  }}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
                 >
                   Cancel
@@ -3490,7 +3951,7 @@ export function ContentTypeBuilderPage() {
                 )}
               </div>
 
-              <div className="-mx-5 -mb-5 flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/60 px-7 py-4">
+              <div className="flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/80 px-8 py-4">
                 <button
                   type="button"
                   onClick={() => setWizardOpen(false)}
@@ -3513,178 +3974,473 @@ export function ContentTypeBuilderPage() {
 
       {/* =================================================================== */}
       {/* MODAL C: Edit Active Schema ("Edit" button in header)               */}
+      {/* (Matches Screenshot 3 pixel-for-pixel!)                             */}
       {/* =================================================================== */}
-      <Dialog open={editSchemaOpen} onOpenChange={setEditSchemaOpen}>
+      <Dialog
+        open={editSchemaOpen}
+        onOpenChange={(open) => {
+          if (!open) requestCloseEditModal();
+        }}
+      >
         {draft && (
           <DialogContent
+            hideHeader
             title={`Edit ${draft.displayName}`}
-            className="max-w-[640px] p-0 overflow-hidden"
+            className="max-w-[760px] p-0 overflow-hidden"
           >
-            <div className="-mx-5 -mt-5 mb-0 flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
+            {/* Header with CT / ST / Component Badge */}
+            <div className="flex items-center justify-between border-b border-[#eaeaef] px-6 py-4">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] text-[#666687]">
-                  <Pencil className="h-3.5 w-3.5" />
-                </span>
+                <SchemaKindBadge kind={draft.kind} />
                 <span className="text-[14px] font-bold text-[#32324d]">
                   Edit {draft.displayName}
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => setEditSchemaOpen(false)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#eaeaef] text-[#666687] hover:bg-[#f6f6f9] cursor-pointer"
+                onClick={requestCloseEditModal}
+                aria-label="Close modal"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="px-7 py-6">
-              <div className="flex items-end justify-between border-b border-[#eaeaef]">
-                <h3 className="pb-3 text-[16px] font-bold text-[#32324d]">Settings</h3>
-                <div className="flex items-center gap-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                commitEditSchemaModal();
+              }}
+            >
+              <div className="px-8 py-7">
+                {/* Configurations + BASIC SETTINGS / ADVANCED SETTINGS Tabs */}
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eaeaef]">
+                  <div className="pb-3.5">
+                    <h3 className="text-[18px] font-bold text-[#32324d]">Configurations</h3>
+                    <p className="mt-0.5 text-xs text-[#666687]">A type for modeling data</p>
+                  </div>
+
+                  <div className="flex items-center gap-6">
+                    <button
+                      type="button"
+                      onClick={() => setEditSchemaTab("basic")}
+                      className={cn(
+                        "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                        editSchemaTab === "basic"
+                          ? "text-[#4945ff]"
+                          : "text-[#666687] hover:text-[#32324d]",
+                      )}
+                    >
+                      Basic settings
+                      {editSchemaTab === "basic" && (
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditSchemaTab("advanced")}
+                      className={cn(
+                        "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
+                        editSchemaTab === "advanced"
+                          ? "text-[#4945ff]"
+                          : "text-[#666687] hover:text-[#32324d]",
+                      )}
+                    >
+                      Advanced settings
+                      {editSchemaTab === "advanced" && (
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {editSchemaTab === "basic" ? (
+                  <div className="mt-6 space-y-5">
+                    {draft.kind === "component" ? (
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                            Display name
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={editDisplayName}
+                            onChange={(e) => setEditDisplayName(e.target.value)}
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                            Category
+                          </label>
+                          <input
+                            type="text"
+                            disabled
+                            value={draft.category ?? "shared"}
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-3.5 text-[13px] text-[#666687]"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {/* 2x2 Grid matching Screenshot 3 */}
+                        <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                              Display name
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={editDisplayName}
+                              onChange={(e) => setEditDisplayName(e.target.value)}
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                              API ID (Singular)
+                            </label>
+                            <input
+                              type="text"
+                              disabled
+                              value={draft.singularName}
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-3.5 text-[13px] text-[#666687]"
+                            />
+                            <p className="mt-1.5 text-[12px] leading-snug text-[#666687]">
+                              The UID is used to generate the API routes and databases
+                              tables/collections
+                            </p>
+                          </div>
+
+                          <div className="relative">
+                            <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                              Select a folder or enter a value to create a new one
+                            </label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                value={editFolder}
+                                onFocus={() => setEditFolderDropdownOpen(true)}
+                                onBlur={() =>
+                                  setTimeout(() => setEditFolderDropdownOpen(false), 150)
+                                }
+                                onChange={(e) => {
+                                  setEditFolder(e.target.value);
+                                  setEditFolderDropdownOpen(true);
+                                }}
+                                placeholder="Select or enter a value"
+                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                              />
+                              <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
+                            </div>
+                            {editFolderDropdownOpen &&
+                              (editKind === "singleType"
+                                ? customFolders.single
+                                : customFolders.collection
+                              ).length > 0 && (
+                                <div className="absolute right-0 left-0 z-50 mt-1 max-h-36 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white p-1 shadow-lg">
+                                  {(editKind === "singleType"
+                                    ? customFolders.single
+                                    : customFolders.collection
+                                  ).map((fld) => (
+                                    <button
+                                      key={fld}
+                                      type="button"
+                                      onMouseDown={(e) => {
+                                        e.preventDefault();
+                                        setEditFolder(fld);
+                                        setEditFolderDropdownOpen(false);
+                                      }}
+                                      className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                    >
+                                      {fld}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+
+                          <div>
+                            <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                              API ID (Plural)
+                            </label>
+                            <input
+                              type="text"
+                              disabled
+                              value={draft.pluralName}
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-3.5 text-[13px] text-[#666687]"
+                            />
+                            <p className="mt-1.5 text-[12px] text-[#666687]">Pluralized API ID</p>
+                          </div>
+                        </div>
+
+                        {/* Type Radio Cards (Collection Type vs Single Type) matching Screenshot 3 */}
+                        <div>
+                          <div className="mb-2 text-xs font-bold text-[#32324d]">Type</div>
+                          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <button
+                              type="button"
+                              onClick={() => setEditKind("collectionType")}
+                              className={cn(
+                                "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
+                                editKind === "collectionType"
+                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white",
+                                  editKind === "collectionType"
+                                    ? "border-[#4945ff]"
+                                    : "border-[#c0c0cf]",
+                                )}
+                              >
+                                {editKind === "collectionType" && (
+                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                )}
+                              </span>
+                              <div>
+                                <div
+                                  className={cn(
+                                    "text-[13px] font-bold",
+                                    editKind === "collectionType"
+                                      ? "text-[#4945ff]"
+                                      : "text-[#32324d]",
+                                  )}
+                                >
+                                  Collection Type
+                                </div>
+                                <p className="mt-1 text-xs leading-relaxed text-[#666687]">
+                                  Best for multiple instances like articles, products, comments,
+                                  etc.
+                                </p>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setEditKind("singleType")}
+                              className={cn(
+                                "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
+                                editKind === "singleType"
+                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white",
+                                  editKind === "singleType"
+                                    ? "border-[#4945ff]"
+                                    : "border-[#c0c0cf]",
+                                )}
+                              >
+                                {editKind === "singleType" && (
+                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                )}
+                              </span>
+                              <div>
+                                <div
+                                  className={cn(
+                                    "text-[13px] font-bold",
+                                    editKind === "singleType"
+                                      ? "text-[#4945ff]"
+                                      : "text-[#32324d]",
+                                  )}
+                                >
+                                  Single Type
+                                </div>
+                                <p className="mt-1 text-xs leading-relaxed text-[#666687]">
+                                  Best for single instance like about us, homepage, etc.
+                                </p>
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  /* Side-by-Side Checkboxes matching Screenshot 2 */
+                  <div className="mt-6 py-2">
+                    {draft.kind === "component" ? (
+                      <p className="py-4 text-xs text-[#666687]">
+                        Component UID: <code className="font-mono">{draft.uid}</code>
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+                        <div>
+                          <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#32324d]">
+                            <Checkbox
+                              checked={editDraftPub}
+                              onCheckedChange={(v) => setEditDraftPub(Boolean(v))}
+                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            />
+                            <span>Draft &amp; publish</span>
+                          </label>
+                          <p className="mt-2 text-xs leading-relaxed text-[#666687]">
+                            Allows writing a draft version of an entry, before it is published
+                          </p>
+                        </div>
+
+                        <div>
+                          <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-medium text-[#32324d]">
+                            <Checkbox
+                              checked={editI18n}
+                              onCheckedChange={(v) => setEditI18n(Boolean(v))}
+                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            />
+                            <span>Internationalization</span>
+                          </label>
+                          <p className="mt-2 text-xs leading-relaxed text-[#666687]">
+                            Allows translating an entry into different languages
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer: Cancel (left) | Solid Red Delete + Solid Blue Finish (right) matching Screenshot 3 */}
+              <div className="flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/80 px-8 py-4">
+                <button
+                  type="button"
+                  onClick={requestCloseEditModal}
+                  className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
+                >
+                  Cancel
+                </button>
+
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => setEditSchemaTab("basic")}
-                    className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
-                      editSchemaTab === "basic" ? "text-[#4945ff]" : "text-[#666687]",
-                    )}
+                    disabled={deleteSchemaMut.isPending}
+                    onClick={() => setDeleteSchemaConfirmOpen(true)}
+                    className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#d02b20] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#b72b1a] disabled:opacity-50 cursor-pointer"
                   >
-                    Basic settings
-                    {editSchemaTab === "basic" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
-                    )}
+                    Delete
                   </button>
+
                   <button
-                    type="button"
-                    onClick={() => setEditSchemaTab("advanced")}
-                    className={cn(
-                      "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
-                      editSchemaTab === "advanced" ? "text-[#4945ff]" : "text-[#666687]",
-                    )}
+                    type="submit"
+                    className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#271fe0] cursor-pointer"
                   >
-                    Advanced settings
-                    {editSchemaTab === "advanced" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
-                    )}
+                    Finish
                   </button>
                 </div>
               </div>
-
-              {editSchemaTab === "basic" ? (
-                <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                      Display name
-                    </label>
-                    <input
-                      type="text"
-                      value={draft.displayName}
-                      onChange={(e) =>
-                        updateDraftWithHistory({ ...draft, displayName: e.target.value })
-                      }
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] px-3.5 text-[13px] text-[#32324d]"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                      UID (read-only)
-                    </label>
-                    <input
-                      type="text"
-                      disabled
-                      value={draft.uid}
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] px-3.5 font-mono text-xs text-[#666687]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                      Description
-                    </label>
-                    <input
-                      type="text"
-                      value={draft.description ?? ""}
-                      onChange={(e) =>
-                        updateDraftWithHistory({ ...draft, description: e.target.value })
-                      }
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] px-3.5 text-[13px] text-[#32324d]"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 space-y-3">
-                  {draft.kind === "component" ? (
-                    <p className="py-4 text-xs text-[#666687]">
-                      Component UID: <code className="font-mono">{draft.uid}</code>
-                    </p>
-                  ) : (
-                    <>
-                      <label className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[#eaeaef] p-3.5 text-xs">
-                        <div>
-                          <div className="font-bold text-[#32324d]">Draft &amp; publish</div>
-                          <div className="text-[#666687]">
-                            Write a draft version before publishing live
-                          </div>
-                        </div>
-                        <Switch
-                          checked={draft.draftAndPublish}
-                          onCheckedChange={(v) =>
-                            updateDraftWithHistory({ ...draft, draftAndPublish: v })
-                          }
-                        />
-                      </label>
-                      <label className="flex cursor-pointer items-center justify-between rounded-[4px] border border-[#eaeaef] p-3.5 text-xs">
-                        <div>
-                          <div className="font-bold text-[#32324d]">
-                            Internationalization (i18n)
-                          </div>
-                          <div className="text-[#666687]">
-                            Allow localized entries per configured locale
-                          </div>
-                        </div>
-                        <Switch
-                          checked={draft.i18nEnabled}
-                          onCheckedChange={(v) =>
-                            updateDraftWithHistory({ ...draft, i18nEnabled: v })
-                          }
-                        />
-                      </label>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="-mx-5 -mb-5 flex items-center justify-between border-t border-[#eaeaef] bg-[#f6f6f9]/60 px-7 py-4">
-              <button
-                type="button"
-                disabled={deleteSchemaMut.isPending}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Delete "${draft.displayName}" permanently? This drops its SQLite table and entries.`,
-                    )
-                  ) {
-                    deleteSchemaMut.mutate(draft.uid);
-                  }
-                }}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] px-4 text-xs font-semibold text-[#d02b20] hover:bg-[#f9d7d3] cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setEditSchemaOpen(false)}
-                className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
-              >
-                Finish
-              </button>
-            </div>
+            </form>
           </DialogContent>
         )}
       </Dialog>
+
+      {/* =================================================================== */}
+      {/* MODAL E: Stacked Unsaved-Changes "Confirmation" Popup               */}
+      {/* (Matches Screenshot 5 pixel-for-pixel!)                             */}
+      {/* =================================================================== */}
+      <Dialog
+        open={Boolean(discardCloseTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDiscardCloseTarget(null);
+        }}
+      >
+        <DialogContent
+          hideHeader
+          title="Confirmation"
+          overlayClassName="z-[60] bg-[#212134]/35"
+          className="z-[70] max-w-[420px] p-0 overflow-hidden"
+        >
+          {/* Centered "Confirmation" Header */}
+          <div className="border-b border-[#eaeaef] px-6 py-4 text-center">
+            <h3 className="text-[16px] font-bold text-[#32324d]">Confirmation</h3>
+          </div>
+
+          {/* Centered Red Warning Icon + Message */}
+          <div className="flex flex-col items-center px-7 py-6 text-center">
+            <div className="mb-3 flex h-6 w-6 items-center justify-center rounded-full bg-[#d02b20] text-white">
+              <AlertCircle className="h-4 w-4 fill-[#d02b20] text-white" />
+            </div>
+            <p className="text-[13px] leading-relaxed text-[#32324d]">
+              You have unsaved changes. Are you sure you want to close? All your modifications will
+              be lost.
+            </p>
+          </div>
+
+          {/* Equal-Width Footer Buttons: Cancel | Red Confirm */}
+          <div className="grid grid-cols-2 gap-2.5 border-t border-[#eaeaef] bg-[#f6f6f9]/80 px-5 py-3.5">
+            <button
+              type="button"
+              onClick={() => setDiscardCloseTarget(null)}
+              className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const target = discardCloseTarget;
+                setDiscardCloseTarget(null);
+                if (target === "create") setCreateModalOpen(false);
+                if (target === "edit") setEditSchemaOpen(false);
+                if (target === "wizard") setWizardOpen(false);
+              }}
+              className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#ee5e52] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#d02b20] cursor-pointer"
+            >
+              Confirm
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Field / Attribute Confirmation Popup */}
+      <ConfirmDialog
+        open={Boolean(pendingFieldDelete)}
+        onOpenChange={(open) => {
+          if (!open && !confirmDeleteFieldMut.isPending) {
+            setPendingFieldDelete(null);
+          }
+        }}
+        title={
+          pendingFieldDelete
+            ? pendingFieldDelete.kind === "dz-component"
+              ? `Remove ${pendingFieldDelete.compDisplayName}?`
+              : `Delete ${pendingFieldDelete.fieldName}?`
+            : "Delete field?"
+        }
+        description={
+          pendingFieldDelete
+            ? pendingFieldDelete.kind === "dz-component"
+              ? pendingFieldDelete.isLastComponent
+                ? `Are you sure you want to remove "${pendingFieldDelete.compDisplayName}"? Because it is the only component in "${pendingFieldDelete.dzFieldName}", the dynamic zone attribute will also be deleted.`
+                : `Are you sure you want to remove "${pendingFieldDelete.compDisplayName}" from the "${pendingFieldDelete.dzFieldName}" dynamic zone?`
+              : `Are you sure you want to delete the "${pendingFieldDelete.fieldName}" attribute from ${pendingFieldDelete.schemaDisplayName}?`
+            : "Are you sure you want to delete the selected attribute?"
+        }
+        loading={confirmDeleteFieldMut.isPending}
+        onConfirm={() => {
+          if (!pendingFieldDelete) return;
+          confirmDeleteFieldMut.mutate(pendingFieldDelete);
+        }}
+      />
+
+      {/* Delete Schema Confirmation Popup */}
+      <ConfirmDialog
+        open={deleteSchemaConfirmOpen}
+        onOpenChange={setDeleteSchemaConfirmOpen}
+        title={draft ? `Delete ${draft.displayName}?` : "Delete 1 item?"}
+        description="Are you sure you want to delete the selected item?"
+        loading={deleteSchemaMut.isPending}
+        onConfirm={async () => {
+          if (!draft) return;
+          await deleteSchemaMut.mutateAsync(draft.uid);
+          setDeleteSchemaConfirmOpen(false);
+        }}
+      />
 
       {/* =================================================================== */}
       {/* MODAL D: New Sidebar Folder                                         */}

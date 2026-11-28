@@ -22,22 +22,28 @@ import {
   ListFilter,
   MoreHorizontal,
   Pencil,
+  RefreshCw,
   Search,
   Trash2,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Badge,
   Button,
   Checkbox,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   Input,
   Select,
   useToast,
 } from "@/components/ui";
-import { api, type MediaFileDto, type MediaFolderDto } from "@/lib/api";
+import {
+  type ApiResponse,
+  api,
+  type MediaFileDto,
+  type MediaFolderDto,
+} from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 type MediaTypeFilter = "folder" | "picture" | "audio" | "video" | "document";
@@ -91,6 +97,22 @@ function formatHumanDate(iso?: string): string {
     day: "numeric",
     year: "numeric",
   });
+}
+
+function formatDetailedDateTime(iso?: string): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  const datePart = d.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const timePart = d.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  });
+  return `${datePart} at ${timePart}`;
 }
 
 function formatFileSize(sizeKb?: number): string {
@@ -315,6 +337,7 @@ export function MediaLibraryPage() {
   const { pushToast } = useToast();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const filterContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Banner state
@@ -365,6 +388,14 @@ export function MediaLibraryPage() {
   const [moveModalOpen, setMoveModalOpen] = useState(false);
   const [moveDestinationFolder, setMoveDestinationFolder] = useState<string>("root");
 
+  // Delete confirmation popup state (matches Strapi "Delete 1 item?" screenshot)
+  const [deleteDialogState, setDeleteDialogState] = useState<
+    | { kind: "bulk" }
+    | { kind: "file"; id: number }
+    | { kind: "folder"; id: number }
+    | null
+  >(null);
+
   const [selectedAsset, setSelectedAsset] = useState<MediaFileDto | null>(null);
   const [editName, setEditName] = useState("");
   const [editAlt, setEditAlt] = useState("");
@@ -393,10 +424,11 @@ export function MediaLibraryPage() {
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [filterOpen]);
 
-  // Reset selections when navigating folders
+  // Reset selections and close details drawer when navigating folders
   useEffect(() => {
     setSelectedFolderIds(new Set());
     setSelectedFileIds(new Set());
+    setSelectedAsset(null);
   }, [activeFolderId]);
 
   const foldersQuery = useQuery({
@@ -536,6 +568,72 @@ export function MediaLibraryPage() {
     queryClient.invalidateQueries({ queryKey: ["system-overview"] });
   };
 
+  const optimisticallyRemoveFromCache = async (
+    fileIdsToRemove: number[],
+    folderIdsToRemove: number[],
+  ) => {
+    await Promise.all([
+      queryClient.cancelQueries({ queryKey: ["media-files"] }),
+      queryClient.cancelQueries({ queryKey: ["media-folders"] }),
+    ]);
+
+    const prevFilesQueries = queryClient.getQueriesData<ApiResponse<MediaFileDto[]>>({
+      queryKey: ["media-files"],
+    });
+    const prevFolders = queryClient.getQueryData<MediaFolderDto[]>(["media-folders"]);
+
+    if (fileIdsToRemove.length > 0) {
+      const removeSet = new Set(fileIdsToRemove);
+      queryClient.setQueriesData<ApiResponse<MediaFileDto[]>>(
+        { queryKey: ["media-files"] },
+        (old) => {
+          if (!old) return old;
+          const filtered = old.data.filter((f) => !removeSet.has(f.id));
+          const removedCount = old.data.length - filtered.length;
+          return {
+            ...old,
+            data: filtered,
+            meta: {
+              ...old.meta,
+              ...(old.meta?.pagination
+                ? {
+                    pagination: {
+                      ...old.meta.pagination,
+                      total: Math.max(0, old.meta.pagination.total - removedCount),
+                    },
+                  }
+                : {}),
+            },
+          };
+        },
+      );
+    }
+
+    if (folderIdsToRemove.length > 0) {
+      const removeFolderSet = new Set(folderIdsToRemove);
+      queryClient.setQueryData<MediaFolderDto[]>(["media-folders"], (old) =>
+        old ? old.filter((f) => !removeFolderSet.has(f.id)) : old,
+      );
+    }
+
+    return { prevFilesQueries, prevFolders };
+  };
+
+  const restoreMediaCacheSnapshot = (
+    snapshot?: {
+      prevFilesQueries: [readonly unknown[], ApiResponse<MediaFileDto[]> | undefined][];
+      prevFolders: MediaFolderDto[] | undefined;
+    },
+  ) => {
+    if (!snapshot) return;
+    for (const [key, data] of snapshot.prevFilesQueries) {
+      queryClient.setQueryData(key, data);
+    }
+    if (snapshot.prevFolders !== undefined) {
+      queryClient.setQueryData(["media-folders"], snapshot.prevFolders);
+    }
+  };
+
   // Folder mutations
   const createFolderMut = useMutation({
     mutationFn: () => api.createMediaFolder(folderName.trim(), activeFolderId),
@@ -566,12 +664,26 @@ export function MediaLibraryPage() {
 
   const deleteFolderMut = useMutation({
     mutationFn: (id: number) => api.deleteMediaFolder(id),
+    onMutate: async (id) => {
+      setDeleteDialogState(null);
+      setSelectedFolderIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      return optimisticallyRemoveFromCache([], [id]);
+    },
     onSuccess: () => {
-      invalidateMedia();
       pushToast({ title: "Folder deleted", tone: "success" });
     },
-    onError: (e: Error) =>
-      pushToast({ title: "Cannot delete folder", description: e.message, tone: "error" }),
+    onError: (e: Error, _id, context) => {
+      restoreMediaCacheSnapshot(context);
+      pushToast({ title: "Cannot delete folder", description: e.message, tone: "error" });
+    },
+    onSettled: () => {
+      invalidateMedia();
+    },
   });
 
   // Upload mutation
@@ -645,11 +757,25 @@ export function MediaLibraryPage() {
   // Asset Edit & Crop mutations
   const openAssetInspector = (file: MediaFileDto) => {
     setSelectedAsset(file);
-    setEditName(file.name);
+    setEditName(stripExt(file.name, file.ext));
     setEditAlt(file.alternativeText ?? "");
     setEditCaption(file.caption ?? "");
     setEditFolder(file.folderId ? String(file.folderId) : "root");
   };
+
+  const isAssetDirty = useMemo(() => {
+    if (!selectedAsset) return false;
+    const origBase = stripExt(selectedAsset.name, selectedAsset.ext);
+    const origAlt = selectedAsset.alternativeText ?? "";
+    const origCaption = selectedAsset.caption ?? "";
+    const origFolder = selectedAsset.folderId ? String(selectedAsset.folderId) : "root";
+    return (
+      editName !== origBase ||
+      editAlt !== origAlt ||
+      editCaption !== origCaption ||
+      editFolder !== origFolder
+    );
+  }, [selectedAsset, editName, editAlt, editCaption, editFolder]);
 
   const openCropDialog = (file: MediaFileDto) => {
     setCropX(0);
@@ -662,21 +788,43 @@ export function MediaLibraryPage() {
   };
 
   const updateMetaMut = useMutation({
-    mutationFn: () =>
-      api.updateMediaFile(selectedAsset!.id, {
-        name: editName,
+    mutationFn: () => {
+      const base = editName.trim() || stripExt(selectedAsset!.name, selectedAsset!.ext);
+      const ext = selectedAsset!.ext || "";
+      const nextFullName =
+        ext && !base.toLowerCase().endsWith(ext.toLowerCase()) ? `${base}${ext}` : base;
+      return api.updateMediaFile(selectedAsset!.id, {
+        name: nextFullName,
         alternativeText: editAlt,
         caption: editCaption,
         folderId: editFolder === "root" ? undefined : Number(editFolder),
         moveToRoot: editFolder === "root",
-      }),
+      });
+    },
     onSuccess: (updated) => {
-      setSelectedAsset(updated);
+      openAssetInspector(updated);
       invalidateMedia();
       pushToast({ title: "Asset details saved", tone: "success" });
     },
     onError: (e: Error) =>
       pushToast({ title: "Update failed", description: e.message, tone: "error" }),
+  });
+
+  const replaceMediaMut = useMutation({
+    mutationFn: async (replacementFile: File) => {
+      if (!selectedAsset) throw new Error("No asset selected");
+      const uploaded = await api.uploadMediaFiles([replacementFile], selectedAsset.folderId);
+      return uploaded[0];
+    },
+    onSuccess: (uploaded) => {
+      if (uploaded) {
+        openAssetInspector(uploaded);
+      }
+      invalidateMedia();
+      pushToast({ title: "Uploaded replacement asset", tone: "success" });
+    },
+    onError: (e: Error) =>
+      pushToast({ title: "Replace failed", description: e.message, tone: "error" }),
   });
 
   const cropMut = useMutation({
@@ -702,13 +850,27 @@ export function MediaLibraryPage() {
   const deleteSingleFileMut = useMutation({
     mutationFn: ({ id, force }: { id: number; force: boolean }) =>
       api.deleteMediaFile(id, force),
+    onMutate: async ({ id }) => {
+      setDeleteDialogState(null);
+      setSelectedAsset((cur) => (cur?.id === id ? null : cur));
+      setSelectedFileIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      return optimisticallyRemoveFromCache([id], []);
+    },
     onSuccess: () => {
-      setSelectedAsset(null);
-      invalidateMedia();
       pushToast({ title: "Asset deleted", tone: "success" });
     },
-    onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+    onError: (e: Error, _vars, context) => {
+      restoreMediaCacheSnapshot(context);
+      pushToast({ title: "Delete failed", description: e.message, tone: "error" });
+    },
+    onSettled: () => {
+      invalidateMedia();
+    },
   });
 
   // Bulk Move & Bulk Delete mutations
@@ -729,6 +891,7 @@ export function MediaLibraryPage() {
       const movedCount = selectedFileIds.size;
       setSelectedFileIds(new Set());
       setSelectedFolderIds(new Set());
+      setSelectedAsset(null);
       setMoveModalOpen(false);
       invalidateMedia();
       pushToast({
@@ -741,23 +904,38 @@ export function MediaLibraryPage() {
   });
 
   const bulkDeleteMut = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({
+      fileIds,
+      folderIds,
+    }: {
+      fileIds: number[];
+      folderIds: number[];
+    }) => {
       await Promise.all([
-        ...Array.from(selectedFileIds).map((id) => api.deleteMediaFile(id, true)),
-        ...Array.from(selectedFolderIds).map((id) => api.deleteMediaFolder(id)),
+        ...fileIds.map((id) => api.deleteMediaFile(id, true)),
+        ...folderIds.map((id) => api.deleteMediaFolder(id)),
       ]);
     },
-    onSuccess: () => {
+    onMutate: async ({ fileIds, folderIds }) => {
+      setDeleteDialogState(null);
       setSelectedFileIds(new Set());
       setSelectedFolderIds(new Set());
-      invalidateMedia();
+      setSelectedAsset((cur) => (cur && fileIds.includes(cur.id) ? null : cur));
+      return optimisticallyRemoveFromCache(fileIds, folderIds);
+    },
+    onSuccess: () => {
       pushToast({ title: "Selected items deleted", tone: "success" });
     },
-    onError: (e: Error) =>
-      pushToast({ title: "Bulk delete error", description: e.message, tone: "error" }),
+    onError: (e: Error, _vars, context) => {
+      restoreMediaCacheSnapshot(context);
+      pushToast({ title: "Bulk delete error", description: e.message, tone: "error" });
+    },
+    onSettled: () => {
+      invalidateMedia();
+    },
   });
 
-  // Selection helpers
+  // Selection helpers — clicking any checkbox hides the right-side details drawer
   const totalSelectableCount = visibleFolders.length + visibleFiles.length;
   const totalSelectedCount = selectedFolderIds.size + selectedFileIds.size;
   const isAllSelected =
@@ -765,6 +943,7 @@ export function MediaLibraryPage() {
   const isPartiallySelected = totalSelectedCount > 0 && !isAllSelected;
 
   const selectAllVisible = () => {
+    setSelectedAsset(null);
     setSelectedFolderIds(new Set(visibleFolders.map((f) => f.id)));
     setSelectedFileIds(new Set(visibleFiles.map((f) => f.id)));
   };
@@ -775,6 +954,7 @@ export function MediaLibraryPage() {
   };
 
   const toggleMasterSelect = () => {
+    setSelectedAsset(null);
     if (isAllSelected || isPartiallySelected) {
       clearSelection();
     } else {
@@ -783,6 +963,7 @@ export function MediaLibraryPage() {
   };
 
   const toggleFolderSelect = (id: number) => {
+    setSelectedAsset(null);
     setSelectedFolderIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -792,6 +973,7 @@ export function MediaLibraryPage() {
   };
 
   const toggleFileSelect = (id: number) => {
+    setSelectedAsset(null);
     setSelectedFileIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -1397,11 +1579,9 @@ export function MediaLibraryPage() {
                                     <span>Rename</span>
                                   </DropdownMenu.Item>
                                   <DropdownMenu.Item
-                                    onSelect={() => {
-                                      if (window.confirm(`Delete folder "${folder.name}"?`)) {
-                                        deleteFolderMut.mutate(folder.id);
-                                      }
-                                    }}
+                                    onSelect={() =>
+                                      setDeleteDialogState({ kind: "folder", id: folder.id })
+                                    }
                                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
@@ -1424,6 +1604,7 @@ export function MediaLibraryPage() {
                       const isImg = file.mime.startsWith("image/");
                       const thumbUrl = file.formats?.thumbnail?.url ?? file.url;
                       const isSelected = selectedFileIds.has(file.id);
+                      const isInspected = selectedAsset?.id === file.id;
                       const cleanTitle = stripExt(file.name, file.ext);
 
                       return (
@@ -1432,8 +1613,8 @@ export function MediaLibraryPage() {
                           onClick={() => openAssetInspector(file)}
                           className={cn(
                             "group overflow-hidden rounded-[6px] border bg-white transition-all cursor-pointer",
-                            isSelected
-                              ? "border-[#4945ff] ring-2 ring-[#4945ff]/20"
+                            isSelected || isInspected
+                              ? "border-[#4945ff] ring-2 ring-[#4945ff]/15"
                               : "border-[#eaeaef] shadow-[0_1px_4px_rgba(33,33,52,0.06)] hover:border-[#c0c0cf]",
                           )}
                         >
@@ -1504,11 +1685,9 @@ export function MediaLibraryPage() {
                                   );
                                   setMoveModalOpen(true);
                                 }}
-                                onDelete={() => {
-                                  if (window.confirm(`Delete "${file.name}"?`)) {
-                                    deleteSingleFileMut.mutate({ id: file.id, force: true });
-                                  }
-                                }}
+                                onDelete={() =>
+                                  setDeleteDialogState({ kind: "file", id: file.id })
+                                }
                               />
                             </div>
                           </div>
@@ -1639,11 +1818,9 @@ export function MediaLibraryPage() {
                                       <span>Rename</span>
                                     </DropdownMenu.Item>
                                     <DropdownMenu.Item
-                                      onSelect={() => {
-                                        if (window.confirm(`Delete folder "${folder.name}"?`)) {
-                                          deleteFolderMut.mutate(folder.id);
-                                        }
-                                      }}
+                                      onSelect={() =>
+                                        setDeleteDialogState({ kind: "folder", id: folder.id })
+                                      }
                                       className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
@@ -1718,11 +1895,9 @@ export function MediaLibraryPage() {
                                   );
                                   setMoveModalOpen(true);
                                 }}
-                                onDelete={() => {
-                                  if (window.confirm(`Delete "${file.name}"?`)) {
-                                    deleteSingleFileMut.mutate({ id: file.id, force: true });
-                                  }
-                                }}
+                                onDelete={() =>
+                                  setDeleteDialogState({ kind: "file", id: file.id })
+                                }
                               />
                             </td>
                           </tr>
@@ -1771,15 +1946,7 @@ export function MediaLibraryPage() {
                   <button
                     type="button"
                     disabled={bulkDeleteMut.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Delete ${totalSelectedCount} selected ${totalSelectedCount === 1 ? "item" : "items"} permanently?`,
-                        )
-                      ) {
-                        bulkDeleteMut.mutate();
-                      }
-                    }}
+                    onClick={() => setDeleteDialogState({ kind: "bulk" })}
                     title="Delete selected"
                     aria-label="Delete selected items"
                     className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
@@ -1980,122 +2147,185 @@ export function MediaLibraryPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Asset Details / Edit Modal */}
-      <Dialog
-        open={Boolean(selectedAsset)}
-        onOpenChange={(o) => {
-          if (!o) setSelectedAsset(null);
-        }}
-      >
-        {selectedAsset && (
-          <DialogContent
-            title="Details"
-            description={`${selectedAsset.mime} · ${formatFileSize(selectedAsset.size)}`}
-            className="max-w-2xl"
+      {/* Right-Hand Strapi Asset Details Inspector Drawer (matches screenshot pixel-for-pixel) */}
+      {selectedAsset && (
+        <aside
+          aria-label="Asset details"
+          className="fixed top-0 right-0 bottom-0 z-30 flex w-full max-w-[392px] flex-col border-l border-[#eaeaef] bg-white shadow-[-4px_0_24px_rgba(33,33,52,0.08)]"
+        >
+          {/* Hidden single-file input for Replace Media button */}
+          <input
+            ref={replaceInputRef}
+            type="file"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) replaceMediaMut.mutate(f);
+              e.target.value = "";
+            }}
+          />
+
+          {/* Top Drawer Header: Icon + Base Filename (left) | Collapse ArrowRight (right) */}
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#eaeaef] px-5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <AssetTypeIcon mime={selectedAsset.mime} className="h-4 w-4 shrink-0 text-[#4a4a6a]" />
+              <span className="truncate text-[15px] font-bold text-[#32324d]">
+                {stripExt(selectedAsset.name, selectedAsset.ext)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSelectedAsset(null)}
+              title="Close details"
+              aria-label="Close asset details"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Scrollable Middle Content + Sticky Bottom Action Footer */}
+          <form
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (isAssetDirty && editName.trim()) {
+                updateMetaMut.mutate();
+              }
+            }}
           >
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div className="space-y-3">
-                <div
-                  className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-[4px] border border-[#eaeaef] bg-[#f6f6f9]"
-                  style={
-                    selectedAsset.mime.startsWith("image/")
-                      ? {
-                          backgroundImage:
-                            "repeating-conic-gradient(#f0f0f5 0% 25%, #ffffff 0% 50%)",
-                          backgroundSize: "16px 16px",
-                        }
-                      : undefined
-                  }
-                >
-                  {selectedAsset.mime.startsWith("image/") ? (
-                    <img
-                      src={selectedAsset.url}
-                      alt={selectedAsset.alternativeText ?? selectedAsset.name}
-                      className="max-h-52 object-contain"
-                    />
-                  ) : (
+            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
+              {/* Checkerboard Asset Preview Box + Top-Right Crop Icon Button */}
+              <div
+                className="relative flex min-h-[196px] items-center justify-center overflow-hidden rounded-[4px] border border-[#eaeaef] p-3"
+                style={{
+                  backgroundImage:
+                    "repeating-conic-gradient(#f0f0f5 0% 25%, #ffffff 0% 50%)",
+                  backgroundSize: "16px 16px",
+                }}
+              >
+                {selectedAsset.mime.startsWith("image/") ? (
+                  <img
+                    src={selectedAsset.url}
+                    alt={selectedAsset.alternativeText ?? selectedAsset.name}
+                    className="max-h-[210px] w-auto rounded-[2px] object-contain"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-2 py-8 text-[#8e8ea9]">
                     <AssetTypeIcon mime={selectedAsset.mime} className="h-12 w-12" />
-                  )}
-                </div>
+                    <span className="font-mono text-xs font-semibold uppercase">
+                      {selectedAsset.ext.replace(".", "")}
+                    </span>
+                  </div>
+                )}
 
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  {selectedAsset.width && selectedAsset.height && (
-                    <Badge tone="mono">
-                      {selectedAsset.width}×{selectedAsset.height}
-                    </Badge>
-                  )}
-                  <Badge tone="neutral">{formatHumanDate(selectedAsset.createdAt)}</Badge>
-                  <Badge tone={selectedAsset.usageCount > 0 ? "indigo" : "neutral"}>
-                    {selectedAsset.usageCount} ref{selectedAsset.usageCount === 1 ? "" : "s"}
-                  </Badge>
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  <Button
+                {selectedAsset.mime.startsWith("image/") && (
+                  <button
                     type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      navigator.clipboard.writeText(window.location.origin + selectedAsset.url);
-                      setCopiedUrl(true);
-                      setTimeout(() => setCopiedUrl(false), 1500);
-                    }}
+                    onClick={() => openCropDialog(selectedAsset)}
+                    title="Crop image"
+                    aria-label="Crop image"
+                    className="absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] shadow-xs transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                   >
-                    {copiedUrl ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                    Copy link
-                  </Button>
+                    <Crop className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
 
-                  <Button type="button" size="sm" variant="secondary" asChild>
-                    <a href={selectedAsset.url} download={selectedAsset.name}>
-                      <Download className="h-3.5 w-3.5" />
-                      Download
-                    </a>
-                  </Button>
+              {/* File info Section */}
+              <div>
+                <h3 className="mb-2.5 text-[15px] font-bold text-[#32324d]">File info</h3>
 
-                  {selectedAsset.mime.startsWith("image/") && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => openCropDialog(selectedAsset)}
-                    >
-                      <Crop className="h-3.5 w-3.5" />
-                      Crop
-                    </Button>
-                  )}
+                <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-[4px] bg-[#f6f6f9] p-4">
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Creation date
+                    </div>
+                    <div className="mt-0.5 text-[12px] leading-snug text-[#666687]">
+                      {formatDetailedDateTime(selectedAsset.createdAt)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Last updated
+                    </div>
+                    <div className="mt-0.5 text-[12px] leading-snug text-[#666687]">
+                      {formatDetailedDateTime(selectedAsset.updatedAt)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Created by
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-[#666687]">-</div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Size
+                    </div>
+                    <div className="tabular mt-0.5 text-[12px] text-[#666687]">
+                      {formatFileSize(selectedAsset.size)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Dimensions
+                    </div>
+                    <div className="tabular mt-0.5 text-[12px] text-[#666687]">
+                      {selectedAsset.width && selectedAsset.height
+                        ? `${selectedAsset.width} × ${selectedAsset.height}`
+                        : "-"}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Extension
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-[#666687]">
+                      {selectedAsset.ext ? selectedAsset.ext.replace(".", "").toLowerCase() : "-"}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
+                      Asset ID
+                    </div>
+                    <div className="tabular mt-0.5 text-[12px] text-[#666687]">
+                      {selectedAsset.id}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <form
-                className="space-y-3"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  updateMetaMut.mutate();
-                }}
-              >
+              {/* Editable Metadata Form */}
+              <div className="space-y-4">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#32324d]">File name</label>
-                  <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-[#32324d]">
-                    Alternative text
+                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                    File name<span className="text-[#d02b20]">*</span>
                   </label>
-                  <Input value={editAlt} onChange={(e) => setEditAlt(e.target.value)} />
+                  <input
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  />
                 </div>
+
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[#32324d]">Caption</label>
-                  <Input value={editCaption} onChange={(e) => setEditCaption(e.target.value)} />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-[#32324d]">Location</label>
+                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                    Location<span className="text-[#d02b20]">*</span>
+                  </label>
                   <Select
                     value={editFolder}
                     onValueChange={setEditFolder}
+                    className="h-10 rounded-[4px] border-[#dcdce4] px-3.5 text-[13px]"
                     options={[
                       { value: "root", label: "Home" },
                       ...allFolders.map((f) => ({ value: String(f.id), label: f.name })),
@@ -2103,41 +2333,143 @@ export function MediaLibraryPage() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between pt-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="danger"
-                    disabled={deleteSingleFileMut.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          selectedAsset.usageCount > 0
-                            ? `This asset is referenced in ${selectedAsset.usageCount} entry(s). Delete anyway?`
-                            : `Delete "${selectedAsset.name}" permanently?`,
-                        )
-                      ) {
-                        deleteSingleFileMut.mutate({ id: selectedAsset.id, force: true });
-                      }
-                    }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </Button>
-                  <Button
-                    type="submit"
-                    size="sm"
-                    disabled={updateMetaMut.isPending}
-                    className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
-                  >
-                    Finish
-                  </Button>
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Caption</label>
+                  <input
+                    type="text"
+                    value={editCaption}
+                    onChange={(e) => setEditCaption(e.target.value)}
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  />
                 </div>
-              </form>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                    Alternative text
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={editAlt}
+                    onChange={(e) => setEditAlt(e.target.value)}
+                    className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  />
+                  <p className="mt-1 text-[11px] text-[#666687]">
+                    This text will be displayed if the asset can&apos;t be shown.
+                  </p>
+                </div>
+              </div>
             </div>
-          </DialogContent>
-        )}
-      </Dialog>
+
+            {/* Sticky Bottom Footer Bar: [Trash] [Link] [Download] [Replace] (left) | [Save changes] (right) */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#eaeaef] bg-white px-5 py-3">
+              <div className="flex items-center gap-1.5">
+                {/* 1. Delete Button */}
+                <button
+                  type="button"
+                  title="Delete"
+                  aria-label="Delete asset"
+                  disabled={deleteSingleFileMut.isPending}
+                  onClick={() => setDeleteDialogState({ kind: "file", id: selectedAsset.id })}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+
+                {/* 2. Copy Link Button */}
+                <button
+                  type="button"
+                  title="Copy link"
+                  aria-label="Copy link"
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.origin + selectedAsset.url);
+                    setCopiedUrl(true);
+                    setTimeout(() => setCopiedUrl(false), 1500);
+                    pushToast({ title: "Copied link to clipboard", tone: "default" });
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
+                >
+                  {copiedUrl ? (
+                    <Check className="h-3.5 w-3.5 text-[#2f6846]" />
+                  ) : (
+                    <Link2 className="h-3.5 w-3.5" />
+                  )}
+                </button>
+
+                {/* 3. Download Button */}
+                <a
+                  href={selectedAsset.url}
+                  download={selectedAsset.name}
+                  title="Download"
+                  aria-label="Download asset"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                </a>
+
+                {/* 4. Replace Media Button */}
+                <button
+                  type="button"
+                  title="Replace media"
+                  aria-label="Replace media"
+                  disabled={replaceMediaMut.isPending}
+                  onClick={() => replaceInputRef.current?.click()}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw
+                    className={cn("h-3.5 w-3.5", replaceMediaMut.isPending && "animate-spin")}
+                  />
+                </button>
+              </div>
+
+              {/* Right: Save changes Button */}
+              <button
+                type="submit"
+                disabled={!isAssetDirty || !editName.trim() || updateMetaMut.isPending}
+                className={cn(
+                  "inline-flex h-8 items-center justify-center rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
+                  isAssetDirty && editName.trim()
+                    ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                    : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
+                )}
+              >
+                {updateMetaMut.isPending ? "Saving..." : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </aside>
+      )}
+
+      {/* Strapi Delete Confirmation Popup (matches "Delete 1 item?" screenshot) */}
+      <ConfirmDialog
+        open={Boolean(deleteDialogState)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteDialogState(null);
+        }}
+        title={
+          deleteDialogState?.kind === "bulk"
+            ? `Delete ${totalSelectedCount} ${totalSelectedCount === 1 ? "item" : "items"}?`
+            : "Delete 1 item?"
+        }
+        description="Are you sure you want to delete the selected items?"
+        loading={
+          bulkDeleteMut.isPending ||
+          deleteSingleFileMut.isPending ||
+          deleteFolderMut.isPending
+        }
+        onConfirm={() => {
+          if (!deleteDialogState) return;
+          if (deleteDialogState.kind === "bulk") {
+            bulkDeleteMut.mutate({
+              fileIds: Array.from(selectedFileIds),
+              folderIds: Array.from(selectedFolderIds),
+            });
+          } else if (deleteDialogState.kind === "file") {
+            deleteSingleFileMut.mutate({ id: deleteDialogState.id, force: true });
+          } else if (deleteDialogState.kind === "folder") {
+            deleteFolderMut.mutate(deleteDialogState.id);
+          }
+        }}
+      />
 
       {/* Crop & Resize Dialog */}
       <Dialog open={cropOpen} onOpenChange={setCropOpen}>

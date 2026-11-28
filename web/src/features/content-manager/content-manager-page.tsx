@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useUiStore } from "@/app/store";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useToast } from "@/components/ui/toast";
 import { Tooltip } from "@/components/ui/tooltip";
 import { api, type ContentDocument, type FieldDefinition } from "@/lib/api";
@@ -114,6 +115,9 @@ export function ContentManagerPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [deletePrompt, setDeletePrompt] = useState<
+    { kind: "bulk" } | { kind: "row"; documentId: string } | null
+  >(null);
 
   // Per-schema customizable visible columns persisted in localStorage
   const [visibleFieldNames, setVisibleFieldNames] = useState<string[]>([]);
@@ -601,15 +605,7 @@ export function ContentManagerPage() {
               )}
               <button
                 type="button"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Delete ${selectedIds.size} selected ${selectedIds.size === 1 ? "entry" : "entries"}?`,
-                    )
-                  ) {
-                    bulkDeleteMut.mutate();
-                  }
-                }}
+                onClick={() => setDeletePrompt({ kind: "bulk" })}
                 disabled={bulkDeleteMut.isPending}
                 className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] px-3 text-xs font-semibold text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
               >
@@ -915,11 +911,9 @@ export function ContentManagerPage() {
                               <div className="my-1 h-px bg-[#eaeaef]" />
 
                               <DropdownMenu.Item
-                                onSelect={() => {
-                                  if (window.confirm("Delete this entry permanently?")) {
-                                    rowDeleteMut.mutate(row.documentId);
-                                  }
-                                }}
+                                onSelect={() =>
+                                  setDeletePrompt({ kind: "row", documentId: row.documentId })
+                                }
                                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -985,6 +979,30 @@ export function ContentManagerPage() {
           </div>
         </div>
       )}
+
+      {/* Strapi Delete Confirmation Popup */}
+      <ConfirmDialog
+        open={Boolean(deletePrompt)}
+        onOpenChange={(open) => {
+          if (!open) setDeletePrompt(null);
+        }}
+        title={
+          deletePrompt?.kind === "bulk"
+            ? `Delete ${selectedIds.size} ${selectedIds.size === 1 ? "item" : "items"}?`
+            : "Delete 1 item?"
+        }
+        description="Are you sure you want to delete the selected items?"
+        loading={bulkDeleteMut.isPending || rowDeleteMut.isPending}
+        onConfirm={async () => {
+          if (!deletePrompt) return;
+          if (deletePrompt.kind === "bulk") {
+            await bulkDeleteMut.mutateAsync();
+          } else {
+            await rowDeleteMut.mutateAsync(deletePrompt.documentId);
+          }
+          setDeletePrompt(null);
+        }}
+      />
     </div>
   );
 }

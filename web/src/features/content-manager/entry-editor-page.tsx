@@ -24,6 +24,7 @@ import { useUiStore } from "@/app/store";
 import {
   Badge,
   Button,
+  ConfirmDialog,
   Dialog,
   DialogContent,
   Select,
@@ -243,6 +244,7 @@ export function EntryEditorPage() {
   const [diffVersion, setDiffVersion] = useState<ContentVersionDto | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [releaseModalOpen, setReleaseModalOpen] = useState(false);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [selectedReleaseId, setSelectedReleaseId] = useState("");
   const [fillSourceLocale, setFillSourceLocale] = useState("");
 
@@ -676,11 +678,7 @@ export function EntryEditorPage() {
                 <>
                   <div className="my-1 h-px bg-[#eaeaef]" />
                   <DropdownMenu.Item
-                    onSelect={() => {
-                      if (window.confirm("Delete this entry permanently?")) {
-                        deleteMut.mutate();
-                      }
-                    }}
+                    onSelect={() => setDeleteConfirmOpen(true)}
                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1205,6 +1203,19 @@ export function EntryEditorPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Entry Confirmation Popup */}
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title="Delete 1 item?"
+        description="Are you sure you want to delete this entry?"
+        loading={deleteMut.isPending}
+        onConfirm={async () => {
+          await deleteMut.mutateAsync();
+          setDeleteConfirmOpen(false);
+        }}
+      />
 
       {/* Snapshot Diff Dialog */}
       <Dialog open={Boolean(diffVersion)} onOpenChange={(o) => !o && setDiffVersion(null)}>
