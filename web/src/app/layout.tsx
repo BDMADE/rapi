@@ -155,7 +155,9 @@ export function AppLayout() {
   const isHomeRoute = location.pathname === "/";
   const isContentManagerRoute = location.pathname.startsWith("/content-manager");
   const isMediaLibraryRoute = location.pathname.startsWith("/media-library");
-  const isFullBleedSubnavRoute = isContentManagerRoute || isMediaLibraryRoute;
+  const isContentTypeBuilderRoute = location.pathname.startsWith("/content-type-builder");
+  const isFullBleedSubnavRoute =
+    isContentManagerRoute || isMediaLibraryRoute || isContentTypeBuilderRoute;
   const hideTopHeader = isHomeRoute || isFullBleedSubnavRoute;
   const initials = getInitials(user?.firstname, user?.lastname, user?.email);
 

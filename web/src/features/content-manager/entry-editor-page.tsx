@@ -33,6 +33,7 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { BlocksEditor } from "@/features/content-manager/blocks-editor";
+import { extractViewConfig } from "@/features/content-manager/configure-view-page";
 import {
   ComponentFieldEditor,
   DynamicZoneEditor,
@@ -526,8 +527,16 @@ export function EntryEditorPage() {
   const hasPublishedVersion =
     !isCreate && (pubState === "published" || pubState === "modified" || Boolean(entryQuery.data?.publishedAt));
 
+  // Respect saved Content Manager "Configure the view" layout order & entryTitle
+  const viewConfig = extractViewConfig(schema);
+  const orderedSchemaFields = [
+    ...viewConfig.displayedFields
+      .map((name) => schema.fields.find((f) => f.name === name))
+      .filter((f): f is FieldDefinition => Boolean(f)),
+  ];
+
   // Separate standard fields (inside the main white card) from dynamic zones (rendered below the card like Strapi v5)
-  const visibleFields = schema.fields.filter((f) => isFieldVisible(f, formValues));
+  const visibleFields = orderedSchemaFields.filter((f) => isFieldVisible(f, formValues));
   const cardFields = visibleFields.filter((f) => f.fieldType !== "dynamiczone");
   const dynamicZoneFields = visibleFields.filter((f) => f.fieldType === "dynamiczone");
 
@@ -549,7 +558,14 @@ export function EntryEditorPage() {
     (isDirty || (!isCreate && pubState !== "published")) &&
     !publishMut.isPending;
 
-  const headingTitle = resolveEntryHeading(isCreate, schema, formValues);
+  const configuredTitleVal =
+    !isCreate && viewConfig.entryTitle && viewConfig.entryTitle !== "id"
+      ? formValues[viewConfig.entryTitle]
+      : undefined;
+  const headingTitle =
+    typeof configuredTitleVal === "string" && configuredTitleVal.trim()
+      ? configuredTitleVal.trim()
+      : resolveEntryHeading(isCreate, schema, formValues);
   const discardChanges = () => {
     try {
       setFormValues(JSON.parse(initialSnapshot) as Record<string, unknown>);
@@ -618,7 +634,18 @@ export function EntryEditorPage() {
               className="z-50 w-52 rounded-[4px] border border-[#eaeaef] bg-white p-1 shadow-lg"
             >
               <DropdownMenu.Item
-                onSelect={() => navigate("/content-type-builder")}
+                onSelect={() =>
+                  navigate(`/content-manager/${encodeURIComponent(schema.uid)}/configurations/edit`)
+                }
+                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+              >
+                <Blocks className="h-3.5 w-3.5" />
+                <span>Configure the view</span>
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                onSelect={() =>
+                  navigate(`/content-type-builder?uid=${encodeURIComponent(schema.uid)}`)
+                }
                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
               >
                 <Blocks className="h-3.5 w-3.5" />

@@ -4,6 +4,7 @@ import { AppLayout } from "@/app/layout";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ForgotPasswordPage, LoginPage, OnboardingPage } from "@/features/auth/auth-pages";
+import { ConfigureViewPage } from "@/features/content-manager/configure-view-page";
 import { ContentManagerLayout } from "@/features/content-manager/content-manager-layout";
 import { ContentManagerPage } from "@/features/content-manager/content-manager-page";
 import { EntryEditorPage } from "@/features/content-manager/entry-editor-page";
@@ -61,6 +62,10 @@ export const router = createBrowserRouter([
           {
             path: ":uid",
             element: <ContentManagerPage />,
+          },
+          {
+            path: ":uid/configurations/edit",
+            element: <ConfigureViewPage />,
           },
           {
             path: ":uid/:documentId",
