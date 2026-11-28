@@ -25,6 +25,11 @@ import {
   EmailSettingsPage,
   WebhooksPage,
 } from "@/features/settings/integrations-pages";
+import {
+  InstalledPluginsSettingsPage,
+  MediaLibrarySettingsPage,
+  SettingsOverviewPage,
+} from "@/features/settings/overview-settings-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
 import { TokensPage } from "@/features/settings/tokens-page";
 import { UsersRolesPage } from "@/features/users-roles/users-roles-page";
@@ -111,15 +116,51 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
-            element: <Navigate to="/settings/api-tokens" replace />,
+            element: <Navigate to="/settings/application-infos" replace />,
+          },
+          {
+            path: "application-infos",
+            element: <SettingsOverviewPage />,
+          },
+          {
+            path: "general",
+            element: <SettingsOverviewPage />,
           },
           {
             path: "api-tokens",
             element: <TokensPage defaultKind="api" />,
           },
           {
+            path: "transfer-tokens",
+            element: <TokensPage defaultKind="admin" />,
+          },
+          {
             path: "admin-tokens",
             element: <TokensPage defaultKind="admin" />,
+          },
+          {
+            path: "media-library",
+            element: <MediaLibrarySettingsPage />,
+          },
+          {
+            path: "plugins",
+            element: <InstalledPluginsSettingsPage />,
+          },
+          {
+            path: "roles",
+            element: <UsersRolesPage />,
+          },
+          {
+            path: "users",
+            element: <UsersRolesPage />,
+          },
+          {
+            path: "users-permissions/roles",
+            element: <UsersRolesPage />,
+          },
+          {
+            path: "users-permissions/:section",
+            element: <ModulePlaceholderPage moduleKey="settings" />,
           },
           {
             path: "i18n",

@@ -16,13 +16,17 @@ import {
   ShoppingCart,
   User,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUiStore } from "@/app/store";
 import { Badge } from "@/components/ui/badge";
 import { CommandDialog } from "@/components/ui/command-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useAuthStore } from "@/features/auth/auth-store";
+import {
+  BRANDING_UPDATED_EVENT,
+  loadSavedBranding,
+} from "@/features/settings/overview-settings-page";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +75,7 @@ const RAIL_ITEMS = [
   },
   {
     label: "Settings",
-    to: "/settings/api-tokens",
+    to: "/settings/application-infos",
     icon: Settings,
     end: false,
     matchPrefix: "/settings",
@@ -151,13 +155,33 @@ export function AppLayout() {
     navigate("/login", { replace: true });
   };
 
+  const [customMenuLogo, setCustomMenuLogo] = useState<string | null>(
+    () => loadSavedBranding().menuLogoDataUrl,
+  );
+
+  useEffect(() => {
+    const syncBranding = () => {
+      setCustomMenuLogo(loadSavedBranding().menuLogoDataUrl);
+    };
+    window.addEventListener(BRANDING_UPDATED_EVENT, syncBranding);
+    window.addEventListener("storage", syncBranding);
+    return () => {
+      window.removeEventListener(BRANDING_UPDATED_EVENT, syncBranding);
+      window.removeEventListener("storage", syncBranding);
+    };
+  }, []);
+
   const isOnline = readinessQuery.isSuccess && readinessQuery.data.status === "ready";
   const isHomeRoute = location.pathname === "/";
   const isContentManagerRoute = location.pathname.startsWith("/content-manager");
   const isMediaLibraryRoute = location.pathname.startsWith("/media-library");
   const isContentTypeBuilderRoute = location.pathname.startsWith("/content-type-builder");
+  const isSettingsRoute = location.pathname.startsWith("/settings");
   const isFullBleedSubnavRoute =
-    isContentManagerRoute || isMediaLibraryRoute || isContentTypeBuilderRoute;
+    isContentManagerRoute ||
+    isMediaLibraryRoute ||
+    isContentTypeBuilderRoute ||
+    isSettingsRoute;
   const hideTopHeader = isHomeRoute || isFullBleedSubnavRoute;
   const initials = getInitials(user?.firstname, user?.lastname, user?.email);
 
@@ -172,26 +196,37 @@ export function AppLayout() {
           <Tooltip content={`RAPI v${initQuery.data?.version ?? "0.1.0"} — Quick Jump (⌘K)`}>
             <Link
               to="/"
-              className="mb-3 flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#4945ff] text-white shadow-xs transition-transform hover:scale-[1.03]"
+              className={cn(
+                "mb-3 flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] shadow-xs transition-transform hover:scale-[1.03]",
+                customMenuLogo ? "bg-white" : "bg-[#4945ff] text-white",
+              )}
               aria-label="Home"
             >
-              {/* Geometric Strapi/RAPI corner mark */}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-4 w-4"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
-                  fill="currentColor"
+              {customMenuLogo ? (
+                <img
+                  src={customMenuLogo}
+                  alt="Navigation logo"
+                  className="h-full w-full object-contain"
                 />
-                <path
-                  d="M6 12.5H11C11.2761 12.5 11.5 12.7239 11.5 13V18H6.5C6.22386 18 6 17.7761 6 17.5V12.5Z"
-                  fill="currentColor"
-                  fillOpacity="0.55"
-                />
-              </svg>
+              ) : (
+                /* Geometric Strapi/RAPI corner mark */
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M6 12.5H11C11.2761 12.5 11.5 12.7239 11.5 13V18H6.5C6.22386 18 6 17.7761 6 17.5V12.5Z"
+                    fill="currentColor"
+                    fillOpacity="0.55"
+                  />
+                </svg>
+              )}
             </Link>
           </Tooltip>
 
