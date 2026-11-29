@@ -15,11 +15,11 @@ import { MediaLibraryPage } from "@/features/media/media-library-page";
 import { ModulePlaceholderPage } from "@/features/placeholders/workspace-views";
 import {
   AuditLogsPage,
-  LocalesPage,
   PreviewSettingsPage,
   ReleasesPage,
   WorkflowsPage,
 } from "@/features/settings/governance-pages";
+import { LocalesPage } from "@/features/settings/i18n-page";
 import {
   DataTransferPage,
   EmailSettingsPage,

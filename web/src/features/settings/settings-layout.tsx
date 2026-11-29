@@ -67,6 +67,7 @@ export function SettingsLayout() {
     location.pathname === "/settings" ||
     location.pathname === "/settings/application-infos" ||
     location.pathname === "/settings/general" ||
+    location.pathname === "/settings/i18n" ||
     location.pathname === "/settings/media-library" ||
     location.pathname === "/settings/plugins" ||
     location.pathname.startsWith("/settings/api-tokens") ||
