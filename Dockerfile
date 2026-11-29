@@ -15,7 +15,11 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY migrations ./migrations
-RUN cargo build --release --bin rapi
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/usr/local/cargo/git \
+    --mount=type=cache,target=/app/target \
+    CARGO_HTTP_MULTIPLEXING=false CARGO_NET_RETRY=10 \
+    cargo build --release --bin rapi && cp target/release/rapi /app/rapi
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS web
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
@@ -29,7 +33,7 @@ RUN apt-get update \
     && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin rapi
 
 WORKDIR /app
-COPY --from=backend-builder /app/target/release/rapi /usr/local/bin/rapi
+COPY --from=backend-builder /app/rapi /usr/local/bin/rapi
 COPY config /app/config
 RUN mkdir -p /app/data/uploads && chown -R rapi:rapi /app
 

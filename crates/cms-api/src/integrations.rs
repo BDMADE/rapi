@@ -13,7 +13,8 @@ use cms_core::{
 use cms_services::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
     EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto, ResetPasswordInput,
-    SendTestEmailInput, ServiceContainer, UpdateWebhookInput, UpsertEmailTemplateInput,
+    SendTestEmailInput, ServiceContainer, UpdateEmailSettingsInput, UpdateWebhookInput,
+    UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 use serde::Deserialize;
 
@@ -61,7 +62,14 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
             "/admin/end-users/{id}",
             put(admin_update_end_user_handler).delete(admin_delete_end_user_handler),
         )
-        .route("/admin/user-roles", get(admin_list_user_roles_handler))
+        .route(
+            "/admin/user-roles",
+            get(admin_list_user_roles_handler).post(admin_create_user_role_handler),
+        )
+        .route(
+            "/admin/user-roles/{id}",
+            put(admin_update_user_role_handler).delete(admin_delete_user_role_handler),
+        )
         .route(
             "/admin/user-roles/{id}/permissions",
             get(admin_get_user_role_perms_handler).put(admin_update_user_role_perms_handler),
@@ -84,7 +92,10 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
             get(admin_list_webhook_deliveries_handler),
         )
         // --- Email Plugin ---
-        .route("/admin/email/settings", get(admin_email_settings_handler))
+        .route(
+            "/admin/email/settings",
+            get(admin_email_settings_handler).put(admin_update_email_settings_handler),
+        )
         .route("/admin/email/templates", get(admin_list_email_templates_handler))
         .route(
             "/admin/email/templates/{code}",
@@ -261,6 +272,37 @@ async fn admin_list_user_roles_handler(
     Ok(Json(ApiResponse::new(roles)))
 }
 
+async fn admin_create_user_role_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(input): Json<UpsertUserRoleInput>,
+) -> Result<Json<ApiResponse<UserRoleDto>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.update", None)?;
+    let created = services.integrations.create_user_role(input).await?;
+    Ok(Json(ApiResponse::new(created)))
+}
+
+async fn admin_update_user_role_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+    Json(input): Json<UpsertUserRoleInput>,
+) -> Result<Json<ApiResponse<UserRoleDto>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.update", None)?;
+    let updated = services.integrations.update_user_role(&id, input).await?;
+    Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn admin_delete_user_role_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.update", None)?;
+    services.integrations.delete_user_role(&id).await?;
+    Ok(Json(ApiResponse::new(serde_json::json!({ "deleted": id }))))
+}
+
 async fn admin_get_user_role_perms_handler(
     State(services): State<ServiceContainer>,
     RequireAdmin(actor): RequireAdmin,
@@ -358,9 +400,18 @@ async fn admin_email_settings_handler(
     RequireAdmin(actor): RequireAdmin,
 ) -> Result<Json<ApiResponse<EmailSettingsStatusDto>>, HttpApiError> {
     enforce_permission(&actor, "admin::email.update", None)?;
-    Ok(Json(ApiResponse::new(
-        services.integrations.get_email_settings_status(),
-    )))
+    let settings = services.integrations.get_email_settings_status().await?;
+    Ok(Json(ApiResponse::new(settings)))
+}
+
+async fn admin_update_email_settings_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(input): Json<UpdateEmailSettingsInput>,
+) -> Result<Json<ApiResponse<EmailSettingsStatusDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::email.update", None)?;
+    let updated = services.integrations.update_email_settings(input).await?;
+    Ok(Json(ApiResponse::new(updated)))
 }
 
 async fn admin_list_email_templates_handler(

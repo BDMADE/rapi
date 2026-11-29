@@ -62,7 +62,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
   {
     title: "USERS & PERMISSIONS PLUGIN",
     items: [
-      { label: "Roles", to: "/settings/users-permissions/roles" },
+      { label: "Roles", to: "/settings/users-permissions/roles", matchPrefix: true },
       { label: "Providers", to: "/settings/users-permissions/providers" },
       { label: "Email templates", to: "/settings/users-permissions/email-templates" },
       { label: "Advanced settings", to: "/settings/users-permissions/advanced-settings" },
@@ -86,7 +86,9 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/webhooks") ||
     location.pathname.startsWith("/settings/roles") ||
     location.pathname.startsWith("/settings/users") ||
-    location.pathname.startsWith("/settings/audit-logs");
+    location.pathname.startsWith("/settings/audit-logs") ||
+    location.pathname.startsWith("/settings/email") ||
+    location.pathname.startsWith("/settings/users-permissions/roles");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">

@@ -26,16 +26,14 @@ import {
   AdminUsersListPage,
 } from "@/features/settings/admin-users-page";
 import { AuditLogsPage } from "@/features/settings/audit-logs-page";
+import { EmailSettingsPage } from "@/features/settings/email-settings-page";
 import {
   PreviewSettingsPage,
   ReleasesPage,
   WorkflowsPage,
 } from "@/features/settings/governance-pages";
 import { LocalesPage } from "@/features/settings/i18n-page";
-import {
-  DataTransferPage,
-  EmailSettingsPage,
-} from "@/features/settings/integrations-pages";
+import { DataTransferPage } from "@/features/settings/integrations-pages";
 import {
   InstalledPluginsSettingsPage,
   MediaLibrarySettingsPage,
@@ -43,8 +41,11 @@ import {
 } from "@/features/settings/overview-settings-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
 import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
+import {
+  UsersPermissionsRoleEditorPage,
+  UsersPermissionsRolesListPage,
+} from "@/features/settings/users-permissions-roles-page";
 import { WebhookEditorPage, WebhooksPage } from "@/features/settings/webhooks-page";
-import { UsersRolesPage } from "@/features/users-roles/users-roles-page";
 
 export const router = createBrowserRouter([
   {
@@ -204,7 +205,15 @@ export const router = createBrowserRouter([
           },
           {
             path: "users-permissions/roles",
-            element: <UsersRolesPage />,
+            element: <UsersPermissionsRolesListPage />,
+          },
+          {
+            path: "users-permissions/roles/create",
+            element: <UsersPermissionsRoleEditorPage />,
+          },
+          {
+            path: "users-permissions/roles/:roleId",
+            element: <UsersPermissionsRoleEditorPage />,
           },
           {
             path: "users-permissions/:section",

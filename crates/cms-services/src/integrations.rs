@@ -14,7 +14,8 @@ use cms_core::{
     WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
-    IntegrationsRepository, RecordEmailOutboxInput, RecordWebhookDeliveryInput,
+    EmailSettingsRecord, IntegrationsRepository, RecordEmailOutboxInput,
+    RecordWebhookDeliveryInput, UpsertEmailSettingsRecord,
 };
 use hmac::{Hmac, Mac};
 use lettre::message::{header::ContentType, Mailbox, MultiPart, SinglePart};
@@ -94,6 +95,15 @@ pub struct AdminUpdateEndUserInput {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct UpsertUserRoleInput {
+    pub name: String,
+    pub description: String,
+    #[serde(default)]
+    pub permissions: Option<Vec<cms_core::PermissionRule>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateWebhookInput {
     pub name: String,
     pub url: String,
@@ -130,6 +140,25 @@ pub struct SendTestEmailInput {
     pub to: String,
     #[serde(default)]
     pub subject: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateEmailSettingsInput {
+    #[serde(default)]
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    #[serde(default)]
+    pub default_reply_to: String,
+    pub provider: String,
+    #[serde(default)]
+    pub smtp_host: Option<String>,
+    #[serde(default)]
+    pub smtp_port: Option<u16>,
+    #[serde(default)]
+    pub smtp_username: Option<String>,
+    #[serde(default)]
+    pub smtp_password: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -399,6 +428,87 @@ impl IntegrationsService {
         self.repo.list_user_roles().await
     }
 
+    pub async fn create_user_role(&self, input: UpsertUserRoleInput) -> ApiResult<UserRoleDto> {
+        let name = input.name.trim();
+        if name.is_empty() || name.len() > 80 {
+            return Err(ApiError::Validation {
+                message: "Role name must be between 1 and 80 characters".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let description = input.description.trim();
+        if description.is_empty() || description.len() > 500 {
+            return Err(ApiError::Validation {
+                message: "Role description is required (up to 500 characters)".into(),
+                details: serde_json::json!({ "field": "description" }),
+            });
+        }
+
+        let mut slug = String::with_capacity(name.len());
+        let mut prev_underscore = false;
+        for ch in name.chars() {
+            if ch.is_ascii_alphanumeric() {
+                slug.push(ch.to_ascii_lowercase());
+                prev_underscore = false;
+            } else if !prev_underscore && !slug.is_empty() {
+                slug.push('_');
+                prev_underscore = true;
+            }
+        }
+        let slug = slug.trim_end_matches('_');
+        let role_type = if slug.is_empty() || slug == "authenticated" || slug == "public" {
+            format!("custom_{}", &random_hex_32()[..8])
+        } else {
+            slug.to_string()
+        };
+
+        let created = self
+            .repo
+            .create_user_role(&role_type, name, description)
+            .await?;
+
+        if let Some(perms) = input.permissions {
+            self.auth
+                .update_user_role_permissions(&created.id, &perms)
+                .await?;
+        }
+
+        Ok(created)
+    }
+
+    pub async fn update_user_role(
+        &self,
+        id: &str,
+        input: UpsertUserRoleInput,
+    ) -> ApiResult<UserRoleDto> {
+        let name = input.name.trim();
+        if name.is_empty() || name.len() > 80 {
+            return Err(ApiError::Validation {
+                message: "Role name must be between 1 and 80 characters".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let description = input.description.trim();
+        if description.is_empty() || description.len() > 500 {
+            return Err(ApiError::Validation {
+                message: "Role description is required (up to 500 characters)".into(),
+                details: serde_json::json!({ "field": "description" }),
+            });
+        }
+
+        let updated = self.repo.update_user_role(id, name, description).await?;
+
+        if let Some(perms) = input.permissions {
+            self.auth.update_user_role_permissions(id, &perms).await?;
+        }
+
+        Ok(updated)
+    }
+
+    pub async fn delete_user_role(&self, id: &str) -> ApiResult<()> {
+        self.repo.delete_user_role(id).await
+    }
+
     // =========================================================================
     // 2. Webhooks (HMAC-SHA256 Signing, SSRF Guard & Retry Worker)
     // =========================================================================
@@ -632,22 +742,186 @@ impl IntegrationsService {
     }
 
     // =========================================================================
-    // 3. Email Service (`lettre` SMTP + Templates + Outbox)
+    // 3. Email Service (`lettre` SMTP + Templates + Outbox + DB Settings)
     // =========================================================================
 
-    pub fn get_email_settings_status(&self) -> EmailSettingsStatusDto {
-        let smtp_configured = self.config.smtp_host.is_some();
-        EmailSettingsStatusDto {
-            provider: if smtp_configured {
-                "lettre-smtp".to_string()
-            } else {
-                "local-outbox".to_string()
-            },
-            smtp_configured,
-            smtp_host: self.config.smtp_host.clone(),
-            smtp_port: self.config.smtp_port,
-            from_address: self.config.smtp_from.clone(),
+    async fn effective_email_settings(&self) -> ApiResult<(EmailSettingsRecord, bool)> {
+        if let Some(saved) = self.repo.get_email_settings().await? {
+            return Ok((saved, true));
         }
+
+        let raw_from = self.config.smtp_from.trim();
+        let (default_sender_name, default_sender_email) =
+            if let Some((left, right)) = raw_from.split_once('<') {
+                let name = left.trim().trim_matches('"').trim_matches('\'');
+                let email = right.trim_end_matches('>').trim();
+                (
+                    if name.is_empty() {
+                        "Strapi".to_string()
+                    } else {
+                        name.to_string()
+                    },
+                    if email.is_empty() {
+                        "no-reply@strapi.io".to_string()
+                    } else {
+                        email.to_string()
+                    },
+                )
+            } else if !raw_from.is_empty() && raw_from != "noreply@rapi.local" {
+                ("Strapi".to_string(), raw_from.to_string())
+            } else {
+                ("Strapi".to_string(), "no-reply@strapi.io".to_string())
+            };
+
+        let provider = if self.config.smtp_host.is_some() {
+            "nodemailer".to_string()
+        } else {
+            "sendmail".to_string()
+        };
+
+        Ok((
+            EmailSettingsRecord {
+                default_sender_name,
+                default_sender_email,
+                default_reply_to: String::new(),
+                provider,
+                smtp_host: self.config.smtp_host.clone(),
+                smtp_port: self.config.smtp_port,
+                smtp_username: self.config.smtp_username.clone(),
+                smtp_password: self.config.smtp_password.clone(),
+                updated_at: String::new(),
+            },
+            false,
+        ))
+    }
+
+    fn format_email_settings_dto(rec: EmailSettingsRecord, persisted: bool) -> EmailSettingsStatusDto {
+        let smtp_configured =
+            matches!(rec.provider.as_str(), "nodemailer" | "smtp") && rec.smtp_host.is_some();
+        let from_address = if rec.default_sender_name.trim().is_empty() {
+            rec.default_sender_email.clone()
+        } else {
+            format!(
+                "{} <{}>",
+                rec.default_sender_name.trim(),
+                rec.default_sender_email.trim()
+            )
+        };
+        EmailSettingsStatusDto {
+            default_sender_name: rec.default_sender_name,
+            default_sender_email: rec.default_sender_email,
+            default_reply_to: rec.default_reply_to,
+            provider: rec.provider,
+            smtp_configured,
+            smtp_host: rec.smtp_host,
+            smtp_port: rec.smtp_port,
+            smtp_username: rec.smtp_username,
+            has_smtp_password: rec.smtp_password.as_ref().is_some_and(|s| !s.is_empty()),
+            from_address,
+            updated_at: if persisted && !rec.updated_at.is_empty() {
+                Some(rec.updated_at)
+            } else {
+                None
+            },
+        }
+    }
+
+    pub async fn get_email_settings_status(&self) -> ApiResult<EmailSettingsStatusDto> {
+        let (rec, persisted) = self.effective_email_settings().await?;
+        Ok(Self::format_email_settings_dto(rec, persisted))
+    }
+
+    pub async fn update_email_settings(
+        &self,
+        input: UpdateEmailSettingsInput,
+    ) -> ApiResult<EmailSettingsStatusDto> {
+        let sender_name = input.default_sender_name.trim().to_string();
+        if sender_name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Default sender name must be at most 120 characters".into(),
+                details: serde_json::json!({ "field": "defaultSenderName" }),
+            });
+        }
+
+        let sender_email = input.default_sender_email.trim().to_string();
+        validate_email(&sender_email)?;
+        sender_email
+            .parse::<lettre::Address>()
+            .map_err(|e| ApiError::Validation {
+                message: format!("Invalid default sender email '{sender_email}': {e}"),
+                details: serde_json::json!({ "field": "defaultSenderEmail" }),
+            })?;
+
+        let reply_to = input.default_reply_to.trim().to_string();
+        if !reply_to.is_empty() {
+            reply_to
+                .parse::<Mailbox>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid default response email '{reply_to}': {e}"),
+                    details: serde_json::json!({ "field": "defaultReplyTo" }),
+                })?;
+        }
+
+        let normalized_provider = match input.provider.trim().to_ascii_lowercase().as_str() {
+            "sendmail" | "local" | "local-outbox" => "sendmail".to_string(),
+            "nodemailer" | "smtp" | "lettre-smtp" => "nodemailer".to_string(),
+            other => {
+                return Err(ApiError::Validation {
+                    message: format!(
+                        "Unsupported email provider '{other}'. Choose 'sendmail' or 'nodemailer'"
+                    ),
+                    details: serde_json::json!({ "field": "provider" }),
+                });
+            }
+        };
+
+        let (existing, _) = self.effective_email_settings().await?;
+
+        let smtp_host = input
+            .smtp_host
+            .map(|h| h.trim().to_string())
+            .filter(|h| !h.is_empty());
+        let smtp_port = input.smtp_port.unwrap_or(existing.smtp_port);
+        if smtp_port == 0 {
+            return Err(ApiError::Validation {
+                message: "SMTP port must be between 1 and 65535".into(),
+                details: serde_json::json!({ "field": "smtpPort" }),
+            });
+        }
+
+        if normalized_provider == "nodemailer" && smtp_host.is_none() {
+            return Err(ApiError::Validation {
+                message: "SMTP host is required when using the nodemailer (SMTP) provider".into(),
+                details: serde_json::json!({ "field": "smtpHost" }),
+            });
+        }
+
+        let smtp_username = input
+            .smtp_username
+            .map(|u| u.trim().to_string())
+            .filter(|u| !u.is_empty());
+
+        let smtp_password = match input.smtp_password {
+            Some(raw) if raw.is_empty() => None,
+            Some(raw) => Some(raw),
+            None => existing.smtp_password,
+        };
+
+        let saved = self
+            .repo
+            .upsert_email_settings(UpsertEmailSettingsRecord {
+                default_sender_name: sender_name,
+                default_sender_email: sender_email,
+                default_reply_to: reply_to,
+                provider: normalized_provider,
+                smtp_host,
+                smtp_port,
+                smtp_username,
+                smtp_password,
+            })
+            .await?;
+
+        Ok(Self::format_email_settings_dto(saved, true))
     }
 
     pub async fn list_email_templates(&self) -> ApiResult<Vec<EmailTemplateDto>> {
@@ -750,23 +1024,49 @@ impl IntegrationsService {
         html_body: &str,
         text_body: &str,
     ) -> ApiResult<EmailOutboxDto> {
-        let from_mbox: Mailbox = self
-            .config
-            .smtp_from
+        let (settings, _) = self.effective_email_settings().await?;
+        let sender_addr: lettre::Address = settings
+            .default_sender_email
+            .trim()
             .parse()
             .map_err(|e| ApiError::Validation {
-                message: format!("Invalid SMTP_FROM address: {e}"),
+                message: format!("Invalid sender email address: {e}"),
                 details: serde_json::json!({}),
             })?;
+        let sender_name_opt = if settings.default_sender_name.trim().is_empty() {
+            None
+        } else {
+            Some(settings.default_sender_name.trim().to_string())
+        };
+        let from_display = match &sender_name_opt {
+            Some(name) => format!("{name} <{}>", settings.default_sender_email.trim()),
+            None => settings.default_sender_email.trim().to_string(),
+        };
+        let from_mbox = Mailbox::new(sender_name_opt, sender_addr);
+
         let to_mbox: Mailbox = to.parse().map_err(|e| ApiError::Validation {
             message: format!("Invalid recipient email address '{to}': {e}"),
             details: serde_json::json!({ "field": "to" }),
         })?;
 
-        let email_msg = Message::builder()
+        let mut msg_builder = Message::builder()
             .from(from_mbox)
             .to(to_mbox)
-            .subject(subject)
+            .subject(subject);
+
+        if !settings.default_reply_to.trim().is_empty() {
+            let reply_mbox: Mailbox = settings
+                .default_reply_to
+                .trim()
+                .parse()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid default response email: {e}"),
+                    details: serde_json::json!({ "field": "defaultReplyTo" }),
+                })?;
+            msg_builder = msg_builder.reply_to(reply_mbox);
+        }
+
+        let email_msg = msg_builder
             .multipart(
                 MultiPart::alternative()
                     .singlepart(
@@ -782,12 +1082,16 @@ impl IntegrationsService {
             )
             .map_err(|e| ApiError::Internal(format!("Build email message failed: {e}")))?;
 
-        if let Some(smtp_host) = &self.config.smtp_host {
+        let use_smtp = matches!(settings.provider.as_str(), "nodemailer" | "smtp")
+            && settings.smtp_host.is_some();
+
+        if use_smtp {
+            let smtp_host = settings.smtp_host.as_deref().unwrap_or_default();
             let mut builder = AsyncSmtpTransport::<Tokio1Executor>::relay(smtp_host)
                 .map_err(|e| ApiError::Internal(format!("SMTP relay init failed: {e}")))?
-                .port(self.config.smtp_port);
+                .port(settings.smtp_port);
 
-            if let (Some(u), Some(p)) = (&self.config.smtp_username, &self.config.smtp_password) {
+            if let (Some(u), Some(p)) = (&settings.smtp_username, &settings.smtp_password) {
                 builder = builder.credentials(Credentials::new(u.clone(), p.clone()));
             }
             let mailer = builder.build();
@@ -796,7 +1100,7 @@ impl IntegrationsService {
                     self.repo
                         .record_email_outbox(RecordEmailOutboxInput {
                             to_address: to.to_string(),
-                            from_address: self.config.smtp_from.clone(),
+                            from_address: from_display,
                             subject: subject.to_string(),
                             html_body: html_body.to_string(),
                             text_body: text_body.to_string(),
@@ -812,7 +1116,7 @@ impl IntegrationsService {
                         .repo
                         .record_email_outbox(RecordEmailOutboxInput {
                             to_address: to.to_string(),
-                            from_address: self.config.smtp_from.clone(),
+                            from_address: from_display,
                             subject: subject.to_string(),
                             html_body: html_body.to_string(),
                             text_body: text_body.to_string(),
@@ -825,11 +1129,11 @@ impl IntegrationsService {
                 }
             }
         } else {
-            // Zero-config local mode: persist constructed MIME message to SQLite `email_outbox`
+            // Zero-config sendmail / local outbox mode: persist constructed MIME message to SQLite `email_outbox`
             self.repo
                 .record_email_outbox(RecordEmailOutboxInput {
                     to_address: to.to_string(),
-                    from_address: self.config.smtp_from.clone(),
+                    from_address: from_display,
                     subject: subject.to_string(),
                     html_body: html_body.to_string(),
                     text_body: text_body.to_string(),

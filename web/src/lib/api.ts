@@ -483,11 +483,28 @@ export interface EmailOutboxDto {
 }
 
 export interface EmailSettingsStatusDto {
+  defaultSenderName: string;
+  defaultSenderEmail: string;
+  defaultReplyTo: string;
   provider: string;
   smtpConfigured: boolean;
   smtpHost: string | null;
   smtpPort: number;
+  smtpUsername: string | null;
+  hasSmtpPassword: boolean;
   fromAddress: string;
+  updatedAt: string | null;
+}
+
+export interface UpdateEmailSettingsPayload {
+  defaultSenderName: string;
+  defaultSenderEmail: string;
+  defaultReplyTo: string;
+  provider: string;
+  smtpHost?: string | null;
+  smtpPort?: number;
+  smtpUsername?: string | null;
+  smtpPassword?: string;
 }
 
 export interface DataTransferSummaryDto {
@@ -1332,6 +1349,44 @@ export const api = {
   listUserRoles: async () =>
     (await requestJson<ApiResponse<UserRoleDto[]>>("/admin/user-roles")).data,
 
+  createUserRole: async (payload: {
+    name: string;
+    description: string;
+    permissions?: PermissionRule[];
+  }) =>
+    (
+      await requestJson<ApiResponse<UserRoleDto>>("/admin/user-roles", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
+  updateUserRole: async (
+    id: string,
+    payload: {
+      name: string;
+      description: string;
+      permissions?: PermissionRule[];
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<UserRoleDto>>(
+        `/admin/user-roles/${encodeURIComponent(id)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  deleteUserRole: async (id: string) =>
+    requestJson<ApiResponse<{ deleted: string }>>(
+      `/admin/user-roles/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+      },
+    ),
+
   getUserRolePermissions: async (roleId: string) =>
     (
       await requestJson<ApiResponse<PermissionRule[]>>(
@@ -1406,6 +1461,14 @@ export const api = {
   // Phase 6 — Email Plugin
   getEmailSettings: async () =>
     (await requestJson<ApiResponse<EmailSettingsStatusDto>>("/admin/email/settings")).data,
+
+  updateEmailSettings: async (payload: UpdateEmailSettingsPayload) =>
+    (
+      await requestJson<ApiResponse<EmailSettingsStatusDto>>("/admin/email/settings", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
+    ).data,
 
   listEmailTemplates: async () =>
     (await requestJson<ApiResponse<EmailTemplateDto[]>>("/admin/email/templates")).data,

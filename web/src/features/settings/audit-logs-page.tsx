@@ -50,6 +50,9 @@ const ACTION_LABEL_MAP: Record<string, string> = {
   "release.delete": "Delete release",
   "workflow.mutate": "Update review workflow",
   "preview.config": "Update preview",
+  "email.settings.update": "Update email settings",
+  "email.template.update": "Update email template",
+  "email.test": "Send test email",
 };
 
 const FILTERABLE_ACTIONS: { value: string; label: string }[] = [

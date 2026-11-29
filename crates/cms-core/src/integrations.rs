@@ -96,11 +96,17 @@ pub struct EmailOutboxDto {
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailSettingsStatusDto {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
     pub provider: String,
     pub smtp_configured: bool,
     pub smtp_host: Option<String>,
     pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub has_smtp_password: bool,
     pub from_address: String,
+    pub updated_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]

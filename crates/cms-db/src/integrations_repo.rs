@@ -75,6 +75,31 @@ pub struct RecordEmailOutboxInput {
     pub error_message: Option<String>,
 }
 
+#[derive(Debug, Clone)]
+pub struct EmailSettingsRecord {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
+    pub provider: String,
+    pub smtp_host: Option<String>,
+    pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub smtp_password: Option<String>,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct UpsertEmailSettingsRecord {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
+    pub provider: String,
+    pub smtp_host: Option<String>,
+    pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub smtp_password: Option<String>,
+}
+
 #[derive(Clone)]
 pub struct IntegrationsRepository {
     pools: DbPools,
@@ -123,6 +148,108 @@ impl IntegrationsRepository {
             .await
             .map_err(|e| ApiError::Internal(format!("user_role_exists failed: {e}")))?;
         Ok(cnt > 0)
+    }
+
+    pub async fn create_user_role(
+        &self,
+        role_type: &str,
+        name: &str,
+        description: &str,
+    ) -> ApiResult<UserRoleDto> {
+        let id = format!("urole_{}", Uuid::now_v7().simple());
+        let res = sqlx::query(
+            "INSERT INTO user_roles (id, role_type, name, description) VALUES (?, ?, ?, ?)",
+        )
+        .bind(&id)
+        .bind(role_type)
+        .bind(name)
+        .bind(description)
+        .execute(&self.pools.writer)
+        .await;
+
+        if let Err(e) = res {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "A role with type '{role_type}' already exists"
+                )));
+            }
+            return Err(ApiError::Internal(format!("create_user_role failed: {e}")));
+        }
+
+        self.list_user_roles()
+            .await?
+            .into_iter()
+            .find(|r| r.id == id)
+            .ok_or_else(|| ApiError::Internal("Created user role not found".into()))
+    }
+
+    pub async fn update_user_role(
+        &self,
+        id: &str,
+        name: &str,
+        description: &str,
+    ) -> ApiResult<UserRoleDto> {
+        let res = sqlx::query(
+            "UPDATE user_roles SET name = ?, description = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+        )
+        .bind(name)
+        .bind(description)
+        .bind(id)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("update_user_role failed: {e}")))?;
+
+        if res.rows_affected() == 0 {
+            return Err(ApiError::NotFound(format!("User role '{id}' not found")));
+        }
+
+        self.list_user_roles()
+            .await?
+            .into_iter()
+            .find(|r| r.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("User role '{id}' not found")))
+    }
+
+    pub async fn delete_user_role(&self, id: &str) -> ApiResult<()> {
+        if id == "urole_authenticated" || id == "urole_public" {
+            return Err(ApiError::BadRequest(
+                "Default Authenticated and Public roles cannot be deleted".into(),
+            ));
+        }
+
+        let mut tx = self
+            .pools
+            .writer
+            .begin()
+            .await
+            .map_err(|e| ApiError::Internal(format!("begin delete_user_role tx: {e}")))?;
+
+        sqlx::query("UPDATE end_users SET role_id = 'urole_authenticated' WHERE role_id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("reassign end_users role failed: {e}")))?;
+
+        sqlx::query("DELETE FROM permissions WHERE subject_type = 'user_role' AND subject_id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete user_role permissions failed: {e}")))?;
+
+        let res = sqlx::query("DELETE FROM user_roles WHERE id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_user_role failed: {e}")))?;
+
+        tx.commit()
+            .await
+            .map_err(|e| ApiError::Internal(format!("commit delete_user_role failed: {e}")))?;
+
+        if res.rows_affected() == 0 {
+            return Err(ApiError::NotFound(format!("User role '{id}' not found")));
+        }
+        Ok(())
     }
 
     pub async fn list_end_users(&self) -> ApiResult<Vec<EndUserDto>> {
@@ -688,6 +815,83 @@ impl IntegrationsRepository {
         .await
         .map_err(|e| ApiError::Internal(format!("list_email_outbox failed: {e}")))?;
         Ok(rows.into_iter().map(map_outbox_row).collect())
+    }
+
+    pub async fn get_email_settings(&self) -> ApiResult<Option<EmailSettingsRecord>> {
+        let row = sqlx::query(
+            "SELECT default_sender_name, default_sender_email, default_reply_to, provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at FROM email_settings WHERE id = 1 LIMIT 1",
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_email_settings failed: {e}")))?;
+        Ok(row.map(map_email_settings_row))
+    }
+
+    pub async fn upsert_email_settings(
+        &self,
+        input: UpsertEmailSettingsRecord,
+    ) -> ApiResult<EmailSettingsRecord> {
+        sqlx::query(
+            r#"
+            INSERT INTO email_settings (
+                id, default_sender_name, default_sender_email, default_reply_to,
+                provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at
+            )
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                default_sender_name = excluded.default_sender_name,
+                default_sender_email = excluded.default_sender_email,
+                default_reply_to = excluded.default_reply_to,
+                provider = excluded.provider,
+                smtp_host = excluded.smtp_host,
+                smtp_port = excluded.smtp_port,
+                smtp_username = excluded.smtp_username,
+                smtp_password = excluded.smtp_password,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&input.default_sender_name)
+        .bind(&input.default_sender_email)
+        .bind(&input.default_reply_to)
+        .bind(&input.provider)
+        .bind(&input.smtp_host)
+        .bind(i64::from(input.smtp_port))
+        .bind(&input.smtp_username)
+        .bind(&input.smtp_password)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_email_settings failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT default_sender_name, default_sender_email, default_reply_to, provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at FROM email_settings WHERE id = 1 LIMIT 1",
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved email_settings failed: {e}")))?;
+
+        Ok(map_email_settings_row(row))
+    }
+}
+
+fn map_email_settings_row(r: sqlx::sqlite::SqliteRow) -> EmailSettingsRecord {
+    let port_raw: i64 = r.get("smtp_port");
+    let smtp_port = u16::try_from(port_raw).unwrap_or(587);
+    EmailSettingsRecord {
+        default_sender_name: r.get("default_sender_name"),
+        default_sender_email: r.get("default_sender_email"),
+        default_reply_to: r.get("default_reply_to"),
+        provider: r.get("provider"),
+        smtp_host: r
+            .get::<Option<String>, _>("smtp_host")
+            .filter(|s| !s.trim().is_empty()),
+        smtp_port,
+        smtp_username: r
+            .get::<Option<String>, _>("smtp_username")
+            .filter(|s| !s.trim().is_empty()),
+        smtp_password: r
+            .get::<Option<String>, _>("smtp_password")
+            .filter(|s| !s.is_empty()),
+        updated_at: r.get("updated_at"),
     }
 }
 
