@@ -98,6 +98,18 @@ pub struct CreateTokenInput {
     pub permissions: Vec<PermissionRule>,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateTokenInput {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(rename = "type")]
+    pub token_type: TokenType,
+    #[serde(default)]
+    pub permissions: Vec<PermissionRule>,
+}
+
 #[derive(Clone)]
 pub struct AuthService {
     repo: AuthRepository,
@@ -687,6 +699,52 @@ impl AuthService {
         // Immediately evict revoked token from cache so it cannot be used during TTL window
         let _ = self.cache.delete(&format!("rapi:token:{hash}")).await;
         Ok(())
+    }
+
+    pub async fn update_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        input: UpdateTokenInput,
+    ) -> ApiResult<ApiTokenDto> {
+        if input.name.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Token name is required".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let (updated, hash) = self
+            .repo
+            .update_token(
+                is_admin_token,
+                id,
+                input.name.trim(),
+                input.description.trim(),
+                input.token_type,
+                &input.permissions,
+            )
+            .await?;
+        let _ = self.cache.delete(&format!("rapi:token:{hash}")).await;
+        Ok(updated)
+    }
+
+    pub async fn regenerate_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+    ) -> ApiResult<CreatedTokenDto> {
+        let prefix = if is_admin_token { "rapi_adm_" } else { "rapi_api_" };
+        let raw_key = format!("{prefix}{}", random_hex_32());
+        let new_hash = sha256_hex(&raw_key);
+        let (token, old_hash) = self
+            .repo
+            .regenerate_token_hash(is_admin_token, id, &new_hash)
+            .await?;
+        let _ = self.cache.delete(&format!("rapi:token:{old_hash}")).await;
+        Ok(CreatedTokenDto {
+            access_key: raw_key,
+            token,
+        })
     }
 
     // --- Helpers ---

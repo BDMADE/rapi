@@ -9,7 +9,7 @@ pub mod system;
 
 pub use auth::{
     AuthService, CreateAdminUserInput, CreateTokenInput, LoginInput, RegisterAdminInput,
-    UpdateAdminUserInput, UpsertRoleInput,
+    UpdateAdminUserInput, UpdateTokenInput, UpsertRoleInput,
 };
 pub use container::ServiceContainer;
 pub use content::ContentService;

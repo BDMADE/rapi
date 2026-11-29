@@ -6,6 +6,7 @@ interface SettingsNavItem {
   label: string;
   to: string;
   aliases?: string[];
+  matchPrefix?: boolean;
   enterpriseBadge?: boolean;
 }
 
@@ -23,7 +24,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
         to: "/settings/application-infos",
         aliases: ["/settings", "/settings/general"],
       },
-      { label: "API Tokens", to: "/settings/api-tokens" },
+      { label: "API Tokens", to: "/settings/api-tokens", matchPrefix: true },
       { label: "Content History", to: "/settings/content-history", enterpriseBadge: true },
       { label: "Releases", to: "/settings/releases", enterpriseBadge: true },
       { label: "Internationalization", to: "/settings/i18n" },
@@ -31,7 +32,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
       { label: "Plugins", to: "/settings/plugins" },
       { label: "Review Workflows", to: "/settings/workflows", enterpriseBadge: true },
       { label: "Single Sign-On", to: "/settings/sso", enterpriseBadge: true },
-      { label: "Transfer Tokens", to: "/settings/transfer-tokens" },
+      { label: "Transfer Tokens", to: "/settings/transfer-tokens", matchPrefix: true },
       { label: "Webhooks", to: "/settings/webhooks" },
     ],
   },
@@ -40,7 +41,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
     items: [
       { label: "Roles", to: "/settings/roles", aliases: ["/roles", "/admin/roles"] },
       { label: "Users", to: "/settings/users", aliases: ["/users", "/admin/users"] },
-      { label: "Admin Tokens", to: "/settings/admin-tokens" },
+      { label: "Admin Tokens", to: "/settings/admin-tokens", matchPrefix: true },
       { label: "Audit Logs", to: "/settings/audit-logs", enterpriseBadge: true },
     ],
   },
@@ -67,7 +68,10 @@ export function SettingsLayout() {
     location.pathname === "/settings/application-infos" ||
     location.pathname === "/settings/general" ||
     location.pathname === "/settings/media-library" ||
-    location.pathname === "/settings/plugins";
+    location.pathname === "/settings/plugins" ||
+    location.pathname.startsWith("/settings/api-tokens") ||
+    location.pathname.startsWith("/settings/transfer-tokens") ||
+    location.pathname.startsWith("/settings/admin-tokens");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">
@@ -94,7 +98,7 @@ export function SettingsLayout() {
                     <NavLink
                       key={item.to}
                       to={item.to}
-                      end
+                      end={!item.matchPrefix}
                       className={({ isActive }) => {
                         const active = isActive || aliasMatched;
                         return cn(

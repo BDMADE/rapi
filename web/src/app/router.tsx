@@ -31,7 +31,7 @@ import {
   SettingsOverviewPage,
 } from "@/features/settings/overview-settings-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
-import { TokensPage } from "@/features/settings/tokens-page";
+import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
 import { UsersRolesPage } from "@/features/users-roles/users-roles-page";
 
 export const router = createBrowserRouter([
@@ -128,15 +128,39 @@ export const router = createBrowserRouter([
           },
           {
             path: "api-tokens",
-            element: <TokensPage defaultKind="api" />,
+            element: <TokensPage scopeVariant="api" />,
+          },
+          {
+            path: "api-tokens/create",
+            element: <TokenEditorPage scopeVariant="api" />,
+          },
+          {
+            path: "api-tokens/:tokenId",
+            element: <TokenEditorPage scopeVariant="api" />,
           },
           {
             path: "transfer-tokens",
-            element: <TokensPage defaultKind="admin" />,
+            element: <TokensPage scopeVariant="transfer" />,
+          },
+          {
+            path: "transfer-tokens/create",
+            element: <TokenEditorPage scopeVariant="transfer" />,
+          },
+          {
+            path: "transfer-tokens/:tokenId",
+            element: <TokenEditorPage scopeVariant="transfer" />,
           },
           {
             path: "admin-tokens",
-            element: <TokensPage defaultKind="admin" />,
+            element: <TokensPage scopeVariant="admin" />,
+          },
+          {
+            path: "admin-tokens/create",
+            element: <TokenEditorPage scopeVariant="admin" />,
+          },
+          {
+            path: "admin-tokens/:tokenId",
+            element: <TokenEditorPage scopeVariant="admin" />,
           },
           {
             path: "media-library",

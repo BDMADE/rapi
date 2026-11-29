@@ -3,7 +3,7 @@ use axum::extract::{FromRequestParts, Path, State};
 use axum::http::header;
 use axum::http::request::Parts;
 use axum::http::HeaderMap;
-use axum::routing::{delete, get, post, put};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use cms_core::{
     builtin_permission_catalog, Actor, AdminRoleDto, AdminUserDto, ApiError, ApiResponse,
@@ -11,7 +11,7 @@ use cms_core::{
 };
 use cms_services::{
     CreateAdminUserInput, CreateTokenInput, LoginInput, RegisterAdminInput, ServiceContainer,
-    UpdateAdminUserInput, UpsertRoleInput,
+    UpdateAdminUserInput, UpdateTokenInput, UpsertRoleInput,
 };
 use serde::{Deserialize, Serialize};
 
@@ -140,12 +140,26 @@ pub fn admin_auth_routes() -> Router<ServiceContainer> {
             "/admin/api-tokens",
             get(list_api_tokens_handler).post(create_api_token_handler),
         )
-        .route("/admin/api-tokens/{id}", delete(delete_api_token_handler))
+        .route(
+            "/admin/api-tokens/{id}",
+            put(update_api_token_handler).delete(delete_api_token_handler),
+        )
+        .route(
+            "/admin/api-tokens/{id}/regenerate",
+            post(regenerate_api_token_handler),
+        )
         .route(
             "/admin/admin-tokens",
             get(list_admin_tokens_handler).post(create_admin_token_handler),
         )
-        .route("/admin/admin-tokens/{id}", delete(delete_admin_token_handler))
+        .route(
+            "/admin/admin-tokens/{id}",
+            put(update_admin_token_handler).delete(delete_admin_token_handler),
+        )
+        .route(
+            "/admin/admin-tokens/{id}/regenerate",
+            post(regenerate_admin_token_handler),
+        )
 }
 
 fn client_key(headers: &HeaderMap) -> String {
@@ -421,6 +435,27 @@ async fn delete_api_token_handler(
     Ok(Json(ApiResponse::new(serde_json::json!({ "deleted": id }))))
 }
 
+async fn update_api_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+    Json(input): Json<UpdateTokenInput>,
+) -> Result<Json<ApiResponse<ApiTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let updated = services.auth.update_token(false, &id, input).await?;
+    Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn regenerate_api_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<CreatedTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let regenerated = services.auth.regenerate_token(false, &id).await?;
+    Ok(Json(ApiResponse::new(regenerated)))
+}
+
 async fn list_admin_tokens_handler(
     State(services): State<ServiceContainer>,
     RequireAdmin(actor): RequireAdmin,
@@ -442,6 +477,27 @@ async fn create_admin_token_handler(
     };
     let created = services.auth.create_token(true, creator_id, input).await?;
     Ok(Json(ApiResponse::new(created)))
+}
+
+async fn update_admin_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+    Json(input): Json<UpdateTokenInput>,
+) -> Result<Json<ApiResponse<ApiTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let updated = services.auth.update_token(true, &id, input).await?;
+    Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn regenerate_admin_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<CreatedTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let regenerated = services.auth.regenerate_token(true, &id).await?;
+    Ok(Json(ApiResponse::new(regenerated)))
 }
 
 async fn delete_admin_token_handler(

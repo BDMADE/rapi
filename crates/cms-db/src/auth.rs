@@ -957,6 +957,134 @@ impl AuthRepository {
 
         Ok(hash)
     }
+
+    pub async fn update_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        name: &str,
+        description: &str,
+        token_type: TokenType,
+        permissions: &[PermissionRule],
+    ) -> ApiResult<(ApiTokenDto, String)> {
+        let table = if is_admin_token { "admin_tokens" } else { "api_tokens" };
+        let subject_type = if is_admin_token { "admin_token" } else { "api_token" };
+
+        let mut tx = self
+            .pools
+            .writer
+            .begin()
+            .await
+            .map_err(|e| ApiError::Internal(format!("begin tx failed: {e}")))?;
+
+        let select_sql = format!("SELECT access_key_hash FROM {table} WHERE id = ? LIMIT 1");
+        let existing_hash: Option<String> = sqlx::query_scalar(&select_sql)
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("fetch token hash failed: {e}")))?;
+
+        let Some(hash) = existing_hash else {
+            return Err(ApiError::NotFound(format!("Token '{id}' not found")));
+        };
+
+        let upd_sql = format!(
+            "UPDATE {table} SET name = ?, description = ?, token_type = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+        );
+        if let Err(e) = sqlx::query(&upd_sql)
+            .bind(name)
+            .bind(description)
+            .bind(token_type.as_str())
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+        {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "A token named '{name}' already exists"
+                )));
+            }
+            return Err(ApiError::Internal(format!("update token failed: {e}")));
+        }
+
+        sqlx::query("DELETE FROM permissions WHERE subject_type = ? AND subject_id = ?")
+            .bind(subject_type)
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("clear token permissions failed: {e}")))?;
+
+        if token_type == TokenType::Custom {
+            for rule in permissions {
+                let pid = Uuid::now_v7().to_string();
+                let props_json = serde_json::json!({ "fields": rule.fields }).to_string();
+                sqlx::query(
+                    "INSERT INTO permissions (id, subject_type, subject_id, action, target_uid, properties_json) VALUES (?, ?, ?, ?, ?, ?)",
+                )
+                .bind(pid)
+                .bind(subject_type)
+                .bind(id)
+                .bind(&rule.action)
+                .bind(&rule.target_uid)
+                .bind(props_json)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| ApiError::Internal(format!("insert token permission failed: {e}")))?;
+            }
+        }
+
+        tx.commit()
+            .await
+            .map_err(|e| ApiError::Internal(format!("commit update token failed: {e}")))?;
+
+        let updated = self
+            .list_tokens(is_admin_token)
+            .await?
+            .into_iter()
+            .find(|t| t.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("Token '{id}' not found")))?;
+
+        Ok((updated, hash))
+    }
+
+    pub async fn regenerate_token_hash(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        new_access_key_hash: &str,
+    ) -> ApiResult<(ApiTokenDto, String)> {
+        let table = if is_admin_token { "admin_tokens" } else { "api_tokens" };
+
+        let select_sql = format!("SELECT access_key_hash FROM {table} WHERE id = ? LIMIT 1");
+        let existing_hash: Option<String> = sqlx::query_scalar(&select_sql)
+            .bind(id)
+            .fetch_optional(&self.pools.reader)
+            .await
+            .map_err(|e| ApiError::Internal(format!("fetch token hash failed: {e}")))?;
+
+        let Some(old_hash) = existing_hash else {
+            return Err(ApiError::NotFound(format!("Token '{id}' not found")));
+        };
+
+        let upd_sql = format!(
+            "UPDATE {table} SET access_key_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+        );
+        sqlx::query(&upd_sql)
+            .bind(new_access_key_hash)
+            .bind(id)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("regenerate token hash failed: {e}")))?;
+
+        let updated = self
+            .list_tokens(is_admin_token)
+            .await?
+            .into_iter()
+            .find(|t| t.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("Token '{id}' not found")))?;
+
+        Ok((updated, old_hash))
+    }
 }
 
 fn map_admin_record(row: sqlx::sqlite::SqliteRow) -> AdminUserRecord {

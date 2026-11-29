@@ -716,6 +716,36 @@ export const api = {
       { method: "DELETE" },
     ),
 
+  updateToken: async (
+    kind: "api" | "admin",
+    id: string,
+    payload: {
+      name: string;
+      description: string;
+      type: TokenType;
+      permissions?: PermissionRule[];
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<ApiTokenDto>>(
+        kind === "admin" ? `/admin/admin-tokens/${id}` : `/admin/api-tokens/${id}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  regenerateToken: async (kind: "api" | "admin", id: string) =>
+    (
+      await requestJson<ApiResponse<CreatedTokenDto>>(
+        kind === "admin"
+          ? `/admin/admin-tokens/${id}/regenerate`
+          : `/admin/api-tokens/${id}/regenerate`,
+        { method: "POST" },
+      )
+    ).data,
+
   // Content-Type Builder (Schemas & Components)
   listSchemas: async () =>
     (await requestJson<ApiResponse<SchemaCatalogResponse>>("/admin/content-types")).data,
