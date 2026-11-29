@@ -25,8 +25,8 @@ import {
   AdminUserEditorPage,
   AdminUsersListPage,
 } from "@/features/settings/admin-users-page";
+import { AuditLogsPage } from "@/features/settings/audit-logs-page";
 import {
-  AuditLogsPage,
   PreviewSettingsPage,
   ReleasesPage,
   WorkflowsPage,

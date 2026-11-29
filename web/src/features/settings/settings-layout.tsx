@@ -85,7 +85,8 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/admin-tokens") ||
     location.pathname.startsWith("/settings/webhooks") ||
     location.pathname.startsWith("/settings/roles") ||
-    location.pathname.startsWith("/settings/users");
+    location.pathname.startsWith("/settings/users") ||
+    location.pathname.startsWith("/settings/audit-logs");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">
