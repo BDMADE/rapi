@@ -75,6 +75,8 @@ export interface AdminUserDto {
   isActive: boolean;
   isSuperAdmin: boolean;
   roles: AdminRoleSummary[];
+  interfaceLanguage?: string;
+  interfaceMode?: string;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -753,6 +755,30 @@ export const api = {
     (
       await requestJson<ApiResponse<AdminUserDto>>("/admin/users", {
         method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
+  getMe: async () =>
+    (
+      await requestJson<ApiResponse<{ user: AdminUserDto; permissions: unknown[] }>>(
+        "/admin/users/me",
+      )
+    ).data,
+
+  updateMe: async (payload: {
+    firstname?: string;
+    lastname?: string;
+    email?: string;
+    username?: string;
+    currentPassword?: string;
+    password?: string;
+    interfaceLanguage?: string;
+    interfaceMode?: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<AdminUserDto>>("/admin/users/me", {
+        method: "PUT",
         body: JSON.stringify(payload),
       })
     ).data,

@@ -4,6 +4,8 @@ import {
   Check,
   ChevronDown,
   Copy,
+  Eye,
+  EyeOff,
   HelpCircle,
   KeyRound,
   ListFilter,
@@ -952,48 +954,87 @@ export function AdminUserEditorPage({
   const usersQuery = useQuery({
     queryKey: ["admin-users"],
     queryFn: api.listAdminUsers,
+    enabled: !isProfileMode,
+  });
+
+  const meQuery = useQuery({
+    queryKey: ["auth-me"],
+    queryFn: api.getMe,
+    enabled: isProfileMode,
   });
 
   const rolesQuery = useQuery({
     queryKey: ["admin-roles"],
     queryFn: api.listRoles,
+    enabled: !isProfileMode,
   });
 
   const targetUser = useMemo(
-    () => (usersQuery.data ?? []).find((u) => u.id === targetUserId) ?? null,
-    [usersQuery.data, targetUserId],
+    () =>
+      isProfileMode
+        ? (meQuery.data?.user ?? currentUser ?? null)
+        : ((usersQuery.data ?? []).find((u) => u.id === targetUserId) ?? null),
+    [isProfileMode, meQuery.data, currentUser, usersQuery.data, targetUserId],
   );
 
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [roleIds, setRoleIds] = useState<string[]>([]);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [interfaceLanguage, setInterfaceLanguage] = useState("en");
+  const [interfaceMode, setInterfaceMode] = useState("light");
 
   useEffect(() => {
     if (!targetUser) return;
     setFirstname(targetUser.firstname);
     setLastname(targetUser.lastname ?? "");
+    setEmail(targetUser.email ?? "");
+    setUsername(targetUser.username ?? "");
     setIsActive(targetUser.isActive);
     setRoleIds(targetUser.roles.map((r) => r.id));
+    setInterfaceLanguage(targetUser.interfaceLanguage ?? "en");
+    setInterfaceMode(targetUser.interfaceMode ?? "light");
   }, [targetUser]);
 
   const updateMut = useMutation({
     mutationFn: () =>
-      api.updateAdminUser(targetUserId!, {
-        firstname: firstname.trim(),
-        lastname: lastname.trim(),
-        isActive,
-        roleIds: isProfileMode ? undefined : roleIds,
-        password: newPassword.trim() ? newPassword : undefined,
-      }),
-    onSuccess: () => {
+      isProfileMode
+        ? api.updateMe({
+            firstname: firstname.trim(),
+            lastname: lastname.trim(),
+            email: email.trim(),
+            username: username.trim(),
+            currentPassword: currentPassword.trim() ? currentPassword : undefined,
+            password: newPassword.trim() ? newPassword : undefined,
+            interfaceLanguage,
+            interfaceMode,
+          })
+        : api.updateAdminUser(targetUserId!, {
+            firstname: firstname.trim(),
+            lastname: lastname.trim(),
+            isActive,
+            roleIds,
+            password: newPassword.trim() ? newPassword : undefined,
+          }),
+    onSuccess: (updatedUser) => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
+      queryClient.invalidateQueries({ queryKey: ["auth-me"] });
+      if (isProfileMode && updatedUser) {
+        useAuthStore.setState({ user: updatedUser });
+      }
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      pushToast({ title: "Saved user profile", tone: "success" });
+      pushToast({ title: "Saved profile", tone: "success" });
     },
     onError: (e: Error) =>
       pushToast({ title: "Could not save user", description: e.message, tone: "error" }),
@@ -1023,35 +1064,57 @@ export function AdminUserEditorPage({
     <div className="min-h-screen bg-[#f6f6f9]">
       <div className="mx-auto max-w-[1200px] px-10 pt-6 pb-14">
         <div className="mb-7">
-          <Link
-            to={isProfileMode ? "/" : "/settings/users"}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
-          </Link>
+          {!isProfileMode && (
+            <Link
+              to="/settings/users"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back</span>
+            </Link>
+          )}
 
-          <div className="mt-2 flex items-center justify-between gap-4">
+          <div className={cn("flex items-center justify-between gap-4", !isProfileMode && "mt-2")}>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
               {isProfileMode ? fullName : `Edit ${fullName}`}
             </h1>
 
-            <button
-              type="button"
-              disabled={updateMut.isPending || !targetUser}
-              onClick={handleSave}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
-            >
-              <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
-              <span>{updateMut.isPending ? "Saving..." : "Save"}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              {isProfileMode && (
+                <button
+                  type="button"
+                  title="Profile documentation"
+                  onClick={() =>
+                    pushToast({
+                      title: "Profile settings",
+                      description: "Update your personal details, password, and interface preferences.",
+                      tone: "default",
+                    })
+                  }
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={updateMut.isPending || !targetUser}
+                onClick={handleSave}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
+              >
+                <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
+                <span>{updateMut.isPending ? "Saving..." : "Save"}</span>
+              </button>
+            </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          {/* Details Card */}
+          {/* Profile / Details Card */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Details</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
+              {isProfileMode ? "Profile" : "Details"}
+            </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
               <div>
@@ -1084,9 +1147,15 @@ export function AdminUserEditorPage({
                 </label>
                 <input
                   type="email"
-                  disabled
-                  value={targetUser?.email ?? ""}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] px-3.5 text-[13px] text-[#666687] cursor-not-allowed"
+                  disabled={!isProfileMode}
+                  value={isProfileMode ? email : (targetUser?.email ?? "")}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={cn(
+                    "h-10 w-full rounded-[4px] border border-[#dcdce4] px-3.5 text-[13px]",
+                    isProfileMode
+                      ? "bg-white text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
+                      : "bg-[#f6f6f9] text-[#666687] cursor-not-allowed",
+                  )}
                 />
               </div>
 
@@ -1096,10 +1165,16 @@ export function AdminUserEditorPage({
                 </label>
                 <input
                   type="text"
-                  disabled
-                  value={targetUser?.username ?? ""}
-                  placeholder="-"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] px-3.5 text-[13px] text-[#666687] cursor-not-allowed"
+                  disabled={!isProfileMode}
+                  value={isProfileMode ? username : (targetUser?.username ?? "")}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder={isProfileMode ? "" : "-"}
+                  className={cn(
+                    "h-10 w-full rounded-[4px] border border-[#dcdce4] px-3.5 text-[13px]",
+                    isProfileMode
+                      ? "bg-white text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
+                      : "bg-[#f6f6f9] text-[#666687] cursor-not-allowed",
+                  )}
                 />
               </div>
 
@@ -1124,32 +1199,175 @@ export function AdminUserEditorPage({
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+              {isProfileMode && (
+                <>
+                  <div>
+                    <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+                      Current Password
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showCurrentPassword ? "text" : "password"}
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-10 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowCurrentPassword((v) => !v)}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
+                        aria-label="Toggle current password visibility"
+                      >
+                        {showCurrentPassword ? (
+                          <Eye className="h-4 w-4" />
+                        ) : (
+                          <EyeOff className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="hidden sm:block" />
+                </>
+              )}
+
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
                   Password
                 </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Min 8 characters"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showNewPassword ? "text" : "password"}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder={isProfileMode ? "" : "Min 8 characters"}
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-10 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showNewPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
                   Confirm Password
                 </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
-                />
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-10 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
+                    aria-label="Toggle confirm password visibility"
+                  >
+                    {showConfirmPassword ? (
+                      <Eye className="h-4 w-4" />
+                    ) : (
+                      <EyeOff className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </section>
+
+          {/* Experience Card */}
+          {isProfileMode && (
+            <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
+              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Experience</h2>
+              <p className="mt-1 text-[13px] text-[#666687]">
+                Preference changes will apply only to you. More information is available{" "}
+                <a
+                  href="https://docs.strapi.io"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#b7410e] underline hover:text-[#9a350a]"
+                >
+                  here
+                </a>
+                .
+              </p>
+
+              <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+                    Interface language
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={interfaceLanguage}
+                      onChange={(e) => setInterfaceLanguage(e.target.value)}
+                      className="h-10 w-full appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
+                    >
+                      <option value="en">English</option>
+                      <option value="fr">Français</option>
+                      <option value="de">Deutsch</option>
+                      <option value="es">Español</option>
+                      <option value="bn">বাংলা</option>
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#666687]" />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-[#666687]">
+                    This will only display your own interface in the chosen language.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+                    Interface mode
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={interfaceMode}
+                      onChange={(e) => setInterfaceMode(e.target.value)}
+                      className="h-10 w-full appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
+                    >
+                      <option value="light">Light mode</option>
+                      <option value="dark">Dark mode</option>
+                      <option value="system">System</option>
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#666687]" />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-[#666687]">
+                    Displays your interface in the chosen mode.
+                  </p>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Guided Tour Card */}
+          {isProfileMode && (
+            <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
+              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Guided tour</h2>
+              <p className="mt-1 text-[13px] text-[#666687]">
+                You can reset the guided tour at any time.
+              </p>
+
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("rapi_guided_tour_dismissed");
+                    pushToast({ title: "Guided tour has been reset", tone: "success" });
+                  }}
+                  className="inline-flex h-9 items-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[12px] font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
+                >
+                  Reset guided tour
+                </button>
+              </div>
+            </section>
+          )}
 
           {/* Roles Card */}
           {!isProfileMode && (

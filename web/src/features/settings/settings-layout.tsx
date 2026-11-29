@@ -1,4 +1,3 @@
-import { Zap } from "lucide-react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +6,6 @@ interface SettingsNavItem {
   to: string;
   aliases?: string[];
   matchPrefix?: boolean;
-  enterpriseBadge?: boolean;
 }
 
 interface SettingsNavSection {
@@ -25,13 +23,13 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
         aliases: ["/settings", "/settings/general"],
       },
       { label: "API Tokens", to: "/settings/api-tokens", matchPrefix: true },
-      { label: "Content History", to: "/settings/content-history", enterpriseBadge: true },
-      { label: "Releases", to: "/settings/releases", matchPrefix: true, enterpriseBadge: true },
+      { label: "Content History", to: "/settings/content-history" },
+      { label: "Releases", to: "/settings/releases", matchPrefix: true },
       { label: "Internationalization", to: "/settings/i18n" },
       { label: "Media Library", to: "/settings/media-library" },
       { label: "Plugins", to: "/settings/plugins" },
-      { label: "Review Workflows", to: "/settings/workflows", matchPrefix: true, enterpriseBadge: true },
-      { label: "Single Sign-On", to: "/settings/sso", enterpriseBadge: true },
+      { label: "Review Workflows", to: "/settings/workflows", matchPrefix: true },
+      { label: "Single Sign-On", to: "/settings/sso" },
       { label: "Transfer Tokens", to: "/settings/transfer-tokens", matchPrefix: true },
       { label: "Webhooks", to: "/settings/webhooks", matchPrefix: true },
     ],
@@ -52,7 +50,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
         matchPrefix: true,
       },
       { label: "Admin Tokens", to: "/settings/admin-tokens", matchPrefix: true },
-      { label: "Audit Logs", to: "/settings/audit-logs", enterpriseBadge: true },
+      { label: "Audit Logs", to: "/settings/audit-logs" },
     ],
   },
   {
@@ -134,12 +132,6 @@ export function SettingsLayout() {
                       }}
                     >
                       <span className="truncate">{item.label}</span>
-                      {item.enterpriseBadge && (
-                        <Zap
-                          className="h-3.5 w-3.5 shrink-0 fill-[#a5a5ba] text-[#a5a5ba]"
-                          aria-hidden="true"
-                        />
-                      )}
                     </NavLink>
                   );
                 })}

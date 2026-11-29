@@ -96,6 +96,56 @@ function getInitials(firstname?: string, lastname?: string, email?: string): str
   return "AD";
 }
 
+function resolvePageTitle(pathname: string): string {
+  const suffix = "RAPI Admin";
+  if (pathname === "/") return `Home - ${suffix}`;
+  if (pathname.startsWith("/content-manager")) return `Content Manager - ${suffix}`;
+  if (pathname.startsWith("/media-library")) return `Media Library - ${suffix}`;
+  if (pathname.startsWith("/content-type-builder")) return `Content-Type Builder - ${suffix}`;
+  if (pathname.startsWith("/releases")) return `Releases - ${suffix}`;
+  if (pathname.startsWith("/marketplace")) return `Marketplace - ${suffix}`;
+  if (pathname === "/account/active-devices") return `Active Devices - ${suffix}`;
+  if (pathname.startsWith("/account")) return `Profile settings - ${suffix}`;
+  if (pathname.startsWith("/settings")) {
+    if (pathname.includes("/application-infos") || pathname === "/settings" || pathname.includes("/general")) {
+      return `Settings - Overview - ${suffix}`;
+    }
+    if (pathname.includes("/api-tokens")) return `Settings - API Tokens - ${suffix}`;
+    if (pathname.includes("/transfer-tokens")) return `Settings - Transfer Tokens - ${suffix}`;
+    if (pathname.includes("/admin-tokens")) return `Settings - Admin Tokens - ${suffix}`;
+    if (pathname.includes("/content-history")) return `Settings - Content History - ${suffix}`;
+    if (pathname.includes("/releases")) return `Settings - Releases - ${suffix}`;
+    if (pathname.includes("/i18n")) return `Settings - Internationalization - ${suffix}`;
+    if (pathname.includes("/media-library")) return `Settings - Media Library - ${suffix}`;
+    if (pathname.includes("/plugins")) return `Settings - Plugins - ${suffix}`;
+    if (pathname.includes("/workflows")) return `Settings - Review Workflows - ${suffix}`;
+    if (pathname.includes("/sso")) return `Settings - Single Sign-On - ${suffix}`;
+    if (pathname.includes("/webhooks")) return `Settings - Webhooks - ${suffix}`;
+    if (pathname.includes("/roles") && !pathname.includes("users-permissions")) {
+      return `Settings - Roles - ${suffix}`;
+    }
+    if (pathname.includes("/users") && !pathname.includes("users-permissions")) {
+      return `Settings - Users - ${suffix}`;
+    }
+    if (pathname.includes("/audit-logs")) return `Settings - Audit Logs - ${suffix}`;
+    if (pathname.includes("/email")) return `Settings - Email Configuration - ${suffix}`;
+    if (pathname.includes("/users-permissions/roles")) {
+      return `Settings - Users & Permissions Roles - ${suffix}`;
+    }
+    if (pathname.includes("/users-permissions/providers")) {
+      return `Settings - Providers - ${suffix}`;
+    }
+    if (pathname.includes("/users-permissions/email-templates")) {
+      return `Settings - Email templates - ${suffix}`;
+    }
+    if (pathname.includes("/users-permissions/advanced-settings")) {
+      return `Settings - Advanced settings - ${suffix}`;
+    }
+    return `Settings - ${suffix}`;
+  }
+  return suffix;
+}
+
 export function AppLayout() {
   const { activeLocale, setActiveLocale, setCommandOpen } = useUiStore();
   const { token, refreshToken, user, clearSession } = useAuthStore();
@@ -122,6 +172,10 @@ export function AppLayout() {
   });
 
   const configuredLocales = localesQuery.data ?? [];
+
+  useEffect(() => {
+    document.title = resolvePageTitle(location.pathname);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (configuredLocales.length > 0 && !configuredLocales.some((l) => l.code === activeLocale)) {
@@ -268,17 +322,6 @@ export function AppLayout() {
 
         {/* Bottom Avatar Menu */}
         <div className="flex flex-col items-center gap-2">
-          <Tooltip content="Search & Jump (⌘K)">
-            <button
-              type="button"
-              onClick={() => setCommandOpen(true)}
-              aria-label="Open command menu"
-              className="flex h-8 w-8 items-center justify-center rounded-[6px] text-[#8e8ea9] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-          </Tooltip>
-
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
               <button

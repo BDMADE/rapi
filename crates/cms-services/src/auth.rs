@@ -72,9 +72,14 @@ fn default_true() -> bool {
 pub struct UpdateAdminUserInput {
     pub firstname: Option<String>,
     pub lastname: Option<String>,
+    pub email: Option<String>,
+    pub username: Option<String>,
     pub is_active: Option<bool>,
+    pub current_password: Option<String>,
     pub password: Option<String>,
     pub role_ids: Option<Vec<String>>,
+    pub interface_language: Option<String>,
+    pub interface_mode: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -484,6 +489,15 @@ impl AuthService {
 
         let pw_hash = match input.password.as_deref().filter(|p| !p.is_empty()) {
             Some(pw) => {
+                if let Some(current_pw) = input.current_password.as_deref() {
+                    if !existing.password_hash.is_empty()
+                        && !verify_password(current_pw, &existing.password_hash)?
+                    {
+                        return Err(ApiError::BadRequest(
+                            "Current password is incorrect".to_string(),
+                        ));
+                    }
+                }
                 validate_password(pw)?;
                 Some(hash_password(pw)?)
             }
@@ -496,9 +510,13 @@ impl AuthService {
                 id,
                 input.firstname.as_deref(),
                 input.lastname.as_deref(),
+                input.email.as_deref(),
+                input.username.as_deref(),
                 input.is_active,
                 pw_hash.as_deref(),
                 input.role_ids.as_deref(),
+                input.interface_language.as_deref(),
+                input.interface_mode.as_deref(),
             )
             .await?;
 

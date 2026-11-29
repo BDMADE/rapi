@@ -61,6 +61,10 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
+  useEffect(() => {
+    document.title = "Login - RAPI Admin";
+  }, []);
+
   const ssoProvidersQuery = useQuery({
     queryKey: ["public-sso-providers"],
     queryFn: api.listPublicSsoProviders,
@@ -245,37 +249,48 @@ export function LoginPage() {
           </button>
         </form>
 
-        {/* OR LOGIN WITH Divider */}
-        <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-[#eaeaef]" />
-          <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-            OR LOGIN WITH
-          </span>
-          <div className="h-px flex-1 bg-[#eaeaef]" />
-        </div>
+        {/* OR LOGIN WITH Divider + Enabled SSO Buttons */}
+        {enabledProviders.size > 0 && (
+          <>
+            <div className="my-6 flex items-center gap-3">
+              <div className="h-px flex-1 bg-[#eaeaef]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
+                OR LOGIN WITH
+              </span>
+              <div className="h-px flex-1 bg-[#eaeaef]" />
+            </div>
 
-        {/* Google & GitHub SSO Buttons */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => handleSsoClick("google")}
-            aria-label="Login with Google"
-            className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
-          >
-            <GoogleLogoIcon />
-            <span>Google</span>
-          </button>
+            <div
+              className={
+                enabledProviders.size === 1 ? "grid grid-cols-1 gap-3" : "grid grid-cols-2 gap-3"
+              }
+            >
+              {enabledProviders.has("google") && (
+                <button
+                  type="button"
+                  onClick={() => handleSsoClick("google")}
+                  aria-label="Login with Google"
+                  className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
+                >
+                  <GoogleLogoIcon />
+                  <span>Google</span>
+                </button>
+              )}
 
-          <button
-            type="button"
-            onClick={() => handleSsoClick("github")}
-            aria-label="Login with GitHub"
-            className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
-          >
-            <GitHubLogoIcon />
-            <span>GitHub</span>
-          </button>
-        </div>
+              {enabledProviders.has("github") && (
+                <button
+                  type="button"
+                  onClick={() => handleSsoClick("github")}
+                  aria-label="Login with GitHub"
+                  className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
+                >
+                  <GitHubLogoIcon />
+                  <span>GitHub</span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="mt-5 flex items-center gap-4 text-[13px]">
@@ -301,16 +316,43 @@ export function ForgotPasswordPage() {
     resolver: zodResolver(forgotSchema),
   });
 
+  useEffect(() => {
+    document.title = "Password Recovery - RAPI Admin";
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
-      <div className="w-full max-w-sm rounded-md border border-zinc-200 bg-white p-6">
-        <h1 className="text-base font-semibold text-zinc-900">Reset password</h1>
-        <p className="mt-1 text-xs text-zinc-600">
-          Enter your email to receive a signed one-time recovery link once SMTP is configured.
-        </p>
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-[#f6f6f9] px-4 py-12">
+      {/* Top-right language selector */}
+      <div className="absolute top-6 right-6">
+        <div className="relative">
+          <select
+            aria-label="Interface language"
+            defaultValue="en"
+            className="h-9 appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-8 pl-3 text-xs font-medium text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] focus:border-[#b7410e] focus:outline-none cursor-pointer"
+          >
+            <option value="en">English</option>
+          </select>
+          <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-[#666687]">
+            ▾
+          </span>
+        </div>
+      </div>
+
+      {/* Centered Card */}
+      <div className="w-full max-w-[490px] rounded-[4px] border border-[#eaeaef] bg-white px-10 py-11 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
+        <div className="flex flex-col items-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[8px] bg-[#b7410e] text-white shadow-sm">
+            <svg viewBox="0 0 24 24" className="h-6 w-6 fill-current" aria-hidden="true">
+              <path d="M5 4h14v5h-5v11H9v-6H5V4zm5 5v2h4V9h-4z" />
+            </svg>
+          </div>
+          <h1 className="mt-5 text-[26px] leading-8 font-bold tracking-[-0.02em] text-[#32324d]">
+            Password Recovery
+          </h1>
+        </div>
 
         {sent && (
-          <div className="mt-4 rounded border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-900">
+          <div className="mt-5 rounded-[4px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs text-emerald-900">
             {sent}
           </div>
         )}
@@ -319,33 +361,38 @@ export function ForgotPasswordPage() {
           onSubmit={handleSubmit((d) =>
             setSent(`If an account exists for ${d.email}, a recovery link will be dispatched.`),
           )}
-          className="mt-4 space-y-3.5"
+          className="mt-7 space-y-5"
           noValidate
         >
           <div>
-            <label htmlFor="fp-email" className="mb-1 block text-xs font-medium text-zinc-700">
-              Email address
+            <label htmlFor="fp-email" className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+              Email<span className="text-[#d02b20]">*</span>
             </label>
-            <Input
+            <input
               id="fp-email"
               type="email"
-              placeholder="admin@example.com"
+              placeholder="e.g. kai@doe.com"
               {...register("email")}
+              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
             {errors.email && (
-              <p className="mt-1 text-[11px] text-rose-600">{errors.email.message}</p>
+              <p className="mt-1 text-[11px] text-[#d02b20]">{errors.email.message}</p>
             )}
           </div>
-          <Button type="submit" className="w-full">
-            Send recovery link
-          </Button>
-        </form>
 
-        <div className="mt-4 text-center text-xs text-zinc-500">
-          <Link to="/login" className="hover:text-zinc-900">
-            Back to sign in
-          </Link>
-        </div>
+          <button
+            type="submit"
+            className="flex h-10 w-full items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
+          >
+            Send Email
+          </button>
+        </form>
+      </div>
+
+      <div className="mt-5 text-[13px]">
+        <Link to="/login" className="text-[#b7410e] hover:underline">
+          Ready to sign in?
+        </Link>
       </div>
     </div>
   );

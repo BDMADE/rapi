@@ -11,6 +11,8 @@ pub struct AdminUserDto {
     pub is_active: bool,
     pub is_super_admin: bool,
     pub roles: Vec<AdminRoleSummary>,
+    pub interface_language: String,
+    pub interface_mode: String,
     pub last_login_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,

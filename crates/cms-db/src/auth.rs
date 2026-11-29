@@ -16,6 +16,8 @@ pub struct AdminUserRecord {
     pub lastname: String,
     pub is_active: bool,
     pub is_super_admin: bool,
+    pub interface_language: String,
+    pub interface_mode: String,
     pub last_login_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -278,9 +280,13 @@ impl AuthRepository {
         id: &str,
         firstname: Option<&str>,
         lastname: Option<&str>,
+        email: Option<&str>,
+        username: Option<&str>,
         is_active: Option<bool>,
         password_hash: Option<&str>,
         role_ids: Option<&[String]>,
+        interface_language: Option<&str>,
+        interface_mode: Option<&str>,
     ) -> ApiResult<AdminUserDto> {
         let Some(existing) = self.find_admin_record_by_id(id).await? else {
             return Err(ApiError::NotFound(format!("Admin user '{id}' not found")));
@@ -295,21 +301,34 @@ impl AuthRepository {
 
         let new_first = firstname.unwrap_or(&existing.firstname);
         let new_last = lastname.unwrap_or(&existing.lastname);
+        let new_email = email.unwrap_or(&existing.email);
+        let new_username = match username {
+            Some(u) if u.trim().is_empty() => None,
+            Some(u) => Some(u.trim()),
+            None => existing.username.as_deref(),
+        };
         let new_active = is_active.unwrap_or(existing.is_active);
         let new_pw = password_hash.unwrap_or(&existing.password_hash);
+        let new_lang = interface_language.unwrap_or(&existing.interface_language);
+        let new_mode = interface_mode.unwrap_or(&existing.interface_mode);
 
         sqlx::query(
             r#"
             UPDATE admin_users
-            SET firstname = ?, lastname = ?, is_active = ?, password_hash = ?,
+            SET firstname = ?, lastname = ?, email = ?, username = ?, is_active = ?, password_hash = ?,
+                interface_language = ?, interface_mode = ?,
                 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
             WHERE id = ?
             "#,
         )
         .bind(new_first)
         .bind(new_last)
+        .bind(new_email)
+        .bind(new_username)
         .bind(if new_active { 1 } else { 0 })
         .bind(new_pw)
+        .bind(new_lang)
+        .bind(new_mode)
         .bind(id)
         .execute(&mut *tx)
         .await
@@ -1164,6 +1183,12 @@ fn map_admin_record(row: sqlx::sqlite::SqliteRow) -> AdminUserRecord {
         lastname: row.get("lastname"),
         is_active: row.get::<i64, _>("is_active") != 0,
         is_super_admin: row.get::<i64, _>("is_super_admin") != 0,
+        interface_language: row
+            .try_get::<String, _>("interface_language")
+            .unwrap_or_else(|_| "en".to_string()),
+        interface_mode: row
+            .try_get::<String, _>("interface_mode")
+            .unwrap_or_else(|_| "light".to_string()),
         last_login_at: row.get("last_login_at"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
@@ -1180,6 +1205,8 @@ fn record_to_dto(rec: AdminUserRecord, roles: Vec<AdminRoleSummary>) -> AdminUse
         is_active: rec.is_active,
         is_super_admin: rec.is_super_admin,
         roles,
+        interface_language: rec.interface_language,
+        interface_mode: rec.interface_mode,
         last_login_at: rec.last_login_at,
         created_at: rec.created_at,
         updated_at: rec.updated_at,
