@@ -73,7 +73,7 @@ export function ContentManagerLayout() {
               onChange={(e) => setSidebarSearch(e.target.value)}
               placeholder="Search"
               aria-label="Search content types"
-              className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+              className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
             {sidebarSearch && (
               <button
@@ -114,14 +114,14 @@ export function ContentManagerLayout() {
                         className={cn(
                           "flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] transition-colors",
                           isActive
-                            ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                            ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                             : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                         )}
                       >
                         <span
                           className={cn(
                             "h-1 w-1 shrink-0 rounded-full",
-                            isActive ? "bg-[#4945ff]" : "bg-[#666687]",
+                            isActive ? "bg-[#b7410e]" : "bg-[#666687]",
                           )}
                         />
                         <span className="truncate">{ct.displayName}</span>
@@ -157,14 +157,14 @@ export function ContentManagerLayout() {
                         className={cn(
                           "flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] transition-colors",
                           isActive
-                            ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                            ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                             : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                         )}
                       >
                         <span
                           className={cn(
                             "h-1 w-1 shrink-0 rounded-full",
-                            isActive ? "bg-[#4945ff]" : "bg-[#666687]",
+                            isActive ? "bg-[#b7410e]" : "bg-[#666687]",
                           )}
                         />
                         <span className="truncate">{st.displayName}</span>

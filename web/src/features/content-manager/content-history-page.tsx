@@ -282,7 +282,7 @@ function ReadOnlySnapshotField({
                 key={`${rel.label}-${i}`}
                 className="flex h-11 items-center justify-between rounded-[4px] border border-[#dcdce4] bg-[#eaeaef]/80 px-4"
               >
-                <span className="truncate text-[13px] font-medium text-[#4945ff]">
+                <span className="truncate text-[13px] font-medium text-[#b7410e]">
                   {rel.label}
                 </span>
                 <span
@@ -517,7 +517,7 @@ export function ContentHistoryPage({
           {!settingsMode ? (
             <Link
               to={`/content-manager/${encodeURIComponent(effectiveUid)}/${encodeURIComponent(effectiveDocId)}`}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
@@ -535,7 +535,7 @@ export function ContentHistoryPage({
                     setPickedUid(e.target.value);
                     setPickedDocId("");
                   }}
-                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {contentTypes.map((ct) => (
                     <option key={ct.uid} value={ct.uid}>
@@ -552,7 +552,7 @@ export function ContentHistoryPage({
                 <select
                   value={effectiveDocId}
                   onChange={(e) => setPickedDocId(e.target.value)}
-                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {(entriesListQuery.data ?? []).length === 0 ? (
                     <option value="">No entries available</option>
@@ -573,7 +573,7 @@ export function ContentHistoryPage({
                 <select
                   value={pickedLocale}
                   onChange={(e) => setPickedLocale(e.target.value)}
-                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {(localesQuery.data ?? []).map((loc) => (
                     <option key={loc.code} value={loc.code}>
@@ -607,7 +607,7 @@ export function ContentHistoryPage({
               className={cn(
                 "inline-flex h-9 items-center justify-center gap-2 rounded-[4px] border px-4 text-xs font-semibold transition-colors",
                 selectedVersion && !isCurrentVersion && !restoreMut.isPending
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -629,7 +629,7 @@ export function ContentHistoryPage({
                 No version snapshots recorded yet. Save or publish an entry in{" "}
                 <Link
                   to="/content-manager"
-                  className="font-semibold text-[#4945ff] hover:underline"
+                  className="font-semibold text-[#b7410e] hover:underline"
                 >
                   Content Manager
                 </Link>{" "}
@@ -677,7 +677,7 @@ export function ContentHistoryPage({
                   className={cn(
                     "block w-full rounded-[4px] border p-4 text-left transition-all cursor-pointer",
                     active
-                      ? "border-[#4945ff] bg-white ring-1 ring-[#4945ff]"
+                      ? "border-[#b7410e] bg-white ring-1 ring-[#b7410e]"
                       : "border-[#eaeaef] bg-white hover:border-[#c0c0cf]",
                   )}
                 >
@@ -691,7 +691,7 @@ export function ContentHistoryPage({
                       {resolveAuthorName(ver.createdBy)}
                     </span>
                     {idx === 0 && (
-                      <span className="font-medium text-[#4945ff]"> (current)</span>
+                      <span className="font-medium text-[#b7410e]"> (current)</span>
                     )}
                   </div>
 

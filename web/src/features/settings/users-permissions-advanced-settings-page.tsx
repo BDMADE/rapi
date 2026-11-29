@@ -38,7 +38,7 @@ function StrapiBooleanToggle({
         <button
           type="button"
           onClick={onClear}
-          className="text-[12px] font-normal text-[#4945ff] hover:underline cursor-pointer"
+          className="text-[12px] font-normal text-[#b7410e] hover:underline cursor-pointer"
         >
           Clear
         </button>
@@ -63,7 +63,7 @@ function StrapiBooleanToggle({
           className={cn(
             "h-8 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.04em] transition-all cursor-pointer",
             value
-              ? "border border-[#dcdce4] bg-white text-[#4945ff] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
+              ? "border border-[#dcdce4] bg-white text-[#b7410e] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
               : "border border-transparent text-[#666687] hover:text-[#32324d]",
           )}
         >
@@ -110,7 +110,7 @@ function DefaultRoleSelect({
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[4px] border bg-white px-4 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
           open
-            ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+            ? "border-[#b7410e] ring-1 ring-[#b7410e]"
             : "border-[#dcdce4] hover:border-[#a5a5ba]",
         )}
       >
@@ -133,12 +133,12 @@ function DefaultRoleSelect({
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-2 text-left text-[13px] transition-colors cursor-pointer",
                   active
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
                 <span>{opt.label}</span>
-                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
               </button>
             );
           })}
@@ -263,7 +263,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
               className={cn(
                 "inline-flex h-9 items-center gap-2 rounded-[4px] border px-4 text-xs font-semibold transition-colors",
                 isDirty && !saveMut.isPending
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -331,7 +331,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 value={resetPasswordUrl}
                 onChange={(e) => setResetPasswordUrl(e.target.value)}
                 placeholder="ex: https://yourfrontend.com/reset-password"
-                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">
                 URL of your application&apos;s reset password page
@@ -366,7 +366,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
                   "h-10 w-full rounded-[4px] border px-4 text-[13px] transition-colors focus:outline-none",
                   !emailConfirmation
                     ? "cursor-not-allowed border-[#dcdce4] bg-[#eaeaef] text-[#666687] placeholder:text-[#666687]"
-                    : "border-[#dcdce4] bg-white text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                    : "border-[#dcdce4] bg-white text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                 )}
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">

@@ -130,7 +130,7 @@ function JsonFieldEditor({
             setParseError(err instanceof Error ? err.message : "Invalid JSON");
           }
         }}
-        className="w-full rounded-[4px] border border-[#dcdce4] bg-[#212134] p-3 font-mono text-xs text-[#f6f6f9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none disabled:opacity-70"
+        className="w-full rounded-[4px] border border-[#dcdce4] bg-[#212134] p-3 font-mono text-xs text-[#f6f6f9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none disabled:opacity-70"
       />
       {parseError && <p className="mt-1 text-xs text-[#d02b20]">{parseError}</p>}
     </div>
@@ -585,7 +585,7 @@ export function EntryEditorPage() {
         onClick={() =>
           isSingle ? navigate(-1) : navigate(`/content-manager/${encodeURIComponent(schema.uid)}`)
         }
-        className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] transition-colors hover:text-[#271fe0] cursor-pointer"
+        className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
         <span>Back</span>
@@ -639,7 +639,7 @@ export function EntryEditorPage() {
                 onSelect={() =>
                   navigate(`/content-manager/${encodeURIComponent(schema.uid)}/configurations/edit`)
                 }
-                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
               >
                 <Blocks className="h-3.5 w-3.5" />
                 <span>Configure the view</span>
@@ -648,7 +648,7 @@ export function EntryEditorPage() {
                 onSelect={() =>
                   navigate(`/content-type-builder?uid=${encodeURIComponent(schema.uid)}`)
                 }
-                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
               >
                 <Blocks className="h-3.5 w-3.5" />
                 <span>Edit the model</span>
@@ -657,7 +657,7 @@ export function EntryEditorPage() {
               {resolvedDocId && (
                 <DropdownMenu.Item
                   onSelect={() => setHistoryOpen(true)}
-                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                 >
                   <History className="h-3.5 w-3.5" />
                   <span>Content History ({versionsQuery.data?.length ?? 0})</span>
@@ -667,7 +667,7 @@ export function EntryEditorPage() {
               {resolvedDocId && entryQuery.data && (
                 <DropdownMenu.Item
                   onSelect={handleTogglePreview}
-                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>{previewOpen ? "Close Live Preview" : "Open Live Preview"}</span>
@@ -699,12 +699,12 @@ export function EntryEditorPage() {
             onClick={() => setActiveTab("draft")}
             className={cn(
               "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase transition-colors cursor-pointer",
-              activeTab === "draft" ? "text-[#4945ff]" : "text-[#666687] hover:text-[#32324d]",
+              activeTab === "draft" ? "text-[#b7410e]" : "text-[#666687] hover:text-[#32324d]",
             )}
           >
             Draft
             {activeTab === "draft" && (
-              <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+              <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
             )}
           </button>
 
@@ -724,13 +724,13 @@ export function EntryEditorPage() {
                 !hasPublishedVersion
                   ? "cursor-not-allowed text-[#a5a5ba]"
                   : activeTab === "published"
-                    ? "cursor-pointer text-[#4945ff]"
+                    ? "cursor-pointer text-[#b7410e]"
                     : "cursor-pointer text-[#666687] hover:text-[#32324d]",
               )}
             >
               Published
               {activeTab === "published" && (
-                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
               )}
             </button>
           </Tooltip>
@@ -773,7 +773,7 @@ export function EntryEditorPage() {
                 </p>
                 <Link
                   to="/content-type-builder"
-                  className="mt-2 inline-block text-xs font-semibold text-[#4945ff] hover:underline"
+                  className="mt-2 inline-block text-xs font-semibold text-[#b7410e] hover:underline"
                 >
                   Add fields in Content-Type Builder →
                 </Link>
@@ -829,14 +829,14 @@ export function EntryEditorPage() {
           <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.06)] lg:col-span-4">
             <div className="flex items-center justify-between border-b border-[#eaeaef] px-4 py-3">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#32324d]">
-                <Eye className="h-3.5 w-3.5 text-[#4945ff]" />
+                <Eye className="h-3.5 w-3.5 text-[#b7410e]" />
                 <span>Live Preview</span>
               </div>
               <a
                 href={previewUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#4945ff] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#b7410e] hover:underline"
               >
                 Open
                 <ExternalLink className="h-3 w-3" />
@@ -872,7 +872,7 @@ export function EntryEditorPage() {
                     className={cn(
                       "flex h-9 flex-1 items-center justify-center rounded-[4px] border px-3 text-xs font-semibold transition-colors",
                       canPublish
-                        ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                        ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                         : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                     )}
                   >
@@ -898,7 +898,7 @@ export function EntryEditorPage() {
                         {hasPublishedVersion && (
                           <DropdownMenu.Item
                             onSelect={() => unpublishMut.mutate()}
-                            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                           >
                             <XCircle className="h-3.5 w-3.5 text-[#be5d01]" />
                             <span>Unpublish</span>
@@ -908,7 +908,7 @@ export function EntryEditorPage() {
                         {isDirty && (
                           <DropdownMenu.Item
                             onSelect={discardChanges}
-                            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
                             <span>Discard changes</span>
@@ -919,7 +919,7 @@ export function EntryEditorPage() {
                           <>
                             <DropdownMenu.Item
                               onSelect={() => setReleaseModalOpen(true)}
-                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                             >
                               <Rocket className="h-3.5 w-3.5" />
                               <span>Add to release</span>
@@ -931,7 +931,7 @@ export function EntryEditorPage() {
                                   `/content-manager/${encodeURIComponent(uid ?? "")}/${encodeURIComponent(resolvedDocId)}/history`,
                                 )
                               }
-                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                             >
                               <History className="h-3.5 w-3.5" />
                               <span>Content History ({versionsQuery.data?.length ?? 0})</span>
@@ -944,7 +944,7 @@ export function EntryEditorPage() {
                                 setTimeout(() => setCopiedId(false), 1500);
                                 pushToast({ title: "Copied Document ID", tone: "default" });
                               }}
-                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                              className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                             >
                               {copiedId ? (
                                 <Check className="h-3.5 w-3.5 text-[#2f6846]" />
@@ -981,8 +981,8 @@ export function EntryEditorPage() {
                   "flex h-9 w-full items-center justify-center rounded-[4px] border px-3 text-xs font-semibold transition-colors",
                   canSave
                     ? schema.draftAndPublish
-                      ? "border-[#d9d8ff] bg-[#f0f0ff] text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
-                      : "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                      ? "border-[#f4cab6] bg-[#fdf2ed] text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
+                      : "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                     : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                 )}
               >
@@ -1113,7 +1113,7 @@ export function EntryEditorPage() {
             {(releasesQuery.data ?? []).filter((r) => r.status !== "done").length === 0 ? (
               <p className="text-[#666687]">
                 No pending releases available.{" "}
-                <Link to="/settings/releases" className="font-semibold text-[#4945ff] underline">
+                <Link to="/settings/releases" className="font-semibold text-[#b7410e] underline">
                   Create a release
                 </Link>
               </p>
@@ -1143,7 +1143,7 @@ export function EntryEditorPage() {
                     size="sm"
                     disabled={!selectedReleaseId || addToReleaseMut.isPending}
                     onClick={() => addToReleaseMut.mutate(selectedReleaseId)}
-                    className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                    className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                   >
                     Add to release
                   </Button>
@@ -1272,7 +1272,7 @@ export function EntryEditorPage() {
                   size="sm"
                   disabled={restoreMut.isPending}
                   onClick={() => restoreMut.mutate(diffVersion.id)}
-                  className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                  className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Restore v{diffVersion.version}
@@ -1304,7 +1304,7 @@ function buildHelperHint(field: FieldDefinition): string | null {
 }
 
 const INPUT_BASE_CLASS =
-  "h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none disabled:cursor-default disabled:bg-[#f6f6f9] disabled:opacity-75";
+  "h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none disabled:cursor-default disabled:bg-[#f6f6f9] disabled:opacity-75";
 
 function FieldRenderer({
   field,
@@ -1369,7 +1369,7 @@ function FieldRenderer({
             value={typeof value === "string" ? value : ""}
             onChange={(e) => onChange(e.target.value)}
             maxLength={field.validation?.maxLength}
-            className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none disabled:cursor-default disabled:bg-[#f6f6f9] disabled:opacity-75"
+            className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none disabled:cursor-default disabled:bg-[#f6f6f9] disabled:opacity-75"
           />
           {helperHint && <p className="mt-1.5 text-[12px] text-[#666687]">{helperHint}</p>}
         </div>
@@ -1431,7 +1431,7 @@ function FieldRenderer({
                   type="button"
                   onClick={regenerateSlug}
                   aria-label="Regenerate slug"
-                  className="absolute right-2.5 inline-flex h-6 w-6 items-center justify-center rounded text-[#8e8ea9] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                  className="absolute right-2.5 inline-flex h-6 w-6 items-center justify-center rounded text-[#8e8ea9] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                 </button>

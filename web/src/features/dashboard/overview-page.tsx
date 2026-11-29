@@ -145,7 +145,7 @@ function EmptyEntriesIllustration({ message }: { message: string }) {
         <rect x="4" y="34" width="26" height="3.5" rx="1.75" fill="#DCDCE4" />
         <rect x="13" y="43" width="18" height="3.5" rx="1.75" fill="#EAEAEF" />
         <rect x="60" y="31" width="19" height="3.5" rx="1.75" fill="#EAEAEF" />
-        <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#F0F0FF" />
+        <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#fdf2ed" />
 
         {/* Back document sheet */}
         <rect
@@ -154,7 +154,7 @@ function EmptyEntriesIllustration({ message }: { message: string }) {
           width="30"
           height="38"
           rx="3"
-          fill="#F0F0FF"
+          fill="#fdf2ed"
           stroke="#9795FF"
           strokeWidth="1.4"
         />
@@ -163,12 +163,12 @@ function EmptyEntriesIllustration({ message }: { message: string }) {
         <path
           d="M34 12H54L62 20V50C62 51.6569 60.6569 53 59 53H34C32.3431 53 31 51.6569 31 50V15C31 13.3431 32.3431 12 34 12Z"
           fill="#FFFFFF"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="1.5"
         />
         <path
           d="M54 12V18C54 19.1046 54.8954 20 56 20H62"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -178,7 +178,7 @@ function EmptyEntriesIllustration({ message }: { message: string }) {
         <rect x="37" y="26" width="19" height="2.2" rx="1.1" fill="#A5A4FF" />
         <rect x="37" y="32" width="19" height="2.2" rx="1.1" fill="#C0BFFF" />
         <rect x="37" y="38" width="15" height="2.2" rx="1.1" fill="#C0BFFF" />
-        <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#D9D8FF" />
+        <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#f4cab6" />
       </svg>
       <p className="text-[13px] font-normal text-[#666687]">{message}</p>
     </div>
@@ -199,20 +199,20 @@ function WavingHandBadge() {
         {/* Motion arcs */}
         <path
           d="M7.5 13.5C6.8 11.2 7.5 8.6 9.4 7"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="2"
           strokeLinecap="round"
         />
         <path
           d="M25.5 7.5C27.5 8.8 28.6 11.1 28.3 13.5"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="2"
           strokeLinecap="round"
         />
         {/* Friendly Cobalt Hand */}
         <path
           d="M18.6 6.8C19.5 6.5 20.5 7 20.8 7.9L23.2 15.1L24.8 12.6C25.4 11.7 26.6 11.5 27.4 12.1C28.2 12.7 28.4 13.8 27.8 14.7L24.2 21.8C22.5 25.2 18.6 27.2 14.9 26.2C11.1 25.2 8.7 21.6 9.2 17.7L10.3 10.6C10.5 9.6 11.4 9 12.3 9.2C13.2 9.4 13.8 10.3 13.6 11.2L12.9 15.7L13.5 7.9C13.6 6.9 14.5 6.2 15.4 6.3C16.3 6.4 17 7.2 16.9 8.2L16.4 14.4L17.4 8.1C17.5 7.4 18 6.9 18.6 6.8Z"
-          fill="#4945FF"
+          fill="#b7410e"
         />
       </svg>
     </div>
@@ -493,7 +493,7 @@ export function OverviewPage() {
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-[#eaeaef]">
                   <div
-                    className="h-full rounded-full bg-[#4945ff] transition-all duration-300"
+                    className="h-full rounded-full bg-[#b7410e] transition-all duration-300"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -524,7 +524,7 @@ export function OverviewPage() {
                   <div className="flex items-center gap-3 min-w-0">
                     {task.done ? (
                       <CheckCircle2
-                        className="h-[18px] w-[18px] shrink-0 text-[#4945ff]"
+                        className="h-[18px] w-[18px] shrink-0 text-[#b7410e]"
                         strokeWidth={2.2}
                       />
                     ) : (
@@ -549,7 +549,7 @@ export function OverviewPage() {
                       target="_blank"
                       rel="noreferrer"
                       onClick={markDeployRead}
-                      className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#4945ff] hover:text-[#271fe0] hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
                     >
                       <span>{task.cta}</span>
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -557,7 +557,7 @@ export function OverviewPage() {
                   ) : (
                     <Link
                       to={task.to}
-                      className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[#4945ff] hover:text-[#271fe0] hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
                     >
                       <span>{task.cta}</span>
                       <ChevronRight className="h-3.5 w-3.5" />
@@ -601,7 +601,7 @@ export function OverviewPage() {
                   >
                     <Link
                       to={entry.editTo}
-                      className="truncate font-medium text-[#32324d] hover:text-[#4945ff]"
+                      className="truncate font-medium text-[#32324d] hover:text-[#b7410e]"
                     >
                       {entry.title}
                     </Link>
@@ -634,7 +634,7 @@ export function OverviewPage() {
                       to={entry.editTo}
                       title={`Edit ${entry.title}`}
                       aria-label={`Edit ${entry.title}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </Link>
@@ -674,7 +674,7 @@ export function OverviewPage() {
                   >
                     <Link
                       to={entry.editTo}
-                      className="truncate font-medium text-[#32324d] hover:text-[#4945ff]"
+                      className="truncate font-medium text-[#32324d] hover:text-[#b7410e]"
                     >
                       {entry.title}
                     </Link>
@@ -695,7 +695,7 @@ export function OverviewPage() {
                       to={entry.editTo}
                       title={`Edit ${entry.title}`}
                       aria-label={`Edit ${entry.title}`}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </Link>
@@ -718,7 +718,7 @@ export function OverviewPage() {
               </div>
               <Link
                 to="/account"
-                className="text-[13px] font-medium text-[#4945ff] hover:text-[#271fe0] hover:underline"
+                className="text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
               >
                 Profile settings
               </Link>
@@ -737,14 +737,14 @@ export function OverviewPage() {
                 <span className="text-[#666687]">Roles</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {user?.isSuperAdmin ? (
-                    <span className="inline-flex items-center rounded-[4px] bg-[#f0f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#4945ff]">
+                    <span className="inline-flex items-center rounded-[4px] bg-[#fdf2ed] px-2 py-0.5 text-[11px] font-semibold text-[#b7410e]">
                       Super Admin
                     </span>
                   ) : user?.roles && user.roles.length > 0 ? (
                     user.roles.map((r) => (
                       <span
                         key={r.id}
-                        className="inline-flex items-center rounded-[4px] bg-[#f0f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#4945ff]"
+                        className="inline-flex items-center rounded-[4px] bg-[#fdf2ed] px-2 py-0.5 text-[11px] font-semibold text-[#b7410e]"
                       >
                         {r.name}
                       </span>
@@ -772,7 +772,7 @@ export function OverviewPage() {
               </div>
               <Link
                 to="/content-manager"
-                className="text-[13px] font-medium text-[#4945ff] hover:text-[#271fe0] hover:underline"
+                className="text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
               >
                 Open Content Manager
               </Link>
@@ -781,7 +781,7 @@ export function OverviewPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Link
                 to="/content-manager"
-                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#d9d8ff] hover:bg-[#f0f0ff]/40"
+                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#f4cab6] hover:bg-[#fdf2ed]/40"
               >
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.documents ?? 0}
@@ -791,7 +791,7 @@ export function OverviewPage() {
 
               <Link
                 to="/content-type-builder"
-                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#d9d8ff] hover:bg-[#f0f0ff]/40"
+                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#f4cab6] hover:bg-[#fdf2ed]/40"
               >
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.contentTypes ?? contentTypes.length}
@@ -801,7 +801,7 @@ export function OverviewPage() {
 
               <Link
                 to="/media-library"
-                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#d9d8ff] hover:bg-[#f0f0ff]/40"
+                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#f4cab6] hover:bg-[#fdf2ed]/40"
               >
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.mediaFiles ?? 0}
@@ -811,7 +811,7 @@ export function OverviewPage() {
 
               <Link
                 to="/settings/i18n"
-                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#d9d8ff] hover:bg-[#f0f0ff]/40"
+                className="rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 transition-colors hover:border-[#f4cab6] hover:bg-[#fdf2ed]/40"
               >
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.locales ?? 1}
@@ -836,7 +836,7 @@ export function OverviewPage() {
                 href="/openapi.json"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#4945ff] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#b7410e] hover:underline"
               >
                 /openapi.json
                 <ExternalLink className="h-3 w-3" />
@@ -922,7 +922,7 @@ export function OverviewPage() {
             <button
               type="button"
               onClick={() => setWidgetModalOpen(false)}
-              className="inline-flex h-8 items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
+              className="inline-flex h-8 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
             >
               Done
             </button>

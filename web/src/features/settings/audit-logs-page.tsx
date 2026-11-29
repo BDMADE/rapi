@@ -142,7 +142,7 @@ function MiniFilterSelect({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex h-9 w-full items-center justify-between rounded-[4px] border bg-white px-3 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
-          open ? "border-[#4945ff] ring-1 ring-[#4945ff]" : "border-[#dcdce4]",
+          open ? "border-[#b7410e] ring-1 ring-[#b7410e]" : "border-[#dcdce4]",
         )}
       >
         <span className="truncate">{currentLabel}</span>
@@ -162,8 +162,8 @@ function MiniFilterSelect({
               className={cn(
                 "flex w-full items-center px-3.5 py-2 text-left text-[13px] transition-colors cursor-pointer",
                 opt.value === value
-                  ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
-                  : "text-[#32324d] hover:bg-[#f0f0ff]",
+                  ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
+                  : "text-[#32324d] hover:bg-[#fdf2ed]",
               )}
             >
               {opt.label}
@@ -321,7 +321,7 @@ export function AuditLogsPage() {
                 <button
                   type="button"
                   onClick={handleApplyFilter}
-                  className="flex h-8 w-full items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                  className="flex h-8 w-full items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   + Add filter
                 </button>
@@ -330,7 +330,7 @@ export function AuditLogsPage() {
           </div>
 
           {appliedAction && (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2.5 text-xs font-medium text-[#4945ff]">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e]">
               <span>Action is {humanizeAuditAction(appliedAction)}</span>
               <button
                 type="button"
@@ -346,7 +346,7 @@ export function AuditLogsPage() {
           )}
 
           {appliedActorEmail && (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2.5 text-xs font-medium text-[#4945ff]">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e]">
               <span>
                 User is{" "}
                 {usersByEmail.get(appliedActorEmail.toLowerCase())
@@ -423,7 +423,7 @@ export function AuditLogsPage() {
                           type="button"
                           onClick={() => setSelectedLog(log)}
                           aria-label={`Inspect ${humanizeAuditAction(log.action)} log details`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                         >
                           <SolidEyeIcon />
                         </button>
@@ -447,7 +447,7 @@ export function AuditLogsPage() {
                   setPage(1);
                 }}
                 aria-label="Entries per page"
-                className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2.5 text-xs font-medium text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2.5 text-xs font-medium text-[#32324d] focus:border-[#b7410e] focus:outline-none"
               >
                 {[10, 20, 50, 100].map((sz) => (
                   <option key={sz} value={sz}>

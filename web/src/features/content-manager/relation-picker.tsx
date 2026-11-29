@@ -143,7 +143,7 @@ export function RelationPicker({
             type="button"
             disabled={disabled}
             className={cn(
-              "flex h-10 w-full items-center justify-between gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-left text-[13px] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+              "flex h-10 w-full items-center justify-between gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-left text-[13px] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
               disabled ? "cursor-default bg-[#f6f6f9] opacity-70" : "hover:border-[#c0c0cf] cursor-pointer",
             )}
           >
@@ -193,7 +193,7 @@ export function RelationPicker({
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder="Search relations..."
-                className="h-7 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] pr-2 pl-7 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:bg-white focus:outline-none"
+                className="h-7 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] pr-2 pl-7 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -215,12 +215,12 @@ export function RelationPicker({
                       className={cn(
                         "flex cursor-pointer items-center justify-between gap-2 rounded-[4px] px-2.5 py-1.5 text-xs outline-none",
                         checked
-                          ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                          ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                           : "text-[#32324d] hover:bg-[#f6f6f9]",
                       )}
                     >
                       <span className="truncate">{summarizeDoc(doc)}</span>
-                      {checked && <Check className="h-3.5 w-3.5 shrink-0 text-[#4945ff]" />}
+                      {checked && <Check className="h-3.5 w-3.5 shrink-0 text-[#b7410e]" />}
                     </DropdownMenu.Item>
                   );
                 })
@@ -236,7 +236,7 @@ export function RelationPicker({
                     if (search.trim()) setQuickTitle(search.trim());
                     setQuickOpen(true);
                   }}
-                  className="flex w-full items-center gap-1.5 rounded-[4px] px-2.5 py-1.5 text-xs font-semibold text-[#4945ff] hover:bg-[#f0f0ff] cursor-pointer"
+                  className="flex w-full items-center gap-1.5 rounded-[4px] px-2.5 py-1.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fdf2ed] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Create a relation ({targetSchema.displayName})</span>
@@ -255,7 +255,7 @@ export function RelationPicker({
             return (
               <span
                 key={id}
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2.5 py-1 text-xs font-medium text-[#4945ff]"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2.5 py-1 text-xs font-medium text-[#b7410e]"
               >
                 <span className="truncate max-w-48">{match ? summarizeDoc(match) : id}</span>
                 {!disabled && (
@@ -296,7 +296,7 @@ export function RelationPicker({
                   type="button"
                   disabled={!quickTitle.trim() || quickCreateMut.isPending}
                   onClick={() => quickCreateMut.mutate()}
-                  className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                  className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                 >
                   Create &amp; link
                 </Button>

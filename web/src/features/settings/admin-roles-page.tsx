@@ -507,7 +507,7 @@ function ConditionTreeSelect({
           disabled
             ? "border-[#dcdce4] bg-[#f6f6f9] text-[#8e8ea9] cursor-not-allowed"
             : open
-              ? "border-[#4945ff] ring-1 ring-[#4945ff] cursor-pointer"
+              ? "border-[#b7410e] ring-1 ring-[#b7410e] cursor-pointer"
               : "border-[#dcdce4] hover:border-[#c0c0cf] cursor-pointer",
         )}
       >
@@ -522,7 +522,7 @@ function ConditionTreeSelect({
             <Checkbox
               checked={isAllSelected}
               onCheckedChange={(v) => toggleAllDefault(Boolean(v))}
-              className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+              className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
             />
             <span>Default</span>
           </label>
@@ -539,7 +539,7 @@ function ConditionTreeSelect({
                   <Checkbox
                     checked={checked}
                     onCheckedChange={(v) => toggleSingle(cond.id, Boolean(v))}
-                    className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                    className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                   />
                   <span>{cond.label}</span>
                 </label>
@@ -620,7 +620,7 @@ export function AdminRolesListPage() {
             <button
               type="button"
               onClick={() => navigate("/settings/roles/create")}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
               <span>Add new role</span>
@@ -640,7 +640,7 @@ export function AdminRolesListPage() {
               <Search className="h-4 w-4" />
             </button>
           ) : (
-            <div className="flex h-9 w-64 items-center gap-2 rounded-[4px] border border-[#4945ff] bg-white px-3 ring-1 ring-[#4945ff]">
+            <div className="flex h-9 w-64 items-center gap-2 rounded-[4px] border border-[#b7410e] bg-white px-3 ring-1 ring-[#b7410e]">
               <Search className="h-3.5 w-3.5 shrink-0 text-[#666687]" />
               <input
                 type="text"
@@ -713,7 +713,7 @@ export function AdminRolesListPage() {
                                   )
                                 }
                                 aria-label={`Duplicate ${role.name}`}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                               >
                                 <Copy className="h-3.5 w-3.5" />
                               </button>
@@ -724,7 +724,7 @@ export function AdminRolesListPage() {
                                 type="button"
                                 onClick={() => navigate(`/settings/roles/${role.id}`)}
                                 aria-label={`Edit ${role.name}`}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -766,9 +766,9 @@ export function AdminRolesListPage() {
           <button
             type="button"
             onClick={() => navigate("/settings/roles/create")}
-            className="flex w-full items-center gap-3 border-t border-[#e0e0ff] bg-[#f0f0ff] px-6 py-4 text-left text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e6e6ff] cursor-pointer"
+            className="flex w-full items-center gap-3 border-t border-[#fbe5da] bg-[#fdf2ed] px-6 py-4 text-left text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#e6e6ff] cursor-pointer"
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d9d8ff] text-[#4945ff]">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f4cab6] text-[#b7410e]">
               <Plus className="h-3 w-3" strokeWidth={2.6} />
             </span>
             <span>Add new role</span>
@@ -1217,7 +1217,7 @@ export function AdminRoleEditorPage() {
                     onCheckedChange={(v) =>
                       toggleWholeColumnForSchemas(schemas, col, Boolean(v))
                     }
-                    className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                    className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                   />
                 </div>
               );
@@ -1240,10 +1240,10 @@ export function AdminRoleEditorPage() {
                     className={cn(
                       "group grid grid-cols-[minmax(200px,1.2fr)_repeat(5,96px)_minmax(130px,1fr)] items-center px-6 py-3.5 transition-colors",
                       isExpanded
-                        ? "bg-[#f0f0ff]"
+                        ? "bg-[#fdf2ed]"
                         : isZebra
-                          ? "bg-[#f6f6f9] hover:bg-[#f0f0ff]"
-                          : "bg-white hover:bg-[#f0f0ff]",
+                          ? "bg-[#f6f6f9] hover:bg-[#fdf2ed]"
+                          : "bg-white hover:bg-[#fdf2ed]",
                     )}
                   >
                     {/* Left Schema Checkbox + Expandable Label */}
@@ -1252,7 +1252,7 @@ export function AdminRoleEditorPage() {
                         checked={isRowAllChecked}
                         disabled={isSuperAdminEdit}
                         onCheckedChange={(v) => toggleWholeSchemaRow(schema, Boolean(v))}
-                        className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                        className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                       />
 
                       <button
@@ -1265,8 +1265,8 @@ export function AdminRoleEditorPage() {
                         className={cn(
                           "inline-flex items-center gap-1.5 truncate text-[13px] transition-colors cursor-pointer",
                           isExpanded
-                            ? "font-semibold text-[#4945ff]"
-                            : "text-[#32324d] group-hover:font-semibold group-hover:text-[#4945ff]",
+                            ? "font-semibold text-[#b7410e]"
+                            : "text-[#32324d] group-hover:font-semibold group-hover:text-[#b7410e]",
                         )}
                       >
                         <span className="truncate">{schema.displayName}</span>
@@ -1274,8 +1274,8 @@ export function AdminRoleEditorPage() {
                           className={cn(
                             "h-3.5 w-3.5 shrink-0 transition-opacity",
                             isExpanded
-                              ? "rotate-180 text-[#4945ff] opacity-100"
-                              : "text-[#4945ff] opacity-0 group-hover:opacity-100",
+                              ? "rotate-180 text-[#b7410e] opacity-100"
+                              : "text-[#b7410e] opacity-0 group-hover:opacity-100",
                           )}
                         />
                       </button>
@@ -1292,7 +1292,7 @@ export function AdminRoleEditorPage() {
                             onCheckedChange={(v) =>
                               toggleSchemaCell(schema, col, Boolean(v))
                             }
-                            className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                         </div>
                       );
@@ -1331,7 +1331,7 @@ export function AdminRoleEditorPage() {
 
                   {/* Expanded Field-Level Permissions Sub-Rows */}
                   {isExpanded && schema.fields.length > 0 && (
-                    <div className="divide-y divide-[#f0f0f5] border-y border-[#e0e0ff] bg-[#fafafd]">
+                    <div className="divide-y divide-[#f0f0f5] border-y border-[#fbe5da] bg-[#fafafd]">
                       {schema.fields.map((field) => (
                         <div
                           key={field.name}
@@ -1366,7 +1366,7 @@ export function AdminRoleEditorPage() {
                                       Boolean(v),
                                     )
                                   }
-                                  className="h-4 w-4 border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                  className="h-4 w-4 border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                 />
                               </div>
                             );
@@ -1397,7 +1397,7 @@ export function AdminRoleEditorPage() {
             key={acc.key}
             className={cn(
               "overflow-hidden rounded-[4px] transition-colors",
-              isExpanded ? "border border-[#4945ff] bg-white" : "border border-transparent",
+              isExpanded ? "border border-[#b7410e] bg-white" : "border border-transparent",
             )}
           >
             {/* Accordion Header with Title + Subtitle on Left & Circular Chevron on Right */}
@@ -1409,7 +1409,7 @@ export function AdminRoleEditorPage() {
               className={cn(
                 "flex w-full items-center justify-between gap-4 px-6 py-4 text-left transition-colors cursor-pointer focus:outline-none",
                 isExpanded
-                  ? "bg-[#f0f0ff]"
+                  ? "bg-[#fdf2ed]"
                   : zebraGray
                     ? "bg-[#f6f6f9] hover:bg-[#f0f0f5]"
                     : "bg-white hover:bg-[#fafafd]",
@@ -1419,7 +1419,7 @@ export function AdminRoleEditorPage() {
                 <div
                   className={cn(
                     "text-[14px] leading-5 font-semibold",
-                    isExpanded ? "text-[#4945ff]" : "text-[#32324d]",
+                    isExpanded ? "text-[#b7410e]" : "text-[#32324d]",
                   )}
                 >
                   {acc.title}
@@ -1427,7 +1427,7 @@ export function AdminRoleEditorPage() {
                 <div
                   className={cn(
                     "mt-0.5 text-[12px]",
-                    isExpanded ? "text-[#4945ff]" : "text-[#666687]",
+                    isExpanded ? "text-[#b7410e]" : "text-[#666687]",
                   )}
                 >
                   {acc.subtitle}
@@ -1438,7 +1438,7 @@ export function AdminRoleEditorPage() {
                 className={cn(
                   "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
                   isExpanded
-                    ? "bg-[#d9d8ff] text-[#4945ff]"
+                    ? "bg-[#f4cab6] text-[#b7410e]"
                     : "bg-[#dcdce4] text-[#4a4a6a]",
                 )}
               >
@@ -1486,7 +1486,7 @@ export function AdminRoleEditorPage() {
                                 return next;
                               });
                             }}
-                            className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                           <span>Select all</span>
                         </label>
@@ -1517,7 +1517,7 @@ export function AdminRoleEditorPage() {
                                     return next;
                                   });
                                 }}
-                                className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                               <span>{act.label}</span>
                             </label>
@@ -1567,7 +1567,7 @@ export function AdminRoleEditorPage() {
           <div className="flex items-center gap-3.5">
             <Link
               to="/settings/roles"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
@@ -1598,7 +1598,7 @@ export function AdminRoleEditorPage() {
               type="button"
               disabled={isSuperAdminEdit}
               onClick={handleReset}
-              className="inline-flex h-8 items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-8 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer"
             >
               Reset
             </button>
@@ -1607,7 +1607,7 @@ export function AdminRoleEditorPage() {
               type="button"
               disabled={isSuperAdminEdit || saveRoleMut.isPending}
               onClick={handleSave}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
               <span>{saveRoleMut.isPending ? "Saving..." : "Save"}</span>
@@ -1622,7 +1622,7 @@ export function AdminRoleEditorPage() {
         <div className="mb-7">
           <Link
             to="/settings/roles"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -1653,7 +1653,7 @@ export function AdminRoleEditorPage() {
                 type="button"
                 disabled={isSuperAdminEdit}
                 onClick={handleReset}
-                className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-4 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer"
               >
                 Reset
               </button>
@@ -1662,7 +1662,7 @@ export function AdminRoleEditorPage() {
                 type="button"
                 disabled={isSuperAdminEdit || saveRoleMut.isPending}
                 onClick={handleSave}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
                 <span>{saveRoleMut.isPending ? "Saving..." : "Save"}</span>
@@ -1682,7 +1682,7 @@ export function AdminRoleEditorPage() {
                 <p className="text-[12px] text-[#666687]">Name and description of the role</p>
               </div>
 
-              <div className="inline-flex h-9 items-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff]">
+              <div className="inline-flex h-9 items-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e]">
                 {userCount} {userCount === 1 ? "user" : "users"} with this role
               </div>
             </div>
@@ -1699,7 +1699,7 @@ export function AdminRoleEditorPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={cn(
-                    "h-10 w-full rounded-[4px] border px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                    "h-10 w-full rounded-[4px] border px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                     isSuperAdminEdit ? "bg-[#f6f6f9] text-[#666687]" : "bg-white",
                     submittedAttempt && !name.trim() ? "border-[#d02b20]" : "border-[#dcdce4]",
                   )}
@@ -1720,7 +1720,7 @@ export function AdminRoleEditorPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className={cn(
-                    "min-h-[88px] w-full rounded-[4px] border border-[#dcdce4] px-3.5 py-2.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                    "min-h-[88px] w-full rounded-[4px] border border-[#dcdce4] px-3.5 py-2.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                     isSuperAdminEdit ? "bg-[#f6f6f9] text-[#666687]" : "bg-white",
                   )}
                 />
@@ -1751,7 +1751,7 @@ export function AdminRoleEditorPage() {
                     className={cn(
                       "py-3.5 text-center text-[13px] transition-colors cursor-pointer",
                       isActive
-                        ? "border-t-2 border-t-[#4945ff] bg-white font-bold text-[#4945ff]"
+                        ? "border-t-2 border-t-[#b7410e] bg-white font-bold text-[#b7410e]"
                         : "border-t-2 border-t-transparent bg-[#f6f6f9] font-semibold text-[#666687] hover:text-[#32324d]",
                     )}
                   >
@@ -1824,7 +1824,7 @@ export function AdminRoleEditorPage() {
                 >
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.05em]">
                     <span className="text-[#32324d]">CAN</span>
-                    <span className="text-[#4945ff]">{act.label.toUpperCase()}</span>
+                    <span className="text-[#b7410e]">{act.label.toUpperCase()}</span>
                     <span className="text-[#32324d]">WHEN</span>
                   </div>
 
@@ -1863,7 +1863,7 @@ export function AdminRoleEditorPage() {
                 }));
                 setConditionsModalTarget(null);
               }}
-              className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
             >
               Apply
             </button>

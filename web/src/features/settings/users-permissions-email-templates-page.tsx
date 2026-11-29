@@ -307,7 +307,7 @@ export function UsersPermissionsEmailTemplatesPage() {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
               <span>Add new template</span>
@@ -359,7 +359,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                             type="button"
                             onClick={() => openEditModal(tpl)}
                             aria-label={`Edit ${tpl.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -451,7 +451,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                         "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                         nameError
                           ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                          : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                          : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                       )}
                     />
                     {nameError && (
@@ -487,7 +487,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                           ? "cursor-not-allowed border-[#dcdce4] bg-[#eaeaef] text-[#666687]"
                           : codeError
                             ? "border-[#d02b20] bg-white text-[#32324d] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                            : "border-[#dcdce4] bg-white text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                            : "border-[#dcdce4] bg-white text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                       )}
                     />
                     {codeError && (
@@ -513,7 +513,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     type="text"
                     value={shipperName}
                     onChange={(e) => setShipperName(e.target.value)}
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
 
@@ -533,7 +533,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                       "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                       shipperEmailError
                         ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                        : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                        : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                     )}
                   />
                   {shipperEmailError && (
@@ -559,7 +559,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                       "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                       responseEmailError
                         ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                        : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                        : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                     )}
                   />
                   {responseEmailError && (
@@ -585,7 +585,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                       "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                       subjectError
                         ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                        : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                        : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                     )}
                   />
                   {subjectError && (
@@ -613,7 +613,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     "min-h-[124px] w-full rounded-[4px] border bg-white px-4 py-3 text-[13px] leading-5 text-[#32324d] transition-colors focus:outline-none",
                     messageError
                       ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                      : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                      : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                   )}
                 />
                 {messageError && (
@@ -637,7 +637,7 @@ export function UsersPermissionsEmailTemplatesPage() {
               <button
                 type="submit"
                 disabled={saveTemplateMut.isPending}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
               >
                 {saveTemplateMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />

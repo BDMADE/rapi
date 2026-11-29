@@ -335,7 +335,7 @@ export function ContentManagerPage() {
   if (!activeSchema) {
     return (
       <div className="flex flex-col items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white px-6 py-16 text-center shadow-[0_1px_4px_rgba(33,33,52,0.06)]">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f0f0ff] text-[#4945ff]">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
           <Database className="h-6 w-6" />
         </div>
         <h1 className="text-lg font-bold text-[#32324d]">No content types yet</h1>
@@ -344,7 +344,7 @@ export function ContentManagerPage() {
         </p>
         <Link
           to="/content-type-builder"
-          className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#271fe0]"
+          className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a]"
         >
           <Plus className="h-4 w-4" />
           Open Content-Type Builder
@@ -359,7 +359,7 @@ export function ContentManagerPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] transition-colors hover:text-[#271fe0] cursor-pointer"
+        className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
         <span>Back</span>
@@ -409,7 +409,7 @@ export function ContentManagerPage() {
                     className={cn(
                       "flex cursor-pointer items-center justify-between gap-3 rounded-[4px] px-2.5 py-1.5 text-xs outline-none",
                       loc.code === activeLocale
-                        ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                        ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                         : "text-[#32324d] hover:bg-[#f6f6f9]",
                     )}
                   >
@@ -424,7 +424,7 @@ export function ContentManagerPage() {
           {/* Primary Create Entry CTA */}
           <Link
             to={`/content-manager/${encodeURIComponent(activeSchema.uid)}/create`}
-            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#271fe0]"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#9a350a]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
             <span>Create new entry</span>
@@ -451,7 +451,7 @@ export function ContentManagerPage() {
                   if (!search.trim()) setSearchOpen(false);
                 }}
                 placeholder={`Search ${activeSchema.displayName.toLowerCase()}...`}
-                className="h-8 w-56 rounded-[4px] border border-[#4945ff] bg-white pr-7 pl-8 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:outline-none"
+                className="h-8 w-56 rounded-[4px] border border-[#b7410e] bg-white pr-7 pl-8 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:outline-none"
               />
               <button
                 type="button"
@@ -490,14 +490,14 @@ export function ContentManagerPage() {
                 className={cn(
                   "inline-flex h-8 items-center gap-2 rounded-[4px] border bg-white px-3 text-xs font-semibold transition-colors cursor-pointer",
                   statusFilter !== "all"
-                    ? "border-[#4945ff] bg-[#f0f0ff] text-[#4945ff]"
+                    ? "border-[#b7410e] bg-[#fdf2ed] text-[#b7410e]"
                     : "border-[#dcdce4] text-[#32324d] hover:border-[#c0c0cf] hover:bg-[#f6f6f9]",
                 )}
               >
                 <ListFilter className="h-3.5 w-3.5" strokeWidth={2} />
                 <span>Filters</span>
                 {statusFilter !== "all" && (
-                  <span className="ml-0.5 rounded-full bg-[#4945ff] px-1.5 py-0.2 text-[10px] text-white">
+                  <span className="ml-0.5 rounded-full bg-[#b7410e] px-1.5 py-0.2 text-[10px] text-white">
                     1
                   </span>
                 )}
@@ -526,7 +526,7 @@ export function ContentManagerPage() {
                     className={cn(
                       "flex cursor-pointer items-center justify-between rounded-[4px] px-2.5 py-1.5 text-xs outline-none",
                       statusFilter === opt.value
-                        ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                        ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                         : "text-[#32324d] hover:bg-[#f6f6f9]",
                     )}
                   >
@@ -556,7 +556,7 @@ export function ContentManagerPage() {
                       className={cn(
                         "flex cursor-pointer items-center justify-between rounded-[4px] px-2.5 py-1.5 text-xs outline-none",
                         active
-                          ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                          ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                           : "text-[#32324d] hover:bg-[#f6f6f9]",
                       )}
                     >
@@ -570,7 +570,7 @@ export function ContentManagerPage() {
 
           {/* Active filter pill */}
           {statusFilter !== "all" && (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2.5 text-xs font-medium text-[#4945ff]">
+            <span className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e]">
               <span>status is {statusFilter}</span>
               <button
                 type="button"
@@ -579,7 +579,7 @@ export function ContentManagerPage() {
                   setPage(1);
                 }}
                 aria-label="Clear status filter"
-                className="rounded hover:text-[#271fe0] cursor-pointer"
+                className="rounded hover:text-[#9a350a] cursor-pointer"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -640,7 +640,7 @@ export function ContentManagerPage() {
                 <button
                   type="button"
                   onClick={resetColumns}
-                  className="text-[11px] font-semibold text-[#4945ff] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-[#b7410e] hover:underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -661,7 +661,7 @@ export function ContentManagerPage() {
                           id={`cm-col-${field.name}`}
                           checked={checked}
                           onCheckedChange={() => toggleColumnVisibility(field.name)}
-                          className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                         />
                         <span className="truncate font-medium">{field.name}</span>
                         <span className="ml-auto font-mono text-[10px] text-[#8e8ea9]">
@@ -689,7 +689,7 @@ export function ContentManagerPage() {
                     checked={allSelected}
                     onCheckedChange={(checked) => toggleSelectAll(Boolean(checked))}
                     aria-label="Select all entries"
-                    className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                    className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                   />
                 </th>
 
@@ -703,9 +703,9 @@ export function ContentManagerPage() {
                     <span>ID</span>
                     {sortField === "id" &&
                       (sortDir === "asc" ? (
-                        <ArrowUp className="h-3 w-3 text-[#4945ff]" />
+                        <ArrowUp className="h-3 w-3 text-[#b7410e]" />
                       ) : (
-                        <ArrowDown className="h-3 w-3 text-[#4945ff]" />
+                        <ArrowDown className="h-3 w-3 text-[#b7410e]" />
                       ))}
                   </button>
                 </th>
@@ -721,9 +721,9 @@ export function ContentManagerPage() {
                       <span>{field.name}</span>
                       {sortField === field.name &&
                         (sortDir === "asc" ? (
-                          <ArrowUp className="h-3 w-3 text-[#4945ff]" />
+                          <ArrowUp className="h-3 w-3 text-[#b7410e]" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 text-[#4945ff]" />
+                          <ArrowDown className="h-3 w-3 text-[#b7410e]" />
                         ))}
                     </button>
                   </th>
@@ -783,7 +783,7 @@ export function ContentManagerPage() {
                       onClick={() => navigate(editPath)}
                       className={cn(
                         "group cursor-pointer transition-colors",
-                        isRowSelected ? "bg-[#f0f0ff]/45" : "hover:bg-[#fafafd]",
+                        isRowSelected ? "bg-[#fdf2ed]/45" : "hover:bg-[#fafafd]",
                       )}
                     >
                       {/* Row Checkbox */}
@@ -800,7 +800,7 @@ export function ContentManagerPage() {
                             setSelectedIds(next);
                           }}
                           aria-label={`Select entry ${row.id}`}
-                          className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                         />
                       </td>
 
@@ -809,7 +809,7 @@ export function ContentManagerPage() {
                         <Link
                           to={editPath}
                           onClick={(e) => e.stopPropagation()}
-                          className="tabular underline decoration-[#8e8ea9] underline-offset-2 hover:text-[#4945ff] hover:decoration-[#4945ff]"
+                          className="tabular underline decoration-[#8e8ea9] underline-offset-2 hover:text-[#b7410e] hover:decoration-[#b7410e]"
                         >
                           {row.id}
                         </Link>
@@ -858,7 +858,7 @@ export function ContentManagerPage() {
                             <button
                               type="button"
                               aria-label="Entry actions"
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                             >
                               <MoreHorizontal className="h-4 w-4" />
                             </button>
@@ -871,7 +871,7 @@ export function ContentManagerPage() {
                             >
                               <DropdownMenu.Item
                                 onSelect={() => navigate(editPath)}
-                                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                                 <span>Edit</span>
@@ -879,7 +879,7 @@ export function ContentManagerPage() {
 
                               <DropdownMenu.Item
                                 onSelect={() => rowDuplicateMut.mutate(row)}
-                                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                               >
                                 <Copy className="h-3.5 w-3.5" />
                                 <span>Duplicate</span>
@@ -892,7 +892,7 @@ export function ContentManagerPage() {
                                       ? rowUnpublishMut.mutate(row.documentId)
                                       : rowPublishMut.mutate(row.documentId)
                                   }
-                                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                  className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                 >
                                   {isPublished ? (
                                     <>
@@ -943,7 +943,7 @@ export function ContentManagerPage() {
                 setPage(1);
               }}
               aria-label="Entries per page"
-              className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2 text-xs font-medium text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+              className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2 text-xs font-medium text-[#32324d] focus:border-[#b7410e] focus:outline-none"
             >
               {[10, 20, 50, 100].map((size) => (
                 <option key={size} value={size}>

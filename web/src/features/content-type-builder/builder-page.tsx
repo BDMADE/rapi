@@ -329,9 +329,9 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
     choice: "relation",
     title: "Relation",
     description: "Refers to a Collection Type",
-    badgeBg: "bg-[#f0f0ff]",
-    badgeBorder: "border-[#d9d8ff]",
-    badgeText: "text-[#4945ff]",
+    badgeBg: "bg-[#fdf2ed]",
+    badgeBorder: "border-[#f4cab6]",
+    badgeText: "text-[#b7410e]",
     renderGlyph: () => <Link2 className="h-3.5 w-3.5" />,
   },
   {
@@ -377,7 +377,7 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
 function SchemaKindBadge({ kind }: { kind: ContentKind }) {
   if (kind === "collectionType") {
     return (
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#4945ff] text-[10px] font-bold tracking-tight text-white italic">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#b7410e] text-[10px] font-bold tracking-tight text-white italic">
         CT
       </span>
     );
@@ -558,7 +558,7 @@ function FieldTypeBadge({ fieldType }: { fieldType: FieldType }) {
       );
     case "relation":
       return (
-        <span className="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] text-[#4945ff]">
+        <span className="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] text-[#b7410e]">
           <Link2 className="h-3.5 w-3.5" />
         </span>
       );
@@ -748,7 +748,7 @@ function SortableFieldRow({
               type="button"
               onClick={() => onToggleDzExpand(field.name)}
               aria-label={isExpanded ? "Collapse nested fields" : "Expand nested fields"}
-              className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+              className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
             >
               <ChevronDown
                 className={cn("h-4 w-4 transition-transform", !isExpanded && "-rotate-90")}
@@ -760,7 +760,7 @@ function SortableFieldRow({
             type="button"
             onClick={onEditField}
             aria-label={`Edit ${field.name}`}
-            className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+            className="inline-flex h-7 w-7 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
           >
             <Pencil className="h-3.5 w-3.5" />
           </button>
@@ -786,12 +786,12 @@ function SortableFieldRow({
               <button
                 type="button"
                 onClick={() => onOpenAddComponentToDz(index, field)}
-                className="flex h-[84px] w-[136px] flex-col items-center justify-center gap-2 rounded-[4px] border border-[#eaeaef] bg-white px-3 text-center transition-colors hover:border-[#d9d8ff] hover:bg-[#fafafd] cursor-pointer"
+                className="flex h-[84px] w-[136px] flex-col items-center justify-center gap-2 rounded-[4px] border border-[#eaeaef] bg-white px-3 text-center transition-colors hover:border-[#f4cab6] hover:bg-[#fafafd] cursor-pointer"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f0f0ff] text-[#4945ff]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
                   <Plus className="h-4 w-4" strokeWidth={2.4} />
                 </span>
-                <span className="text-[11px] font-semibold text-[#4945ff]">Add a component</span>
+                <span className="text-[11px] font-semibold text-[#b7410e]">Add a component</span>
               </button>
 
               {/* Assigned Component Tiles */}
@@ -805,7 +805,7 @@ function SortableFieldRow({
                     className={cn(
                       "relative flex h-[84px] w-[136px] cursor-pointer flex-col items-center justify-center gap-2 rounded-[4px] border px-3 text-center transition-colors",
                       isSelectedTile
-                        ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                        ? "border-[#f4cab6] bg-[#fdf2ed]"
                         : "border-[#eaeaef] bg-[#f6f6f9] hover:border-[#dcdce4]",
                     )}
                   >
@@ -817,7 +817,7 @@ function SortableFieldRow({
                           onRemoveDzComponent(index, compUid);
                         }}
                         aria-label={`Remove ${comp?.displayName ?? compUid} from dynamic zone`}
-                        className="absolute top-1.5 right-1.5 rounded p-0.5 text-[#4945ff] hover:bg-[#d9d8ff]/60 cursor-pointer"
+                        className="absolute top-1.5 right-1.5 rounded p-0.5 text-[#b7410e] hover:bg-[#f4cab6]/60 cursor-pointer"
                       >
                         <X className="h-3 w-3" />
                       </button>
@@ -827,7 +827,7 @@ function SortableFieldRow({
                       className={cn(
                         "flex h-7 w-7 items-center justify-center rounded-full",
                         isSelectedTile
-                          ? "bg-[#d9d8ff] text-[#4945ff]"
+                          ? "bg-[#f4cab6] text-[#b7410e]"
                           : "bg-[#dcdce4] text-[#4a4a6a]",
                       )}
                     >
@@ -837,7 +837,7 @@ function SortableFieldRow({
                     <span
                       className={cn(
                         "max-w-full truncate text-[11px] font-semibold",
-                        isSelectedTile ? "text-[#4945ff]" : "text-[#4a4a6a]",
+                        isSelectedTile ? "text-[#b7410e]" : "text-[#4a4a6a]",
                       )}
                     >
                       {comp?.displayName ?? compUid}
@@ -852,7 +852,7 @@ function SortableFieldRow({
           {activeNestedCompSchema && (
             <div className="relative pl-8">
               {/* Left Vertical Lavender Tree Line + Curved Branch */}
-              <div className="pointer-events-none absolute top-0 bottom-7 left-3.5 w-px bg-[#d9d8ff]" />
+              <div className="pointer-events-none absolute top-0 bottom-7 left-3.5 w-px bg-[#f4cab6]" />
 
               <div className="divide-y divide-[#f0f0f5]">
                 {activeNestedCompSchema.fields.map((cf, cfIdx) => (
@@ -861,7 +861,7 @@ function SortableFieldRow({
                     className="relative flex items-center justify-between gap-3 py-3 pr-2 pl-4"
                   >
                     {/* Curved connector arm */}
-                    <span className="pointer-events-none absolute top-1/2 -left-4.5 h-3 w-4 -translate-y-full rounded-bl-lg border-b-[1.5px] border-l-[1.5px] border-[#d9d8ff]" />
+                    <span className="pointer-events-none absolute top-1/2 -left-4.5 h-3 w-4 -translate-y-full rounded-bl-lg border-b-[1.5px] border-l-[1.5px] border-[#f4cab6]" />
 
                     <div className="flex min-w-0 items-center gap-3">
                       <GripVertical className="h-3.5 w-3.5 shrink-0 text-[#c0c0cf]" />
@@ -881,7 +881,7 @@ function SortableFieldRow({
                           onEditComponentField(activeNestedCompSchema.uid, cfIdx, cf)
                         }
                         aria-label={`Edit component field ${cf.name}`}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -905,9 +905,9 @@ function SortableFieldRow({
                 <button
                   type="button"
                   onClick={() => onAddFieldToComponent(activeNestedCompSchema.uid)}
-                  className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#4945ff] hover:text-[#271fe0] cursor-pointer"
+                  className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#b7410e] hover:text-[#9a350a] cursor-pointer"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d9d8ff]/80 text-[#4945ff]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f4cab6]/80 text-[#b7410e]">
                     <Plus className="h-3 w-3" strokeWidth={2.6} />
                   </span>
                   <span>Add another field to this component</span>
@@ -2025,7 +2025,7 @@ export function ContentTypeBuilderPage() {
             className={cn(
               "flex h-8 flex-1 items-center justify-center rounded-[4px] border text-xs font-semibold transition-colors",
               isDirty
-                ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                 : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
             )}
           >
@@ -2091,7 +2091,7 @@ export function ContentTypeBuilderPage() {
               onChange={(e) => setSidebarSearch(e.target.value)}
               placeholder="Search"
               aria-label="Search schemas"
-              className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+              className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
             {sidebarSearch && (
               <button
@@ -2125,7 +2125,7 @@ export function ContentTypeBuilderPage() {
                   <button
                     type="button"
                     aria-label="Create collection type or folder"
-                    className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
                   </button>
@@ -2176,14 +2176,14 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                         active
-                          ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                          ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                           : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                       )}
                     >
                       <span
                         className={cn(
                           "h-1 w-1 shrink-0 rounded-full",
-                          active ? "bg-[#4945ff]" : "bg-[#666687]",
+                          active ? "bg-[#b7410e]" : "bg-[#666687]",
                         )}
                       />
                       <span className="truncate">{ct.displayName}</span>
@@ -2212,7 +2212,7 @@ export function ContentTypeBuilderPage() {
                   <button
                     type="button"
                     aria-label="Create single type or folder"
-                    className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                    className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
                   </button>
@@ -2263,14 +2263,14 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                         active
-                          ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                          ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                           : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                       )}
                     >
                       <span
                         className={cn(
                           "h-1 w-1 shrink-0 rounded-full",
-                          active ? "bg-[#4945ff]" : "bg-[#666687]",
+                          active ? "bg-[#b7410e]" : "bg-[#666687]",
                         )}
                       />
                       <span className="truncate">{st.displayName}</span>
@@ -2292,7 +2292,7 @@ export function ContentTypeBuilderPage() {
                 type="button"
                 onClick={() => openCreateModal("component")}
                 aria-label="Create a component"
-                className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
               </button>
@@ -2338,14 +2338,14 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "flex w-full items-center gap-2.5 rounded-[4px] px-3 py-1.5 text-left text-[13px] transition-colors cursor-pointer",
                                     active
-                                      ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                      ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                       : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                                   )}
                                 >
                                   <span
                                     className={cn(
                                       "h-1 w-1 shrink-0 rounded-full",
-                                      active ? "bg-[#4945ff]" : "bg-[#666687]",
+                                      active ? "bg-[#b7410e]" : "bg-[#666687]",
                                     )}
                                   />
                                   <span className="truncate">{comp.displayName}</span>
@@ -2371,7 +2371,7 @@ export function ContentTypeBuilderPage() {
         <div className="mx-auto max-w-[1320px]">
           {!draft ? (
             <div className="flex flex-col items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white px-6 py-20 text-center shadow-[0_1px_4px_rgba(33,33,52,0.06)]">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#f0f0ff] text-[#4945ff]">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
                 <Layers className="h-6 w-6" />
               </div>
               <h1 className="text-lg font-bold text-[#32324d]">No content types defined yet</h1>
@@ -2381,7 +2381,7 @@ export function ContentTypeBuilderPage() {
               <button
                 type="button"
                 onClick={() => openCreateModal("collectionType")}
-                className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
+                className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Create new collection type</span>
@@ -2417,7 +2417,7 @@ export function ContentTypeBuilderPage() {
                         className={cn(
                           "inline-flex h-9 w-9 items-center justify-center rounded-[4px] border bg-white transition-colors cursor-pointer",
                           draft.i18nEnabled
-                            ? "border-[#d9d8ff] text-[#4945ff]"
+                            ? "border-[#f4cab6] text-[#b7410e]"
                             : "border-[#dcdce4] text-[#666687] hover:bg-[#f6f6f9]",
                         )}
                       >
@@ -2463,7 +2463,7 @@ export function ContentTypeBuilderPage() {
                           : draft.displayName,
                       )
                     }
-                    className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] cursor-pointer"
+                    className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
                     <span>Add another field</span>
@@ -2560,9 +2560,9 @@ export function ContentTypeBuilderPage() {
                         : draft.displayName,
                     )
                   }
-                  className="flex w-full items-center gap-3 border-t border-[#e0e0ff] bg-[#f0f0ff] px-5 py-3.5 text-left text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e6e6ff] cursor-pointer"
+                  className="flex w-full items-center gap-3 border-t border-[#fbe5da] bg-[#fdf2ed] px-5 py-3.5 text-left text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#e6e6ff] cursor-pointer"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d9d8ff] text-[#4945ff]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f4cab6] text-[#b7410e]">
                     <Plus className="h-3 w-3" strokeWidth={2.6} />
                   </span>
                   <span>Add another field to this {kindFooterNoun}</span>
@@ -2637,13 +2637,13 @@ export function ContentTypeBuilderPage() {
                     className={cn(
                       "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       createTab === "basic"
-                        ? "text-[#4945ff]"
+                        ? "text-[#b7410e]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
                     Basic settings
                     {createTab === "basic" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                     )}
                   </button>
 
@@ -2653,13 +2653,13 @@ export function ContentTypeBuilderPage() {
                     className={cn(
                       "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       createTab === "advanced"
-                        ? "text-[#4945ff]"
+                        ? "text-[#b7410e]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
                     Advanced settings
                     {createTab === "advanced" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                     )}
                   </button>
                 </div>
@@ -2680,7 +2680,7 @@ export function ContentTypeBuilderPage() {
                             autoFocus
                             value={createDisplayName}
                             onChange={(e) => handleCreateDisplayName(e.target.value)}
-                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/20 focus:outline-none"
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/20 focus:outline-none"
                           />
                         </div>
 
@@ -2700,7 +2700,7 @@ export function ContentTypeBuilderPage() {
                                 setCategoryMenuOpen(true);
                               }}
                               placeholder="Select or enter a value"
-                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                             />
                             <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
                           </div>
@@ -2719,7 +2719,7 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "flex w-full items-center rounded-[4px] px-3 py-2 text-left text-[13px] cursor-pointer",
                                     createCategory.toLowerCase() === cat
-                                      ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                      ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                       : "text-[#32324d] hover:bg-[#f6f6f9]",
                                   )}
                                 >
@@ -2773,7 +2773,7 @@ export function ContentTypeBuilderPage() {
                           autoFocus
                           value={createDisplayName}
                           onChange={(e) => handleCreateDisplayName(e.target.value)}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/25 focus:outline-none"
                         />
                       </div>
 
@@ -2786,7 +2786,7 @@ export function ContentTypeBuilderPage() {
                           required
                           value={createSingular}
                           onChange={(e) => setCreateSingular(slugify(e.target.value))}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/25 focus:outline-none"
                         />
                         <p className="mt-1.5 text-[12px] leading-snug text-[#666687]">
                           The UID is used to generate the API routes and databases tables/collections
@@ -2808,7 +2808,7 @@ export function ContentTypeBuilderPage() {
                               setFolderDropdownOpen(true);
                             }}
                             placeholder="Select or enter a value"
-                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                           />
                           <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
                         </div>
@@ -2830,7 +2830,7 @@ export function ContentTypeBuilderPage() {
                                     setCreateFolder(fld);
                                     setFolderDropdownOpen(false);
                                   }}
-                                  className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                  className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                                 >
                                   {fld}
                                 </button>
@@ -2848,7 +2848,7 @@ export function ContentTypeBuilderPage() {
                           required
                           value={createPlural}
                           onChange={(e) => setCreatePlural(slugify(e.target.value))}
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/25 focus:outline-none"
                         />
                       </div>
                     </div>
@@ -2868,7 +2868,7 @@ export function ContentTypeBuilderPage() {
                           <Checkbox
                             checked={createDraftPub}
                             onCheckedChange={(v) => setCreateDraftPub(Boolean(v))}
-                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                           <span>Draft &amp; publish</span>
                         </label>
@@ -2882,7 +2882,7 @@ export function ContentTypeBuilderPage() {
                           <Checkbox
                             checked={createI18n}
                             onCheckedChange={(v) => setCreateI18n(Boolean(v))}
-                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                           <span>Internationalization</span>
                         </label>
@@ -2909,7 +2909,7 @@ export function ContentTypeBuilderPage() {
               <button
                 type="submit"
                 disabled={createSchemaMut.isPending}
-                className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer"
               >
                 {createSchemaMut.isPending ? "Creating..." : "Continue"}
               </button>
@@ -2949,7 +2949,7 @@ export function ContentTypeBuilderPage() {
                     wizardStep === "dz-pick" ? setWizardStep("config") : setWizardStep("palette")
                   }
                   aria-label="Back to field types"
-                  className="mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-[#4945ff] hover:bg-[#f0f0ff] cursor-pointer"
+                  className="mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-[#b7410e] hover:bg-[#fdf2ed] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </button>
@@ -3002,13 +3002,13 @@ export function ContentTypeBuilderPage() {
                     className={cn(
                       "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       paletteTab === "default"
-                        ? "text-[#4945ff]"
+                        ? "text-[#b7410e]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
                     Default
                     {paletteTab === "default" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                     )}
                   </button>
 
@@ -3018,13 +3018,13 @@ export function ContentTypeBuilderPage() {
                     className={cn(
                       "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                       paletteTab === "custom"
-                        ? "text-[#4945ff]"
+                        ? "text-[#b7410e]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
                     Custom
                     {paletteTab === "custom" && (
-                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                      <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                     )}
                   </button>
                 </div>
@@ -3044,7 +3044,7 @@ export function ContentTypeBuilderPage() {
                         key={card.choice}
                         type="button"
                         onClick={() => selectPaletteCard(card.choice)}
-                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#d9d8ff] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
+                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#f4cab6] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
                       >
                         <span
                           className={cn(
@@ -3077,7 +3077,7 @@ export function ContentTypeBuilderPage() {
                         key={card.choice}
                         type="button"
                         onClick={() => selectPaletteCard(card.choice)}
-                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#d9d8ff] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
+                        className="flex items-center gap-3.5 rounded-[4px] border border-[#eaeaef] bg-white px-4 py-3.5 text-left transition-all hover:border-[#f4cab6] hover:bg-[#fafafd] hover:shadow-[0_1px_4px_rgba(33,33,52,0.06)] cursor-pointer"
                       >
                         <span
                           className={cn(
@@ -3113,26 +3113,26 @@ export function ContentTypeBuilderPage() {
                     <rect x="4" y="34" width="26" height="3.5" rx="1.75" fill="#DCDCE4" />
                     <rect x="13" y="43" width="18" height="3.5" rx="1.75" fill="#EAEAEF" />
                     <rect x="60" y="31" width="19" height="3.5" rx="1.75" fill="#EAEAEF" />
-                    <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#F0F0FF" />
+                    <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#fdf2ed" />
                     <rect
                       x="26"
                       y="16"
                       width="30"
                       height="38"
                       rx="3"
-                      fill="#F0F0FF"
+                      fill="#fdf2ed"
                       stroke="#9795FF"
                       strokeWidth="1.4"
                     />
                     <path
                       d="M34 12H54L62 20V50C62 51.6569 60.6569 53 59 53H34C32.3431 53 31 51.6569 31 50V15C31 13.3431 32.3431 12 34 12Z"
                       fill="#FFFFFF"
-                      stroke="#7B79FF"
+                      stroke="#d45c2a"
                       strokeWidth="1.5"
                     />
                     <path
                       d="M54 12V18C54 19.1046 54.8954 20 56 20H62"
-                      stroke="#7B79FF"
+                      stroke="#d45c2a"
                       strokeWidth="1.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -3140,7 +3140,7 @@ export function ContentTypeBuilderPage() {
                     <rect x="37" y="26" width="19" height="2.2" rx="1.1" fill="#A5A4FF" />
                     <rect x="37" y="32" width="19" height="2.2" rx="1.1" fill="#C0BFFF" />
                     <rect x="37" y="38" width="15" height="2.2" rx="1.1" fill="#C0BFFF" />
-                    <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#D9D8FF" />
+                    <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#f4cab6" />
                   </svg>
 
                   <h4 className="text-[14px] font-medium text-[#666687]">Nothing in here yet.</h4>
@@ -3153,7 +3153,7 @@ export function ContentTypeBuilderPage() {
                       setWizardOpen(false);
                       navigate("/marketplace");
                     }}
-                    className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-4 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                    className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add custom fields</span>
@@ -3197,13 +3197,13 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                         configTab === "basic"
-                          ? "text-[#4945ff]"
+                          ? "text-[#b7410e]"
                           : "text-[#666687] hover:text-[#32324d]",
                       )}
                     >
                       Basic settings
                       {configTab === "basic" && (
-                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                       )}
                     </button>
 
@@ -3213,13 +3213,13 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "relative pb-3 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                         configTab === "advanced"
-                          ? "text-[#4945ff]"
+                          ? "text-[#b7410e]"
                           : "text-[#666687] hover:text-[#32324d]",
                       )}
                     >
                       Advanced settings
                       {configTab === "advanced" && (
-                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                       )}
                     </button>
                   </div>
@@ -3240,7 +3240,7 @@ export function ContentTypeBuilderPage() {
                               className={cn(
                                 "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
                                 compMode === "create"
-                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  ? "border-[#f4cab6] bg-[#fdf2ed]"
                                   : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
                               )}
                             >
@@ -3248,19 +3248,19 @@ export function ContentTypeBuilderPage() {
                                 className={cn(
                                   "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                                   compMode === "create"
-                                    ? "border-[#4945ff] bg-white"
+                                    ? "border-[#b7410e] bg-white"
                                     : "border-[#c0c0cf] bg-white",
                                 )}
                               >
                                 {compMode === "create" && (
-                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                  <span className="h-2 w-2 rounded-full bg-[#b7410e]" />
                                 )}
                               </span>
                               <div>
                                 <div
                                   className={cn(
                                     "text-xs font-bold",
-                                    compMode === "create" ? "text-[#4945ff]" : "text-[#32324d]",
+                                    compMode === "create" ? "text-[#b7410e]" : "text-[#32324d]",
                                   )}
                                 >
                                   Create a new component
@@ -3279,7 +3279,7 @@ export function ContentTypeBuilderPage() {
                               className={cn(
                                 "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
                                 compMode === "existing"
-                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  ? "border-[#f4cab6] bg-[#fdf2ed]"
                                   : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
                               )}
                             >
@@ -3287,19 +3287,19 @@ export function ContentTypeBuilderPage() {
                                 className={cn(
                                   "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
                                   compMode === "existing"
-                                    ? "border-[#4945ff] bg-white"
+                                    ? "border-[#b7410e] bg-white"
                                     : "border-[#c0c0cf] bg-white",
                                 )}
                               >
                                 {compMode === "existing" && (
-                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                  <span className="h-2 w-2 rounded-full bg-[#b7410e]" />
                                 )}
                               </span>
                               <div>
                                 <div
                                   className={cn(
                                     "text-xs font-bold",
-                                    compMode === "existing" ? "text-[#4945ff]" : "text-[#32324d]",
+                                    compMode === "existing" ? "text-[#b7410e]" : "text-[#32324d]",
                                   )}
                                 >
                                   Use an existing component
@@ -3324,7 +3324,7 @@ export function ContentTypeBuilderPage() {
                                   type="text"
                                   value={newCompDisplayName}
                                   onChange={(e) => setNewCompDisplayName(e.target.value)}
-                                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                                 />
                               </div>
 
@@ -3345,7 +3345,7 @@ export function ContentTypeBuilderPage() {
                                       setNewCompCategoryMenuOpen(true);
                                     }}
                                     placeholder="Select or enter a value"
-                                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                                   />
                                   <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
                                 </div>
@@ -3360,7 +3360,7 @@ export function ContentTypeBuilderPage() {
                                           setNewCompCategory(cat);
                                           setNewCompCategoryMenuOpen(false);
                                         }}
-                                        className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                        className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                                       >
                                         {cat}
                                       </button>
@@ -3404,7 +3404,7 @@ export function ContentTypeBuilderPage() {
                                 required
                                 value={fName}
                                 onChange={(e) => setFName(e.target.value)}
-                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                               />
                               <p className="mt-1 text-[11px] text-[#666687]">
                                 No space is allowed for the name of the attribute
@@ -3454,7 +3454,7 @@ export function ContentTypeBuilderPage() {
                               autoFocus
                               value={fName}
                               onChange={(e) => setFName(e.target.value)}
-                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                             />
                             <p className="mt-1.5 text-[12px] text-[#666687]">
                               No space is allowed for the name of the attribute
@@ -3481,7 +3481,7 @@ export function ContentTypeBuilderPage() {
                                     className={cn(
                                       "flex h-10 items-center gap-2 rounded-[4px] border px-3 text-xs font-semibold cursor-pointer",
                                       fSubType === opt.v
-                                        ? "border-[#4945ff] bg-[#f0f0ff] text-[#4945ff]"
+                                        ? "border-[#b7410e] bg-[#fdf2ed] text-[#b7410e]"
                                         : "border-[#dcdce4] bg-white text-[#32324d]",
                                     )}
                                   >
@@ -3541,7 +3541,7 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "flex h-10 items-center justify-center rounded-[4px] border px-3 text-xs font-semibold cursor-pointer",
                                     fMediaMultiple
-                                      ? "border-[#4945ff] bg-[#f0f0ff] text-[#4945ff]"
+                                      ? "border-[#b7410e] bg-[#fdf2ed] text-[#b7410e]"
                                       : "border-[#dcdce4] bg-white text-[#32324d]",
                                   )}
                                 >
@@ -3553,7 +3553,7 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "flex h-10 items-center justify-center rounded-[4px] border px-3 text-xs font-semibold cursor-pointer",
                                     !fMediaMultiple
-                                      ? "border-[#4945ff] bg-[#f0f0ff] text-[#4945ff]"
+                                      ? "border-[#b7410e] bg-[#fdf2ed] text-[#b7410e]"
                                       : "border-[#dcdce4] bg-white text-[#32324d]",
                                   )}
                                 >
@@ -3594,7 +3594,7 @@ export function ContentTypeBuilderPage() {
                               value={fEnumRaw}
                               onChange={(e) => setFEnumRaw(e.target.value)}
                               placeholder={"news\ntutorial\nfeatured"}
-                              className="w-full rounded-[4px] border border-[#dcdce4] bg-white p-3 text-xs text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                              className="w-full rounded-[4px] border border-[#dcdce4] bg-white p-3 text-xs text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                             />
                           </div>
                         )}
@@ -3671,7 +3671,7 @@ export function ContentTypeBuilderPage() {
                             <Checkbox
                               checked={fRequired}
                               onCheckedChange={(v) => setFRequired(Boolean(v))}
-                              className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                             <span>Required field</span>
                           </label>
@@ -3685,7 +3685,7 @@ export function ContentTypeBuilderPage() {
                             <Checkbox
                               checked={fMaxEnabled}
                               onCheckedChange={(v) => setFMaxEnabled(Boolean(v))}
-                              className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                             <span>Maximum {chosenChoice === "text" ? "length" : "value"}</span>
                           </label>
@@ -3705,7 +3705,7 @@ export function ContentTypeBuilderPage() {
                             <Checkbox
                               checked={fMinEnabled}
                               onCheckedChange={(v) => setFMinEnabled(Boolean(v))}
-                              className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                             <span>Minimum {chosenChoice === "text" ? "length" : "value"}</span>
                           </label>
@@ -3726,7 +3726,7 @@ export function ContentTypeBuilderPage() {
                               <Checkbox
                                 checked={fUnique}
                                 onCheckedChange={(v) => setFUnique(Boolean(v))}
-                                className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                               <span>Unique field</span>
                             </label>
@@ -3739,7 +3739,7 @@ export function ContentTypeBuilderPage() {
                               <Checkbox
                                 checked={fPrivate}
                                 onCheckedChange={(v) => setFPrivate(Boolean(v))}
-                                className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                               <span>Private field</span>
                             </label>
@@ -3752,7 +3752,7 @@ export function ContentTypeBuilderPage() {
                               <Checkbox
                                 checked={fLocalized}
                                 onCheckedChange={(v) => setFLocalized(Boolean(v))}
-                                className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                               <span>Enable localization for this field</span>
                             </label>
@@ -3862,7 +3862,7 @@ export function ContentTypeBuilderPage() {
 
                 <button
                   type="submit"
-                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
                 >
                   {chosenChoice === "dynamiczone" && editingFieldIdx === null ? (
                     <>
@@ -3901,7 +3901,7 @@ export function ContentTypeBuilderPage() {
                       setWizardOpen(false);
                       openCreateModal("component", editingFieldIdx);
                     }}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Create new component</span>
@@ -3922,7 +3922,7 @@ export function ContentTypeBuilderPage() {
                           className={cn(
                             "flex cursor-pointer items-center gap-3 rounded-[4px] border p-3 transition-colors",
                             checked
-                              ? "border-[#4945ff] bg-[#f0f0ff]"
+                              ? "border-[#b7410e] bg-[#fdf2ed]"
                               : "border-[#eaeaef] bg-white hover:bg-[#fafafd]",
                           )}
                         >
@@ -3934,7 +3934,7 @@ export function ContentTypeBuilderPage() {
                               else next.delete(comp.uid);
                               setFDzComponents(next);
                             }}
-                            className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                           <div className="min-w-0">
                             <div className="truncate text-xs font-bold text-[#32324d]">
@@ -3962,7 +3962,7 @@ export function ContentTypeBuilderPage() {
                 <button
                   type="button"
                   onClick={applyFieldToTarget}
-                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
                 >
                   Finish
                 </button>
@@ -4027,13 +4027,13 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                         editSchemaTab === "basic"
-                          ? "text-[#4945ff]"
+                          ? "text-[#b7410e]"
                           : "text-[#666687] hover:text-[#32324d]",
                       )}
                     >
                       Basic settings
                       {editSchemaTab === "basic" && (
-                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                       )}
                     </button>
                     <button
@@ -4042,13 +4042,13 @@ export function ContentTypeBuilderPage() {
                       className={cn(
                         "relative pb-3.5 text-[11px] font-bold tracking-[0.06em] uppercase cursor-pointer",
                         editSchemaTab === "advanced"
-                          ? "text-[#4945ff]"
+                          ? "text-[#b7410e]"
                           : "text-[#666687] hover:text-[#32324d]",
                       )}
                     >
                       Advanced settings
                       {editSchemaTab === "advanced" && (
-                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                        <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                       )}
                     </button>
                   </div>
@@ -4067,7 +4067,7 @@ export function ContentTypeBuilderPage() {
                             required
                             value={editDisplayName}
                             onChange={(e) => setEditDisplayName(e.target.value)}
-                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                           />
                         </div>
                         <div>
@@ -4095,7 +4095,7 @@ export function ContentTypeBuilderPage() {
                               required
                               value={editDisplayName}
                               onChange={(e) => setEditDisplayName(e.target.value)}
-                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff]/25 focus:outline-none"
+                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/25 focus:outline-none"
                             />
                           </div>
 
@@ -4132,7 +4132,7 @@ export function ContentTypeBuilderPage() {
                                   setEditFolderDropdownOpen(true);
                                 }}
                                 placeholder="Select or enter a value"
-                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#4945ff] focus:ring-2 focus:ring-[#4945ff] focus:outline-none"
+                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                               />
                               <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
                             </div>
@@ -4154,7 +4154,7 @@ export function ContentTypeBuilderPage() {
                                         setEditFolder(fld);
                                         setEditFolderDropdownOpen(false);
                                       }}
-                                      className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                      className="flex w-full items-center rounded-[4px] px-3 py-1.5 text-left text-[13px] text-[#32324d] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                                     >
                                       {fld}
                                     </button>
@@ -4187,7 +4187,7 @@ export function ContentTypeBuilderPage() {
                               className={cn(
                                 "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
                                 editKind === "collectionType"
-                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  ? "border-[#f4cab6] bg-[#fdf2ed]"
                                   : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
                               )}
                             >
@@ -4195,12 +4195,12 @@ export function ContentTypeBuilderPage() {
                                 className={cn(
                                   "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white",
                                   editKind === "collectionType"
-                                    ? "border-[#4945ff]"
+                                    ? "border-[#b7410e]"
                                     : "border-[#c0c0cf]",
                                 )}
                               >
                                 {editKind === "collectionType" && (
-                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                  <span className="h-2 w-2 rounded-full bg-[#b7410e]" />
                                 )}
                               </span>
                               <div>
@@ -4208,7 +4208,7 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "text-[13px] font-bold",
                                     editKind === "collectionType"
-                                      ? "text-[#4945ff]"
+                                      ? "text-[#b7410e]"
                                       : "text-[#32324d]",
                                   )}
                                 >
@@ -4227,7 +4227,7 @@ export function ContentTypeBuilderPage() {
                               className={cn(
                                 "flex items-start gap-3 rounded-[4px] border p-4 text-left transition-colors cursor-pointer",
                                 editKind === "singleType"
-                                  ? "border-[#d9d8ff] bg-[#f0f0ff]"
+                                  ? "border-[#f4cab6] bg-[#fdf2ed]"
                                   : "border-[#dcdce4] bg-white hover:bg-[#fafafd]",
                               )}
                             >
@@ -4235,12 +4235,12 @@ export function ContentTypeBuilderPage() {
                                 className={cn(
                                   "mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white",
                                   editKind === "singleType"
-                                    ? "border-[#4945ff]"
+                                    ? "border-[#b7410e]"
                                     : "border-[#c0c0cf]",
                                 )}
                               >
                                 {editKind === "singleType" && (
-                                  <span className="h-2 w-2 rounded-full bg-[#4945ff]" />
+                                  <span className="h-2 w-2 rounded-full bg-[#b7410e]" />
                                 )}
                               </span>
                               <div>
@@ -4248,7 +4248,7 @@ export function ContentTypeBuilderPage() {
                                   className={cn(
                                     "text-[13px] font-bold",
                                     editKind === "singleType"
-                                      ? "text-[#4945ff]"
+                                      ? "text-[#b7410e]"
                                       : "text-[#32324d]",
                                   )}
                                 >
@@ -4278,7 +4278,7 @@ export function ContentTypeBuilderPage() {
                             <Checkbox
                               checked={editDraftPub}
                               onCheckedChange={(v) => setEditDraftPub(Boolean(v))}
-                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                             <span>Draft &amp; publish</span>
                           </label>
@@ -4292,7 +4292,7 @@ export function ContentTypeBuilderPage() {
                             <Checkbox
                               checked={editI18n}
                               onCheckedChange={(v) => setEditI18n(Boolean(v))}
-                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                             <span>Internationalization</span>
                           </label>
@@ -4328,7 +4328,7 @@ export function ContentTypeBuilderPage() {
 
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#271fe0] cursor-pointer"
+                    className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
                   >
                     Finish
                   </button>
@@ -4460,7 +4460,7 @@ export function ContentTypeBuilderPage() {
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 placeholder="e.g. Marketing"
-                className="h-9 w-full rounded-[4px] border border-[#dcdce4] px-3 text-xs text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                className="h-9 w-full rounded-[4px] border border-[#dcdce4] px-3 text-xs text-[#32324d] focus:border-[#b7410e] focus:outline-none"
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
@@ -4473,7 +4473,7 @@ export function ContentTypeBuilderPage() {
               </button>
               <button
                 type="submit"
-                className="inline-flex h-8 items-center rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
+                className="inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
                 Create
               </button>

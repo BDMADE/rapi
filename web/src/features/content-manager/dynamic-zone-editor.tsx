@@ -166,7 +166,7 @@ function ComponentScalarInput({
           const raw = e.target.value;
           onChange(isNumber ? (raw === "" ? null : Number(raw)) : raw);
         }}
-        className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none disabled:bg-[#f6f6f9]"
+        className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none disabled:bg-[#f6f6f9]"
       />
     </div>
   );
@@ -296,9 +296,9 @@ export function DynamicZoneEditor({
                         <DropdownMenu.Item
                           key={uid}
                           onSelect={() => addBlock(uid)}
-                          className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-xs font-medium text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                          className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-xs font-medium text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                         >
-                          <span className="flex h-6 w-6 items-center justify-center rounded bg-[#f0f0ff] text-[#4945ff]">
+                          <span className="flex h-6 w-6 items-center justify-center rounded bg-[#fdf2ed] text-[#b7410e]">
                             <Layers className="h-3.5 w-3.5" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -412,7 +412,7 @@ export function ComponentFieldEditor({
             keysRef.current.push(makeKey());
             onChange([...items, {}]);
           }}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#4945ff] hover:bg-[#f0f0ff] cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fdf2ed] cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add an entry to {componentSchema.displayName}</span>

@@ -199,7 +199,7 @@ export function AppLayout() {
               to="/"
               className={cn(
                 "mb-3 flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] shadow-xs transition-transform hover:scale-[1.03]",
-                customMenuLogo ? "bg-white" : "bg-[#4945ff] text-white",
+                customMenuLogo ? "bg-white" : "bg-[#b7410e] text-white",
               )}
               aria-label="Home"
             >
@@ -256,7 +256,7 @@ export function AppLayout() {
                     className={cn(
                       "flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors",
                       active
-                        ? "bg-[#f0f0ff] text-[#4945ff]"
+                        ? "bg-[#fdf2ed] text-[#b7410e]"
                         : "text-[#666687] hover:bg-[#f6f6f9] hover:text-[#32324d]",
                     )}
                   >
@@ -286,7 +286,7 @@ export function AppLayout() {
               <button
                 type="button"
                 aria-label="Account menu"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#4945ff] text-[11px] font-bold tracking-tight text-white shadow-xs ring-2 ring-transparent transition hover:ring-[#d9d8ff] focus:outline-none cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#b7410e] text-[11px] font-bold tracking-tight text-white shadow-xs ring-2 ring-transparent transition hover:ring-[#f4cab6] focus:outline-none cursor-pointer"
               >
                 {initials}
               </button>
@@ -310,21 +310,21 @@ export function AppLayout() {
                 <div className="py-1">
                   <DropdownMenu.Item
                     onSelect={() => navigate("/account")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <User className="h-3.5 w-3.5" />
                     <span>Profile settings</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     onSelect={() => navigate("/settings/api-tokens")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <KeyRound className="h-3.5 w-3.5" />
                     <span>API Tokens</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     onSelect={() => navigate("/settings/releases")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <Rocket className="h-3.5 w-3.5" />
                     <span>Releases</span>
@@ -352,7 +352,7 @@ export function AppLayout() {
         {!hideTopHeader && (
           <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-[#eaeaef] bg-white/95 px-6 backdrop-blur-xs">
             <div className="flex items-center gap-2 text-xs text-[#666687]">
-              <Link to="/" className="font-medium text-[#32324d] hover:text-[#4945ff]">
+              <Link to="/" className="font-medium text-[#32324d] hover:text-[#b7410e]">
                 Administration
               </Link>
               <span>/</span>
@@ -396,7 +396,7 @@ export function AppLayout() {
                       <DropdownMenu.Item
                         key={loc.code}
                         onSelect={() => setActiveLocale(loc.code)}
-                        className="flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                        className="flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                       >
                         <span className="truncate">{loc.name}</span>
                         <span className="font-mono font-medium">{loc.code}</span>

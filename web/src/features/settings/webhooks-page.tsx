@@ -109,13 +109,13 @@ function EmptyDocumentsIllustration() {
       aria-hidden="true"
     >
       {/* Decorative Lavender Motion Pills */}
-      <rect x="22" y="26" width="26" height="5" rx="2.5" fill="#e0e0ff" />
-      <rect x="14" y="42" width="34" height="6" rx="3" fill="#e0e0ff" />
+      <rect x="22" y="26" width="26" height="5" rx="2.5" fill="#fbe5da" />
+      <rect x="14" y="42" width="34" height="6" rx="3" fill="#fbe5da" />
       <rect x="30" y="58" width="20" height="5" rx="2.5" fill="#ebebf8" />
 
-      <rect x="108" y="24" width="28" height="5" rx="2.5" fill="#e0e0ff" />
+      <rect x="108" y="24" width="28" height="5" rx="2.5" fill="#fbe5da" />
       <rect x="112" y="38" width="22" height="5" rx="2.5" fill="#ebebf8" />
-      <rect x="108" y="52" width="32" height="6" rx="3" fill="#e0e0ff" />
+      <rect x="108" y="52" width="32" height="6" rx="3" fill="#fbe5da" />
 
       {/* Back Tilted Document Card */}
       <g transform="rotate(-7 68 48)">
@@ -125,7 +125,7 @@ function EmptyDocumentsIllustration() {
           width="42"
           height="54"
           rx="3"
-          fill="#f0f0ff"
+          fill="#fdf2ed"
           stroke="#9794ff"
           strokeWidth="1.5"
         />
@@ -192,7 +192,7 @@ function HeaderKeyCombobox({
       <div
         className={cn(
           "flex h-10 w-full items-center rounded-[4px] border bg-white pr-2.5 pl-3.5 transition-colors",
-          open ? "border-[#4945ff] ring-1 ring-[#4945ff]" : "border-[#dcdce4]",
+          open ? "border-[#b7410e] ring-1 ring-[#b7410e]" : "border-[#dcdce4]",
         )}
       >
         <input
@@ -229,8 +229,8 @@ function HeaderKeyCombobox({
               className={cn(
                 "flex w-full items-center px-3.5 py-2 text-left text-[13px] transition-colors cursor-pointer",
                 headerName.toLowerCase() === value.trim().toLowerCase()
-                  ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
-                  : "text-[#32324d] hover:bg-[#f0f0ff]",
+                  ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
+                  : "text-[#32324d] hover:bg-[#fdf2ed]",
               )}
             >
               {headerName}
@@ -318,7 +318,7 @@ export function WebhooksPage() {
             <button
               type="button"
               onClick={() => navigate("/settings/webhooks/create")}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
               <span>Create new webhook</span>
@@ -358,7 +358,7 @@ export function WebhooksPage() {
               <button
                 type="button"
                 onClick={() => navigate("/settings/webhooks/create")}
-                className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-4 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] cursor-pointer"
+                className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
                 <span>Create new webhook</span>
@@ -376,7 +376,7 @@ export function WebhooksPage() {
                           if (v) setSelectedIds(new Set(webhooks.map((w) => w.id)));
                           else setSelectedIds(new Set());
                         }}
-                        className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                        className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                       />
                     </th>
                     <th className="w-[260px] px-4 py-4">NAME</th>
@@ -408,7 +408,7 @@ export function WebhooksPage() {
                                 return next;
                               });
                             }}
-                            className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                         </td>
                         <td className="px-4 py-4 font-semibold text-[#32324d] whitespace-nowrap">
@@ -437,7 +437,7 @@ export function WebhooksPage() {
                               type="button"
                               onClick={() => navigate(`/settings/webhooks/${w.id}`)}
                               aria-label={`Edit ${w.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -783,7 +783,7 @@ export function WebhookEditorPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/settings/webhooks"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
@@ -811,7 +811,7 @@ export function WebhookEditorPage() {
               className={cn(
                 "inline-flex h-8 items-center gap-2 rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                 canTrigger
-                  ? "border-[#d9d8ff] bg-[#f0f0ff] text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                  ? "border-[#f4cab6] bg-[#fdf2ed] text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -821,7 +821,7 @@ export function WebhookEditorPage() {
                 <Play
                   className={cn(
                     "h-3 w-3",
-                    canTrigger ? "fill-[#4945ff] text-[#4945ff]" : "fill-[#4a4a6a] text-[#4a4a6a]",
+                    canTrigger ? "fill-[#b7410e] text-[#b7410e]" : "fill-[#4a4a6a] text-[#4a4a6a]",
                   )}
                 />
               )}
@@ -835,7 +835,7 @@ export function WebhookEditorPage() {
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                 canSave
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -852,7 +852,7 @@ export function WebhookEditorPage() {
         <div className="mb-7">
           <Link
             to="/settings/webhooks"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -881,7 +881,7 @@ export function WebhookEditorPage() {
                 className={cn(
                   "inline-flex h-9 items-center gap-2 rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                   canTrigger
-                    ? "border-[#d9d8ff] bg-[#f0f0ff] text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                    ? "border-[#f4cab6] bg-[#fdf2ed] text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                     : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                 )}
               >
@@ -892,7 +892,7 @@ export function WebhookEditorPage() {
                     className={cn(
                       "h-3 w-3",
                       canTrigger
-                        ? "fill-[#4945ff] text-[#4945ff]"
+                        ? "fill-[#b7410e] text-[#b7410e]"
                         : "fill-[#4a4a6a] text-[#4a4a6a]",
                     )}
                   />
@@ -907,7 +907,7 @@ export function WebhookEditorPage() {
                 className={cn(
                   "inline-flex h-9 items-center gap-1.5 rounded-[4px] border px-4 text-xs font-semibold transition-colors",
                   canSave
-                    ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                    ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                     : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                 )}
               >
@@ -964,7 +964,7 @@ export function WebhookEditorPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={cn(
-                "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                 submittedAttempt && !name.trim() ? "border-[#d02b20]" : "border-[#dcdce4]",
               )}
             />
@@ -983,7 +983,7 @@ export function WebhookEditorPage() {
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               className={cn(
-                "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                 submittedAttempt && !url.trim() ? "border-[#d02b20]" : "border-[#dcdce4]",
               )}
             />
@@ -1035,7 +1035,7 @@ export function WebhookEditorPage() {
                               prev.map((r) => (r.id === row.id ? { ...r, value: nextVal } : r)),
                             );
                           }}
-                          className="h-10 flex-1 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                          className="h-10 flex-1 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                         />
 
                         <button
@@ -1067,7 +1067,7 @@ export function WebhookEditorPage() {
                     { id: `hdr-${Date.now()}-${prev.length}`, key: "", value: "" },
                   ])
                 }
-                className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#4945ff] hover:underline cursor-pointer"
+                className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#b7410e] hover:underline cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
                 <span>Create new header</span>
@@ -1095,7 +1095,7 @@ export function WebhookEditorPage() {
                     <Checkbox
                       checked={isAllEntryChecked}
                       onCheckedChange={(v) => toggleCellSet(allEntryCellKeys, Boolean(v))}
-                      className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                      className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                     />
                     <span>Entry</span>
                   </label>
@@ -1111,7 +1111,7 @@ export function WebhookEditorPage() {
                           checked={allColChecked}
                           disabled={colKeys.length === 0}
                           onCheckedChange={(v) => toggleCellSet(colKeys, Boolean(v))}
-                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                         />
                       </div>
                     );
@@ -1139,7 +1139,7 @@ export function WebhookEditorPage() {
                         <Checkbox
                           checked={isRowAllChecked}
                           onCheckedChange={(v) => toggleCellSet(rowValidKeys, Boolean(v))}
-                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                         />
                         <span className="truncate">{schema.displayName}</span>
                       </label>
@@ -1165,7 +1165,7 @@ export function WebhookEditorPage() {
                             <Checkbox
                               checked={checkedCells.has(cellKey)}
                               onCheckedChange={(v) => toggleCellSet([cellKey], Boolean(v))}
-                              className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                              className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
                           </div>
                         );
@@ -1180,7 +1180,7 @@ export function WebhookEditorPage() {
                     <Checkbox
                       checked={isAllMediaChecked}
                       onCheckedChange={(v) => toggleCellSet(allMediaCellKeys, Boolean(v))}
-                      className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                      className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                     />
                     <span>Media</span>
                   </label>
@@ -1192,7 +1192,7 @@ export function WebhookEditorPage() {
                         <Checkbox
                           checked={checkedCells.has(key)}
                           onCheckedChange={(v) => toggleCellSet([key], Boolean(v))}
-                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                          className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                         />
                       </div>
                     );

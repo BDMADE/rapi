@@ -486,7 +486,7 @@ function StrapiTokenSelect({
           disabled
             ? "border-[#dcdce4] bg-[#f6f6f9] text-[#666687] cursor-not-allowed"
             : open
-              ? "border-[#4945ff] ring-1 ring-[#4945ff] text-[#32324d] cursor-pointer"
+              ? "border-[#b7410e] ring-1 ring-[#b7410e] text-[#32324d] cursor-pointer"
               : error
                 ? "border-[#d02b20] text-[#32324d] cursor-pointer"
                 : "border-[#dcdce4] text-[#32324d] hover:border-[#c0c0cf] cursor-pointer",
@@ -513,7 +513,7 @@ function StrapiTokenSelect({
                 className={cn(
                   "flex w-full items-center px-4 py-2.5 text-left text-[13px] transition-colors cursor-pointer",
                   isSelected
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
@@ -600,7 +600,7 @@ export function TokensPage({
             <button
               type="button"
               onClick={() => navigate(`${meta.basePath}/create`)}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
               <span>Create new {meta.singularTitle}</span>
@@ -675,7 +675,7 @@ export function TokensPage({
                             type="button"
                             onClick={() => navigate(`${meta.basePath}/${token.id}`)}
                             aria-label={`Edit ${token.name}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -945,7 +945,7 @@ export function TokenEditorPage({
           <div className="flex items-center gap-3">
             <Link
               to={meta.basePath}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back</span>
@@ -960,7 +960,7 @@ export function TokenEditorPage({
               <button
                 type="button"
                 onClick={() => setRegenerateConfirmOpen(true)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Regenerate</span>
@@ -981,7 +981,7 @@ export function TokenEditorPage({
               type="button"
               disabled={saveMut.isPending}
               onClick={handleSaveClick}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
               <span>{saveMut.isPending ? "Saving..." : "Save"}</span>
@@ -996,7 +996,7 @@ export function TokenEditorPage({
         <div className="mb-7">
           <Link
             to={meta.basePath}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -1012,7 +1012,7 @@ export function TokenEditorPage({
                 <button
                   type="button"
                   onClick={() => setRegenerateConfirmOpen(true)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Regenerate</span>
@@ -1033,7 +1033,7 @@ export function TokenEditorPage({
                 type="button"
                 disabled={saveMut.isPending}
                 onClick={handleSaveClick}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
                 <span>{saveMut.isPending ? "Saving..." : "Save"}</span>
@@ -1096,7 +1096,7 @@ export function TokenEditorPage({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className={cn(
-                    "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                    "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                     submittedAttempt && !name.trim() ? "border-[#d02b20]" : "border-[#dcdce4]",
                   )}
                 />
@@ -1114,7 +1114,7 @@ export function TokenEditorPage({
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="min-h-[84px] w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="min-h-[84px] w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -1194,7 +1194,7 @@ export function TokenEditorPage({
                         key={section.key}
                         className={cn(
                           "overflow-hidden rounded-[4px] transition-colors",
-                          isExpanded ? "border border-[#4945ff] bg-white" : "border border-transparent",
+                          isExpanded ? "border border-[#b7410e] bg-white" : "border border-transparent",
                         )}
                       >
                         {/* Accordion Trigger Header */}
@@ -1208,7 +1208,7 @@ export function TokenEditorPage({
                           className={cn(
                             "flex w-full items-center gap-3.5 px-5 py-4 text-left transition-colors cursor-pointer focus:outline-none",
                             isExpanded
-                              ? "bg-[#f0f0ff]"
+                              ? "bg-[#fdf2ed]"
                               : zebraGray
                                 ? "bg-[#f6f6f9] hover:bg-[#f0f0f5]"
                                 : "bg-white hover:bg-[#fafafd]",
@@ -1218,7 +1218,7 @@ export function TokenEditorPage({
                             className={cn(
                               "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
                               isExpanded
-                                ? "bg-[#d9d8ff] text-[#4945ff]"
+                                ? "bg-[#f4cab6] text-[#b7410e]"
                                 : "bg-[#dcdce4] text-[#4a4a6a]",
                             )}
                           >
@@ -1233,7 +1233,7 @@ export function TokenEditorPage({
                             className={cn(
                               "text-[14px] leading-5",
                               isExpanded
-                                ? "font-bold text-[#4945ff]"
+                                ? "font-bold text-[#b7410e]"
                                 : "font-semibold text-[#32324d]",
                             )}
                           >
@@ -1271,7 +1271,7 @@ export function TokenEditorPage({
                                         onCheckedChange={(v) =>
                                           toggleControllerSelectAll(ctrl, Boolean(v))
                                         }
-                                        className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                        className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                       />
                                       <span>Select all</span>
                                     </label>
@@ -1303,7 +1303,7 @@ export function TokenEditorPage({
                                               onCheckedChange={(v) =>
                                                 toggleSingleAction(act.actionId, Boolean(v))
                                               }
-                                              className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                              className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                             />
                                             <span>{act.shortName}</span>
                                           </label>
@@ -1320,7 +1320,7 @@ export function TokenEditorPage({
                                             className={cn(
                                               "inline-flex h-6 w-6 items-center justify-center rounded-[4px] transition-opacity cursor-pointer",
                                               isInspected
-                                                ? "bg-[#f0f0ff] text-[#4945ff] opacity-100"
+                                                ? "bg-[#fdf2ed] text-[#b7410e] opacity-100"
                                                 : "text-[#666687] opacity-0 group-hover:opacity-100 hover:bg-[#f6f6f9] hover:text-[#32324d]",
                                             )}
                                           >

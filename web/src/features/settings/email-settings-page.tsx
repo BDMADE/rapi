@@ -78,7 +78,7 @@ function ProviderSelect({
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[4px] border bg-white px-4 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
           open
-            ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+            ? "border-[#b7410e] ring-1 ring-[#b7410e]"
             : "border-[#dcdce4] hover:border-[#a5a5ba]",
         )}
       >
@@ -101,12 +101,12 @@ function ProviderSelect({
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-2 text-left text-[13px] transition-colors cursor-pointer",
                   active
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
                 <span>{opt.label}</span>
-                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
               </button>
             );
           })}
@@ -294,7 +294,7 @@ export function EmailSettingsPage() {
               className={cn(
                 "inline-flex h-9 items-center gap-2 rounded-[4px] border px-4 text-xs font-semibold transition-colors",
                 canSaveConfig && !saveConfigMut.isPending
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -324,7 +324,7 @@ export function EmailSettingsPage() {
                   href="https://docs.strapi.io/dev-docs/plugins/email"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[#4945ff] underline hover:text-[#3b37e6]"
+                  className="text-[#b7410e] underline hover:text-[#9a350a]"
                 >
                   Link
                 </a>{" "}
@@ -346,7 +346,7 @@ export function EmailSettingsPage() {
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   placeholder="ex: Strapi"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -368,7 +368,7 @@ export function EmailSettingsPage() {
                     "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                     senderEmail.trim().length > 0 && !isSenderEmailValid
                       ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                      : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                      : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                   )}
                 />
                 {senderEmail.trim().length > 0 && !isSenderEmailValid && (
@@ -391,7 +391,7 @@ export function EmailSettingsPage() {
                   value={replyToEmail}
                   onChange={(e) => setReplyToEmail(e.target.value)}
                   placeholder="ex: Strapi <example@strapi.io>"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -423,7 +423,7 @@ export function EmailSettingsPage() {
                       value={smtpHost}
                       onChange={(e) => setSmtpHost(e.target.value)}
                       placeholder="ex: smtp.example.com"
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
 
@@ -442,7 +442,7 @@ export function EmailSettingsPage() {
                       value={smtpPort}
                       onChange={(e) => setSmtpPort(e.target.value)}
                       placeholder="587"
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
 
@@ -459,7 +459,7 @@ export function EmailSettingsPage() {
                       value={smtpUsername}
                       onChange={(e) => setSmtpUsername(e.target.value)}
                       placeholder="ex: user@example.com"
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
 
@@ -478,7 +478,7 @@ export function EmailSettingsPage() {
                             setSmtpPassword("");
                             setClearSavedPassword(true);
                           }}
-                          className="text-[11px] font-medium text-[#4945ff] hover:underline cursor-pointer"
+                          className="text-[11px] font-medium text-[#b7410e] hover:underline cursor-pointer"
                         >
                           Clear saved password
                         </button>
@@ -497,7 +497,7 @@ export function EmailSettingsPage() {
                           ? "•••••••• (saved — leave blank to keep)"
                           : "Enter SMTP password"
                       }
-                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                      className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -526,7 +526,7 @@ export function EmailSettingsPage() {
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
                     placeholder="ex: developer@example.com"
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
               </div>
@@ -538,7 +538,7 @@ export function EmailSettingsPage() {
                   className={cn(
                     "inline-flex h-9 items-center gap-2 rounded-[4px] border px-4 text-xs font-semibold transition-colors",
                     canSendTest && !sendTestMut.isPending
-                      ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                      ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                       : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                   )}
                 >
@@ -547,7 +547,7 @@ export function EmailSettingsPage() {
                   ) : (
                     <SolidEnvelopeIcon
                       className={
-                        canSendTest ? "text-white [&_path]:stroke-[#4945ff]" : "text-[#666687]"
+                        canSendTest ? "text-white [&_path]:stroke-[#b7410e]" : "text-[#666687]"
                       }
                     />
                   )}

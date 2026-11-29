@@ -23,8 +23,8 @@ interface StageColorOption {
 }
 
 const STAGE_COLOR_OPTIONS: StageColorOption[] = [
-  { label: "Blue", hex: "#4945ff" },
-  { label: "Violet", hex: "#7b79ff" },
+  { label: "Blue", hex: "#b7410e" },
+  { label: "Violet", hex: "#d45c2a" },
   { label: "Fuchsia", hex: "#ac73e6" },
   { label: "Pink", hex: "#ec4899" },
   { label: "Red", hex: "#ee5e52" },
@@ -101,7 +101,7 @@ function StageColorSelect({
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[4px] border bg-white px-4 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
           open
-            ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+            ? "border-[#b7410e] ring-1 ring-[#b7410e]"
             : "border-[#dcdce4] hover:border-[#a5a5ba]",
         )}
       >
@@ -130,7 +130,7 @@ function StageColorSelect({
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-2 text-left text-[13px] transition-colors cursor-pointer",
                   active
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
@@ -141,7 +141,7 @@ function StageColorSelect({
                   />
                   <span>{opt.label}</span>
                 </span>
-                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
               </button>
             );
           })}
@@ -192,7 +192,7 @@ function MultiCheckDropdown({
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[4px] border bg-white px-4 text-left text-[13px] transition-colors cursor-pointer",
           open
-            ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+            ? "border-[#b7410e] ring-1 ring-[#b7410e]"
             : "border-[#dcdce4] hover:border-[#a5a5ba]",
           selectedValues.length === 0 ? "text-[#666687]" : "text-[#32324d]",
         )}
@@ -218,7 +218,7 @@ function MultiCheckDropdown({
                   <Checkbox
                     checked={checked}
                     onCheckedChange={() => onToggleValue(opt.value)}
-                    className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                    className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                   />
                   <span className="truncate">{opt.label}</span>
                 </label>
@@ -265,7 +265,7 @@ function RequiredStageSelect({
         className={cn(
           "flex h-10 w-full items-center justify-between rounded-[4px] border bg-white px-4 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
           open
-            ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+            ? "border-[#b7410e] ring-1 ring-[#b7410e]"
             : "border-[#dcdce4] hover:border-[#a5a5ba]",
         )}
       >
@@ -288,12 +288,12 @@ function RequiredStageSelect({
                 className={cn(
                   "flex w-full items-center justify-between px-4 py-2 text-left text-[13px] transition-colors cursor-pointer",
                   active
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
                 <span>{opt.label}</span>
-                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
               </button>
             );
           })}
@@ -392,7 +392,7 @@ export function ReviewWorkflowsPage() {
       localId: newId,
       persistedId: null,
       name: `Stage ${draftStages.length + 1}`,
-      color: "#4945ff",
+      color: "#b7410e",
       allowedRoleIds: [],
     };
     setDraftStages((prev) => [...prev, newStage]);
@@ -544,7 +544,7 @@ export function ReviewWorkflowsPage() {
             type="button"
             disabled={saveWorkflowMut.isPending}
             onClick={() => saveWorkflowMut.mutate()}
-            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
           >
             {saveWorkflowMut.isPending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -571,7 +571,7 @@ export function ReviewWorkflowsPage() {
                 value={workflowName}
                 onChange={(e) => setWorkflowName(e.target.value)}
                 placeholder="New workflow"
-                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               />
             </div>
 
@@ -623,7 +623,7 @@ export function ReviewWorkflowsPage() {
                   className={cn(
                     "rounded-[4px] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)] transition-colors",
                     isExpanded
-                      ? "border border-[#4945ff]"
+                      ? "border border-[#b7410e]"
                       : "border border-[#eaeaef]",
                   )}
                 >
@@ -632,7 +632,7 @@ export function ReviewWorkflowsPage() {
                     className={cn(
                       "flex items-center justify-between gap-4 px-5 py-3.5",
                       isExpanded
-                        ? "rounded-t-[3px] bg-[#f0f0ff]"
+                        ? "rounded-t-[3px] bg-[#fdf2ed]"
                         : "rounded-[4px] bg-white",
                     )}
                   >
@@ -649,7 +649,7 @@ export function ReviewWorkflowsPage() {
                         className={cn(
                           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
                           isExpanded
-                            ? "bg-[#d9d8ff] text-[#4945ff]"
+                            ? "bg-[#f4cab6] text-[#b7410e]"
                             : "bg-[#dcdce4] text-[#32324d]",
                         )}
                       >
@@ -658,7 +658,7 @@ export function ReviewWorkflowsPage() {
                       <span
                         className={cn(
                           "truncate text-[14px] font-semibold",
-                          isExpanded ? "text-[#4945ff]" : "text-[#32324d]",
+                          isExpanded ? "text-[#b7410e]" : "text-[#32324d]",
                         )}
                       >
                         {stage.name || "Untitled stage"}
@@ -736,7 +736,7 @@ export function ReviewWorkflowsPage() {
                                 ),
                               )
                             }
-                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                            className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                           />
                         </div>
 
@@ -814,7 +814,7 @@ export function ReviewWorkflowsPage() {
             <button
               type="button"
               onClick={handleAddStage}
-              className="inline-flex h-11 items-center gap-2.5 rounded-full border border-[#dcdce4] bg-white px-6 text-xs font-bold text-[#4a4a6a] shadow-[0_1px_4px_rgba(33,33,52,0.06)] transition-colors hover:border-[#4945ff] hover:text-[#4945ff] cursor-pointer"
+              className="inline-flex h-11 items-center gap-2.5 rounded-full border border-[#dcdce4] bg-white px-6 text-xs font-bold text-[#4a4a6a] shadow-[0_1px_4px_rgba(33,33,52,0.06)] transition-colors hover:border-[#b7410e] hover:text-[#b7410e] cursor-pointer"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8e8ea9] text-white">
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />

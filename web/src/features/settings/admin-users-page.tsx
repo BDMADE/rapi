@@ -99,7 +99,7 @@ function MiniStrapiSelect({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex h-9 w-full items-center justify-between rounded-[4px] border bg-white px-3 text-left text-[13px] text-[#32324d] transition-colors cursor-pointer",
-          open ? "border-[#4945ff] ring-1 ring-[#4945ff]" : "border-[#dcdce4]",
+          open ? "border-[#b7410e] ring-1 ring-[#b7410e]" : "border-[#dcdce4]",
         )}
       >
         <span className="truncate">{currentLabel}</span>
@@ -119,8 +119,8 @@ function MiniStrapiSelect({
               className={cn(
                 "flex w-full items-center px-3.5 py-2 text-left text-[13px] transition-colors cursor-pointer",
                 opt.value === value
-                  ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
-                  : "text-[#32324d] hover:bg-[#f0f0ff]",
+                  ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
+                  : "text-[#32324d] hover:bg-[#fdf2ed]",
               )}
             >
               {opt.label}
@@ -183,7 +183,7 @@ function MultiRoleSelect({
           disabled
             ? "border-[#dcdce4] bg-[#f6f6f9] text-[#666687] cursor-not-allowed"
             : open
-              ? "border-[#4945ff] ring-1 ring-[#4945ff] text-[#32324d] cursor-pointer"
+              ? "border-[#b7410e] ring-1 ring-[#b7410e] text-[#32324d] cursor-pointer"
               : error
                 ? "border-[#d02b20] text-[#32324d] cursor-pointer"
                 : "border-[#dcdce4] text-[#32324d] hover:border-[#c0c0cf] cursor-pointer",
@@ -196,7 +196,7 @@ function MultiRoleSelect({
             {selectedNames.map((rName) => (
               <span
                 key={rName}
-                className="inline-flex items-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2 py-0.5 text-[12px] font-semibold text-[#4945ff]"
+                className="inline-flex items-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2 py-0.5 text-[12px] font-semibold text-[#b7410e]"
               >
                 {rName}
               </span>
@@ -213,7 +213,7 @@ function MultiRoleSelect({
             return (
               <label
                 key={role.id}
-                className="flex cursor-pointer items-center gap-2.5 px-4 py-2 text-[13px] text-[#32324d] hover:bg-[#f0f0ff]"
+                className="flex cursor-pointer items-center gap-2.5 px-4 py-2 text-[13px] text-[#32324d] hover:bg-[#fdf2ed]"
               >
                 <Checkbox
                   checked={checked}
@@ -223,7 +223,7 @@ function MultiRoleSelect({
                     else set.delete(role.id);
                     onChange(Array.from(set));
                   }}
-                  className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                  className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                 />
                 <span>{role.name}</span>
               </label>
@@ -455,7 +455,7 @@ export function AdminUsersListPage() {
             <button
               type="button"
               onClick={openInviteModal}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>Invite new user</span>
@@ -475,7 +475,7 @@ export function AdminUsersListPage() {
               <Search className="h-4 w-4" />
             </button>
           ) : (
-            <div className="flex h-9 w-64 items-center gap-2 rounded-[4px] border border-[#4945ff] bg-white px-3 ring-1 ring-[#4945ff]">
+            <div className="flex h-9 w-64 items-center gap-2 rounded-[4px] border border-[#b7410e] bg-white px-3 ring-1 ring-[#b7410e]">
               <Search className="h-3.5 w-3.5 shrink-0 text-[#666687]" />
               <input
                 type="text"
@@ -550,7 +550,7 @@ export function AdminUsersListPage() {
                           addFilterFromPopover();
                         }
                       }}
-                      className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                      className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                     />
                   )
                 )}
@@ -558,7 +558,7 @@ export function AdminUsersListPage() {
                 <button
                   type="button"
                   onClick={addFilterFromPopover}
-                  className="flex h-8 w-full items-center justify-center rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                  className="flex h-8 w-full items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   + Add filter
                 </button>
@@ -575,7 +575,7 @@ export function AdminUsersListPage() {
             return (
               <span
                 key={flt.id}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-2.5 text-xs font-medium text-[#4945ff]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e]"
               >
                 <span>
                   {fieldLabel} {opLabel} {flt.value}
@@ -619,7 +619,7 @@ export function AdminUsersListPage() {
                             setSelectedIds(new Set());
                           }
                         }}
-                        className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                        className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                       />
                     </th>
                     <th className="px-4 py-4">
@@ -669,7 +669,7 @@ export function AdminUsersListPage() {
                                 return next;
                               });
                             }}
-                            className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                            className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
                         </td>
                         <td className="px-4 py-4 whitespace-nowrap text-[#32324d]">
@@ -707,7 +707,7 @@ export function AdminUsersListPage() {
                               type="button"
                               onClick={() => navigate(`/settings/users/${u.id}`)}
                               aria-label={`Edit ${u.firstname}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -776,7 +776,7 @@ export function AdminUsersListPage() {
                         value={invFirst}
                         onChange={(e) => setInvFirst(e.target.value)}
                         className={cn(
-                          "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                          "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                           invSubmitted && !invFirst.trim()
                             ? "border-[#d02b20]"
                             : "border-[#dcdce4]",
@@ -793,7 +793,7 @@ export function AdminUsersListPage() {
                         placeholder="e.g. Doe"
                         value={invLast}
                         onChange={(e) => setInvLast(e.target.value)}
-                        className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                        className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                       />
                     </div>
 
@@ -807,7 +807,7 @@ export function AdminUsersListPage() {
                         value={invEmail}
                         onChange={(e) => setInvEmail(e.target.value)}
                         className={cn(
-                          "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none",
+                          "h-10 w-full rounded-[4px] border bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none",
                           invSubmitted && !invEmail.trim()
                             ? "border-[#d02b20]"
                             : "border-[#dcdce4]",
@@ -851,7 +851,7 @@ export function AdminUsersListPage() {
                 <button
                   type="submit"
                   disabled={inviteUserMut.isPending}
-                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
                 >
                   {inviteUserMut.isPending ? "Inviting..." : "Invite user"}
                 </button>
@@ -862,7 +862,7 @@ export function AdminUsersListPage() {
             <div>
               <div className="space-y-4 bg-white px-8 py-7">
                 <div className="flex items-center gap-2.5 text-[15px] font-bold text-[#32324d]">
-                  <KeyRound className="h-4 w-4 text-[#4945ff]" />
+                  <KeyRound className="h-4 w-4 text-[#b7410e]" />
                   <span>User account created</span>
                 </div>
                 <p className="text-[13px] text-[#666687]">
@@ -885,7 +885,7 @@ export function AdminUsersListPage() {
                       pushToast({ title: "Copied temporary password", tone: "success" });
                       setTimeout(() => setCopiedCreds(false), 2000);
                     }}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                   >
                     {copiedCreds ? (
                       <Check className="h-3.5 w-3.5 text-[#2f6846]" />
@@ -901,7 +901,7 @@ export function AdminUsersListPage() {
                 <button
                   type="button"
                   onClick={() => setInviteOpen(false)}
-                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white hover:bg-[#3b37e6] cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
                 >
                   Finish
                 </button>
@@ -1025,7 +1025,7 @@ export function AdminUserEditorPage({
         <div className="mb-7">
           <Link
             to={isProfileMode ? "/" : "/settings/users"}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4945ff] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -1040,7 +1040,7 @@ export function AdminUserEditorPage({
               type="button"
               disabled={updateMut.isPending || !targetUser}
               onClick={handleSave}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
               <span>{updateMut.isPending ? "Saving..." : "Save"}</span>
@@ -1062,7 +1062,7 @@ export function AdminUserEditorPage({
                   type="text"
                   value={firstname}
                   onChange={(e) => setFirstname(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -1074,7 +1074,7 @@ export function AdminUserEditorPage({
                   type="text"
                   value={lastname}
                   onChange={(e) => setLastname(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -1133,7 +1133,7 @@ export function AdminUserEditorPage({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min 8 characters"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -1145,7 +1145,7 @@ export function AdminUserEditorPage({
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
             </div>

@@ -190,26 +190,26 @@ function EmptyMediaIllustration({
         <rect x="4" y="34" width="26" height="3.5" rx="1.75" fill="#DCDCE4" />
         <rect x="13" y="43" width="18" height="3.5" rx="1.75" fill="#EAEAEF" />
         <rect x="60" y="31" width="19" height="3.5" rx="1.75" fill="#EAEAEF" />
-        <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#F0F0FF" />
+        <rect x="62" y="40" width="14" height="3.5" rx="1.75" fill="#fdf2ed" />
         <rect
           x="26"
           y="16"
           width="30"
           height="38"
           rx="3"
-          fill="#F0F0FF"
+          fill="#fdf2ed"
           stroke="#9795FF"
           strokeWidth="1.4"
         />
         <path
           d="M34 12H54L62 20V50C62 51.6569 60.6569 53 59 53H34C32.3431 53 31 51.6569 31 50V15C31 13.3431 32.3431 12 34 12Z"
           fill="#FFFFFF"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="1.5"
         />
         <path
           d="M54 12V18C54 19.1046 54.8954 20 56 20H62"
-          stroke="#7B79FF"
+          stroke="#d45c2a"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -217,7 +217,7 @@ function EmptyMediaIllustration({
         <rect x="37" y="26" width="19" height="2.2" rx="1.1" fill="#A5A4FF" />
         <rect x="37" y="32" width="19" height="2.2" rx="1.1" fill="#C0BFFF" />
         <rect x="37" y="38" width="15" height="2.2" rx="1.1" fill="#C0BFFF" />
-        <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#D9D8FF" />
+        <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#f4cab6" />
       </svg>
 
       <h3 className="text-[15px] font-bold text-[#32324d]">
@@ -241,7 +241,7 @@ function EmptyMediaIllustration({
         <button
           type="button"
           onClick={onAddAssets}
-          className="mt-5 inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#271fe0] cursor-pointer"
+          className="mt-5 inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#9a350a] cursor-pointer"
         >
           Add assets
         </button>
@@ -284,7 +284,7 @@ function FolderTreeNodes({
               className={cn(
                 "flex items-center gap-1.5 rounded-[4px] py-1.5 pr-2.5 text-[13px] transition-colors",
                 isActive
-                  ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                  ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                   : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
               )}
             >
@@ -302,7 +302,7 @@ function FolderTreeNodes({
                   <ChevronDown className="h-3.5 w-3.5" />
                 ) : (
                   <ChevronRight
-                    className={cn("h-3.5 w-3.5", isActive && "text-[#4945ff]")}
+                    className={cn("h-3.5 w-3.5", isActive && "text-[#b7410e]")}
                   />
                 )}
               </button>
@@ -1044,7 +1044,7 @@ export function MediaLibraryPage() {
 
       {/* Top Revamped Media Library Announcement Strip */}
       {!bannerDismissed && (
-        <div className="relative flex min-h-[48px] items-center justify-center gap-3.5 bg-gradient-to-r from-[#4945ff] via-[#6147ff] to-[#7b4bff] px-12 py-2 text-white">
+        <div className="relative flex min-h-[48px] items-center justify-center gap-3.5 bg-gradient-to-r from-[#b7410e] via-[#6147ff] to-[#7b4bff] px-12 py-2 text-white">
           <p className="text-center text-[13px]">
             <strong className="font-bold">Introducing the new Media Library</strong>{" "}
             <span className="text-white/95">You&apos;re now using the revamped version.</span>
@@ -1086,14 +1086,14 @@ export function MediaLibraryPage() {
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] transition-colors cursor-pointer",
                   activeFolderId === null
-                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                     : "font-medium text-[#32324d] hover:bg-[#f6f6f9]",
                 )}
               >
                 <Home
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    activeFolderId === null ? "text-[#4945ff]" : "text-[#32324d]",
+                    activeFolderId === null ? "text-[#b7410e]" : "text-[#32324d]",
                   )}
                 />
                 <span>Home</span>
@@ -1130,7 +1130,7 @@ export function MediaLibraryPage() {
         <div
           className={cn(
             "relative min-w-0 flex-1 px-8 pt-6 pb-24 lg:px-10",
-            draggingCanvas && "ring-2 ring-inset ring-[#4945ff] bg-[#f0f0ff]/35",
+            draggingCanvas && "ring-2 ring-inset ring-[#b7410e] bg-[#fdf2ed]/35",
           )}
         >
           <div className="mx-auto max-w-[1440px]">
@@ -1144,7 +1144,7 @@ export function MediaLibraryPage() {
                   </span>
                 </h1>
                 {uploadMut.isPending && (
-                  <span className="ml-2 rounded-full bg-[#f0f0ff] px-2.5 py-0.5 text-xs font-semibold text-[#4945ff]">
+                  <span className="ml-2 rounded-full bg-[#fdf2ed] px-2.5 py-0.5 text-xs font-semibold text-[#b7410e]">
                     Uploading...
                   </span>
                 )}
@@ -1155,7 +1155,7 @@ export function MediaLibraryPage() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#271fe0] cursor-pointer"
+                    className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#9a350a] cursor-pointer"
                   >
                     <span>New</span>
                     <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />
@@ -1206,14 +1206,14 @@ export function MediaLibraryPage() {
                     className={cn(
                       "inline-flex h-8 items-center gap-2 rounded-[4px] border bg-white px-3 text-xs font-semibold transition-colors cursor-pointer",
                       activeFilterBadgeCount > 0 || filterOpen
-                        ? "border-[#4945ff] text-[#4945ff]"
+                        ? "border-[#b7410e] text-[#b7410e]"
                         : "border-[#dcdce4] text-[#32324d] hover:border-[#c0c0cf] hover:bg-[#f6f6f9]",
                     )}
                   >
                     <ListFilter className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Filter</span>
                     {activeFilterBadgeCount > 0 && (
-                      <span className="rounded-full bg-[#4945ff] px-1.5 text-[10px] text-white">
+                      <span className="rounded-full bg-[#b7410e] px-1.5 text-[10px] text-white">
                         {activeFilterBadgeCount}
                       </span>
                     )}
@@ -1244,7 +1244,7 @@ export function MediaLibraryPage() {
                               className={cn(
                                 "flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                                 isCurrent
-                                  ? "bg-[#f0f0ff] font-medium text-[#32324d]"
+                                  ? "bg-[#fdf2ed] font-medium text-[#32324d]"
                                   : "text-[#32324d] hover:bg-[#f6f6f9]",
                               )}
                             >
@@ -1278,7 +1278,7 @@ export function MediaLibraryPage() {
                                   id={`media-type-${item.id}`}
                                   checked={checked}
                                   onCheckedChange={() => toggleTypeCheckbox(item.id)}
-                                  className="h-4 w-4 rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                  className="h-4 w-4 rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                 />
                                 <span>{item.label}</span>
                               </label>
@@ -1302,12 +1302,12 @@ export function MediaLibraryPage() {
                                 className={cn(
                                   "flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                                   active
-                                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                                 )}
                               >
                                 <span>{p.label}</span>
-                                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
                               </button>
                             );
                           })}
@@ -1318,7 +1318,7 @@ export function MediaLibraryPage() {
                             className={cn(
                               "flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                               createdPreset === "custom" || showCustomRangePicker
-                                ? "bg-[#f0f0ff] font-medium text-[#4945ff]"
+                                ? "bg-[#fdf2ed] font-medium text-[#b7410e]"
                                 : "text-[#32324d] hover:bg-[#f6f6f9]",
                             )}
                           >
@@ -1373,12 +1373,12 @@ export function MediaLibraryPage() {
                                 className={cn(
                                   "flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer",
                                   active
-                                    ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                    ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                     : "text-[#32324d] hover:bg-[#f6f6f9]",
                                 )}
                               >
                                 <span>{p.label}</span>
-                                {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                                {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
                               </button>
                             );
                           })}
@@ -1397,7 +1397,7 @@ export function MediaLibraryPage() {
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search"
                     aria-label="Search media"
-                    className="h-8 w-52 rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-xs text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-8 w-52 rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-xs text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                   {search && (
                     <button
@@ -1416,7 +1416,7 @@ export function MediaLibraryPage() {
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="inline-flex h-8 items-center gap-1 rounded-[4px] bg-[#f0f0ff] px-2.5 text-xs font-medium text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                    className="inline-flex h-8 items-center gap-1 rounded-[4px] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <span>Reset filters</span>
                     <X className="h-3 w-3" />
@@ -1430,7 +1430,7 @@ export function MediaLibraryPage() {
                   <DropdownMenu.Trigger asChild>
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-xs text-[#32324d] hover:text-[#4945ff] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs text-[#32324d] hover:text-[#b7410e] cursor-pointer"
                     >
                       <span className="font-semibold">Sort: {activeSortLabel}</span>
                       <ChevronDown className="h-3.5 w-3.5 text-[#666687]" />
@@ -1449,13 +1449,13 @@ export function MediaLibraryPage() {
                           className={cn(
                             "flex cursor-pointer items-center justify-between rounded-[4px] px-3 py-1.5 text-xs outline-none",
                             sortBy === opt.value
-                              ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                              ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                               : "text-[#32324d] hover:bg-[#f6f6f9]",
                           )}
                         >
                           <span>{opt.label}</span>
                           {sortBy === opt.value && (
-                            <Check className="h-3.5 w-3.5 text-[#4945ff]" />
+                            <Check className="h-3.5 w-3.5 text-[#b7410e]" />
                           )}
                         </DropdownMenu.Item>
                       ))}
@@ -1471,7 +1471,7 @@ export function MediaLibraryPage() {
                     className={cn(
                       "inline-flex h-7 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-medium transition-all cursor-pointer",
                       viewMode === "table"
-                        ? "bg-white font-semibold text-[#4945ff] shadow-[0_1px_2px_rgba(33,33,52,0.08)]"
+                        ? "bg-white font-semibold text-[#b7410e] shadow-[0_1px_2px_rgba(33,33,52,0.08)]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
@@ -1484,7 +1484,7 @@ export function MediaLibraryPage() {
                     className={cn(
                       "inline-flex h-7 items-center gap-1.5 rounded-[4px] px-2.5 text-xs font-medium transition-all cursor-pointer",
                       viewMode === "grid"
-                        ? "bg-white font-semibold text-[#4945ff] shadow-[0_1px_2px_rgba(33,33,52,0.08)]"
+                        ? "bg-white font-semibold text-[#b7410e] shadow-[0_1px_2px_rgba(33,33,52,0.08)]"
                         : "text-[#666687] hover:text-[#32324d]",
                     )}
                   >
@@ -1525,7 +1525,7 @@ export function MediaLibraryPage() {
                           className={cn(
                             "group flex h-12 cursor-pointer items-center justify-between gap-2 rounded-[4px] border px-3 transition-colors",
                             isSelected
-                              ? "border-[#4945ff] bg-[#f0f0ff]"
+                              ? "border-[#b7410e] bg-[#fdf2ed]"
                               : "border-[#eaeaef] bg-white shadow-[0_1px_3px_rgba(33,33,52,0.05)] hover:border-[#c0c0cf]",
                           )}
                         >
@@ -1535,7 +1535,7 @@ export function MediaLibraryPage() {
                                 checked={isSelected}
                                 onCheckedChange={() => toggleFolderSelect(folder.id)}
                                 aria-label={`Select folder ${folder.name}`}
-                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                             </div>
                             <Folder className="h-4 w-4 shrink-0 fill-[#666687] text-[#666687]" />
@@ -1563,7 +1563,7 @@ export function MediaLibraryPage() {
                                 >
                                   <DropdownMenu.Item
                                     onSelect={() => setActiveFolderId(folder.id)}
-                                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                   >
                                     <Folder className="h-3.5 w-3.5" />
                                     <span>Open folder</span>
@@ -1573,7 +1573,7 @@ export function MediaLibraryPage() {
                                       setRenameFolderTarget(folder);
                                       setRenameFolderValue(folder.name);
                                     }}
-                                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
                                     <span>Rename</span>
@@ -1614,7 +1614,7 @@ export function MediaLibraryPage() {
                           className={cn(
                             "group overflow-hidden rounded-[6px] border bg-white transition-all cursor-pointer",
                             isSelected || isInspected
-                              ? "border-[#4945ff] ring-2 ring-[#4945ff]/15"
+                              ? "border-[#b7410e] ring-2 ring-[#b7410e]/15"
                               : "border-[#eaeaef] shadow-[0_1px_4px_rgba(33,33,52,0.06)] hover:border-[#c0c0cf]",
                           )}
                         >
@@ -1655,7 +1655,7 @@ export function MediaLibraryPage() {
                                 checked={isSelected}
                                 onCheckedChange={() => toggleFileSelect(file.id)}
                                 aria-label={`Select ${file.name}`}
-                                className="h-[18px] w-[18px] rounded-[4px] border-[#dcdce4] bg-white shadow-xs data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="h-[18px] w-[18px] rounded-[4px] border-[#dcdce4] bg-white shadow-xs data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                             </div>
                           </div>
@@ -1712,7 +1712,7 @@ export function MediaLibraryPage() {
                             className={cn(
                               "flex h-[18px] w-[18px] items-center justify-center rounded-[4px] border transition-colors cursor-pointer",
                               isAllSelected || isPartiallySelected
-                                ? "border-[#4945ff] bg-[#4945ff] text-white"
+                                ? "border-[#b7410e] bg-[#b7410e] text-white"
                                 : "border-[#c0c0cf] bg-white",
                             )}
                           >
@@ -1751,7 +1751,7 @@ export function MediaLibraryPage() {
                             onClick={() => setActiveFolderId(folder.id)}
                             className={cn(
                               "cursor-pointer transition-colors",
-                              isSelected ? "bg-[#f0f0ff]/75" : "hover:bg-[#fafafd]",
+                              isSelected ? "bg-[#fdf2ed]/75" : "hover:bg-[#fafafd]",
                             )}
                           >
                             <td
@@ -1762,7 +1762,7 @@ export function MediaLibraryPage() {
                                 checked={isSelected}
                                 onCheckedChange={() => toggleFolderSelect(folder.id)}
                                 aria-label={`Select folder ${folder.name}`}
-                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                             </td>
                             <td className="px-3 py-3.5">
@@ -1789,7 +1789,7 @@ export function MediaLibraryPage() {
                                   <button
                                     type="button"
                                     aria-label={`Actions for folder ${folder.name}`}
-                                    className="inline-flex h-7 w-7 items-center justify-center rounded text-[#8e8ea9] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                                    className="inline-flex h-7 w-7 items-center justify-center rounded text-[#8e8ea9] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                                   >
                                     <MoreHorizontal className="h-4 w-4" />
                                   </button>
@@ -1802,7 +1802,7 @@ export function MediaLibraryPage() {
                                   >
                                     <DropdownMenu.Item
                                       onSelect={() => setActiveFolderId(folder.id)}
-                                      className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                      className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                     >
                                       <Folder className="h-3.5 w-3.5" />
                                       <span>Open</span>
@@ -1812,7 +1812,7 @@ export function MediaLibraryPage() {
                                         setRenameFolderTarget(folder);
                                         setRenameFolderValue(folder.name);
                                       }}
-                                      className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                                      className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                     >
                                       <Pencil className="h-3.5 w-3.5" />
                                       <span>Rename</span>
@@ -1845,7 +1845,7 @@ export function MediaLibraryPage() {
                             onClick={() => openAssetInspector(file)}
                             className={cn(
                               "cursor-pointer transition-colors",
-                              isSelected ? "bg-[#f0f0ff]/75" : "hover:bg-[#fafafd]",
+                              isSelected ? "bg-[#fdf2ed]/75" : "hover:bg-[#fafafd]",
                             )}
                           >
                             <td
@@ -1856,7 +1856,7 @@ export function MediaLibraryPage() {
                                 checked={isSelected}
                                 onCheckedChange={() => toggleFileSelect(file.id)}
                                 aria-label={`Select ${file.name}`}
-                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
                             </td>
                             <td className="px-3 py-3.5">
@@ -1921,7 +1921,7 @@ export function MediaLibraryPage() {
                 <button
                   type="button"
                   onClick={isAllSelected ? clearSelection : selectAllVisible}
-                  className="text-xs font-semibold text-[#4945ff] hover:text-[#271fe0] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#b7410e] hover:text-[#9a350a] hover:underline cursor-pointer"
                 >
                   {isAllSelected ? "Deselect all" : "Select all"}
                 </button>
@@ -1992,7 +1992,7 @@ export function MediaLibraryPage() {
                 type="button"
                 size="sm"
                 onClick={() => setInfoDialogOpen(false)}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 Got it
               </Button>
@@ -2029,7 +2029,7 @@ export function MediaLibraryPage() {
               <Button
                 type="submit"
                 disabled={!folderName.trim() || createFolderMut.isPending}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 Create
               </Button>
@@ -2072,7 +2072,7 @@ export function MediaLibraryPage() {
               <Button
                 type="submit"
                 disabled={!renameFolderValue.trim() || renameFolderMut.isPending}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 Save
               </Button>
@@ -2096,7 +2096,7 @@ export function MediaLibraryPage() {
                 placeholder="https://images.example.com/banner.png"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 py-2 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 py-2 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
@@ -2106,7 +2106,7 @@ export function MediaLibraryPage() {
               <Button
                 type="submit"
                 disabled={!urlInput.trim() || urlUploading}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 {urlUploading ? "Uploading..." : "Upload"}
               </Button>
@@ -2138,7 +2138,7 @@ export function MediaLibraryPage() {
                 type="button"
                 disabled={bulkMoveMut.isPending}
                 onClick={() => bulkMoveMut.mutate()}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 {bulkMoveMut.isPending ? "Moving..." : "Move"}
               </Button>
@@ -2314,7 +2314,7 @@ export function MediaLibraryPage() {
                     required
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
 
@@ -2339,7 +2339,7 @@ export function MediaLibraryPage() {
                     type="text"
                     value={editCaption}
                     onChange={(e) => setEditCaption(e.target.value)}
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
 
@@ -2351,7 +2351,7 @@ export function MediaLibraryPage() {
                     rows={2}
                     value={editAlt}
                     onChange={(e) => setEditAlt(e.target.value)}
-                    className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                   <p className="mt-1 text-[11px] text-[#666687]">
                     This text will be displayed if the asset can&apos;t be shown.
@@ -2428,7 +2428,7 @@ export function MediaLibraryPage() {
                 className={cn(
                   "inline-flex h-8 items-center justify-center rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                   isAssetDirty && editName.trim()
-                    ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                    ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                     : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
                 )}
               >
@@ -2561,7 +2561,7 @@ export function MediaLibraryPage() {
               <Button
                 type="submit"
                 disabled={cropMut.isPending}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 Apply crop
               </Button>
@@ -2592,7 +2592,7 @@ function AssetRowDropdown({
         <button
           type="button"
           aria-label={`Actions for ${file.name}`}
-          className="inline-flex h-6 w-6 items-center justify-center rounded text-[#8e8ea9] hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+          className="inline-flex h-6 w-6 items-center justify-center rounded text-[#8e8ea9] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
         >
           <MoreHorizontal className="h-4 w-4" />
         </button>
@@ -2605,7 +2605,7 @@ function AssetRowDropdown({
         >
           <DropdownMenu.Item
             onSelect={onEdit}
-            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <Pencil className="h-3.5 w-3.5" />
             <span>Details / Edit</span>
@@ -2613,7 +2613,7 @@ function AssetRowDropdown({
 
           <DropdownMenu.Item
             onSelect={onCopyLink}
-            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <Copy className="h-3.5 w-3.5" />
             <span>Copy link</span>
@@ -2621,7 +2621,7 @@ function AssetRowDropdown({
 
           <DropdownMenu.Item
             asChild
-            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <a href={file.url} download={file.name}>
               <Download className="h-3.5 w-3.5" />
@@ -2631,7 +2631,7 @@ function AssetRowDropdown({
 
           <DropdownMenu.Item
             onSelect={onMove}
-            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+            className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <ArrowRight className="h-3.5 w-3.5" />
             <span>Move to...</span>

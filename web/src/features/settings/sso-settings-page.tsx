@@ -69,7 +69,7 @@ function SsoProviderCard({
           type="button"
           disabled={saveMut.isPending}
           onClick={() => saveMut.mutate()}
-          className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+          className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
         >
           {saveMut.isPending ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -105,7 +105,7 @@ function SsoProviderCard({
               className={cn(
                 "h-8 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.04em] transition-all cursor-pointer",
                 enabled
-                  ? "border border-[#dcdce4] bg-white text-[#4945ff] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
+                  ? "border border-[#dcdce4] bg-white text-[#b7410e] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
                   : "border border-transparent text-[#666687] hover:text-[#32324d]",
               )}
             >
@@ -124,7 +124,7 @@ function SsoProviderCard({
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
               placeholder="Enter OAuth Client ID"
-              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
           </div>
 
@@ -141,7 +141,7 @@ function SsoProviderCard({
                   ? "•••••••• (saved — leave blank to keep)"
                   : "Enter OAuth Client Secret"
               }
-              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
           </div>
         </div>

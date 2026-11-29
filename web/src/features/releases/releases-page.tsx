@@ -183,7 +183,7 @@ export function ReleasesListPage() {
           <button
             type="button"
             onClick={() => setCreateOpen(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+            className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
           >
             <Plus className="h-4 w-4" strokeWidth={2.3} />
             <span>New release</span>
@@ -207,13 +207,13 @@ export function ReleasesListPage() {
                 className={cn(
                   "relative pb-3 text-[13px] font-bold transition-colors cursor-pointer",
                   active
-                    ? "text-[#4945ff]"
+                    ? "text-[#b7410e]"
                     : "text-[#666687] hover:text-[#32324d]",
                 )}
               >
                 {t.label}
                 {active && (
-                  <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#4945ff]" />
+                  <span className="absolute right-0 bottom-0 left-0 h-[2px] bg-[#b7410e]" />
                 )}
               </button>
             );
@@ -238,7 +238,7 @@ export function ReleasesListPage() {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(true)}
-                  className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-4 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff] cursor-pointer"
+                  className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Create new release</span>
@@ -342,7 +342,7 @@ export function ReleasesListPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. New restaurants"
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -352,7 +352,7 @@ export function ReleasesListPage() {
                     type="checkbox"
                     checked={scheduleEnabled}
                     onChange={(e) => setScheduleEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-[#4945ff]"
+                    className="h-4 w-4 accent-[#b7410e]"
                   />
                   <span>Schedule release</span>
                 </label>
@@ -367,7 +367,7 @@ export function ReleasesListPage() {
                     type="datetime-local"
                     value={scheduledLocal}
                     onChange={(e) => setScheduledLocal(e.target.value)}
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
               )}
@@ -384,7 +384,7 @@ export function ReleasesListPage() {
               <button
                 type="submit"
                 disabled={!name.trim() || createMut.isPending}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
               >
                 {createMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -701,7 +701,7 @@ export function ReleaseDetailPage() {
         <p className="text-[14px] font-medium text-[#32324d]">Release not found</p>
         <Link
           to={backToPath}
-          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] hover:underline"
+          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Releases</span>
@@ -729,7 +729,7 @@ export function ReleaseDetailPage() {
         {/* Back Link */}
         <Link
           to={backToPath}
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] hover:underline"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back</span>
@@ -764,7 +764,7 @@ export function ReleaseDetailPage() {
               <button
                 type="button"
                 onClick={() => setAddEntryOpen(true)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add entry</span>
@@ -830,7 +830,7 @@ export function ReleaseDetailPage() {
               type="button"
               disabled={isDone || release.entries.length === 0 || publishMut.isPending}
               onClick={() => publishMut.mutate()}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
             >
               {publishMut.isPending && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -849,7 +849,7 @@ export function ReleaseDetailPage() {
               className={cn(
                 "inline-flex h-10 items-center gap-3 rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] transition-colors cursor-pointer",
                 groupDropdownOpen
-                  ? "border-[#4945ff] ring-1 ring-[#4945ff]"
+                  ? "border-[#b7410e] ring-1 ring-[#b7410e]"
                   : "border-[#dcdce4] hover:border-[#a5a5ba]",
               )}
             >
@@ -872,12 +872,12 @@ export function ReleaseDetailPage() {
                       className={cn(
                         "flex w-full items-center justify-between px-4 py-2 text-left text-[13px] transition-colors cursor-pointer",
                         active
-                          ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                          ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                           : "text-[#32324d] hover:bg-[#f6f6f9]",
                       )}
                     >
                       <span>{groupLabelMap[mode]}</span>
-                      {active && <Check className="h-3.5 w-3.5 text-[#4945ff]" />}
+                      {active && <Check className="h-3.5 w-3.5 text-[#b7410e]" />}
                     </button>
                   );
                 })}
@@ -961,7 +961,7 @@ export function ReleaseDetailPage() {
                                     className={cn(
                                       "h-8 rounded-l-[4px] border px-3 text-xs transition-colors cursor-pointer disabled:cursor-not-allowed",
                                       isPublish
-                                        ? "z-10 border-[#4945ff] bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                        ? "z-10 border-[#b7410e] bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                         : "border-[#dcdce4] bg-white font-medium text-[#32324d] hover:bg-[#f6f6f9]",
                                     )}
                                   >
@@ -981,7 +981,7 @@ export function ReleaseDetailPage() {
                                     className={cn(
                                       "-ml-px h-8 rounded-r-[4px] border px-3 text-xs transition-colors cursor-pointer disabled:cursor-not-allowed",
                                       !isPublish
-                                        ? "z-10 border-[#4945ff] bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                                        ? "z-10 border-[#b7410e] bg-[#fdf2ed] font-semibold text-[#b7410e]"
                                         : "border-[#dcdce4] bg-white font-medium text-[#32324d] hover:bg-[#f6f6f9]",
                                     )}
                                   >
@@ -1098,7 +1098,7 @@ export function ReleaseDetailPage() {
                     setAddUid(e.target.value);
                     setAddDocId("");
                   }}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {contentTypes.map((ct) => (
                     <option key={ct.uid} value={ct.uid}>
@@ -1119,7 +1119,7 @@ export function ReleaseDetailPage() {
                       setAddLocale(e.target.value);
                       setAddDocId("");
                     }}
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                   >
                     {(localesQuery.data ?? []).map((loc) => (
                       <option key={loc.code} value={loc.code}>
@@ -1138,7 +1138,7 @@ export function ReleaseDetailPage() {
                     onChange={(e) =>
                       setAddAction(e.target.value as "publish" | "unpublish")
                     }
-                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                    className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                   >
                     <option value="publish">Publish</option>
                     <option value="unpublish">Unpublish</option>
@@ -1155,7 +1155,7 @@ export function ReleaseDetailPage() {
                     addDocId || candidateEntriesQuery.data?.[0]?.documentId || ""
                   }
                   onChange={(e) => setAddDocId(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {(candidateEntriesQuery.data ?? []).length === 0 ? (
                     <option value="">No entries in this locale</option>
@@ -1184,7 +1184,7 @@ export function ReleaseDetailPage() {
                   (candidateEntriesQuery.data ?? []).length === 0 ||
                   addEntryMut.isPending
                 }
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
               >
                 {addEntryMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1234,7 +1234,7 @@ export function ReleaseDetailPage() {
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 />
               </div>
 
@@ -1246,7 +1246,7 @@ export function ReleaseDetailPage() {
                   type="datetime-local"
                   value={editScheduleLocal}
                   onChange={(e) => setEditScheduleLocal(e.target.value)}
-                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#4945ff] focus:outline-none"
+                  className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 />
               </div>
             </div>
@@ -1262,7 +1262,7 @@ export function ReleaseDetailPage() {
               <button
                 type="submit"
                 disabled={!editName.trim() || updateReleaseMut.isPending}
-                className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white hover:bg-[#3b37e6] disabled:opacity-50 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
               >
                 Save
               </button>

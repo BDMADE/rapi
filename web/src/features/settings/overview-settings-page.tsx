@@ -52,7 +52,7 @@ export function loadSavedBranding(): SavedBrandingLogos {
 
 function DefaultStrapiLogoTile() {
   return (
-    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#4945ff] text-white shadow-[0_2px_6px_rgba(73,69,255,0.28)]">
+    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#b7410e] text-white shadow-[0_2px_6px_rgba(183,65,14,0.28)]">
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
         <path
           d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
@@ -70,7 +70,7 @@ function DefaultStrapiLogoTile() {
 
 function BookSupportIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-[#4945ff]" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-[#b7410e]" aria-hidden="true">
       <path
         d="M6.5 3.5H17.5C18.3284 3.5 19 4.17157 19 5V19C19 19.8284 18.3284 20.5 17.5 20.5H6.5C5.39543 20.5 4.5 19.6046 4.5 18.5V5.5C4.5 4.39543 5.39543 3.5 6.5 3.5Z"
         fill="currentColor"
@@ -85,7 +85,7 @@ function BookSupportIcon() {
 
 function GithubSupportIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-[#4945ff]" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-[#b7410e]" aria-hidden="true">
       <path
         fillRule="evenodd"
         clipRule="evenodd"
@@ -97,7 +97,7 @@ function GithubSupportIcon() {
 
 function DiscordSupportIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-[#4945ff]" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5 text-[#b7410e]" aria-hidden="true">
       <path d="M19.73 5.33A17.2 17.2 0 0 0 15.5 4a12.1 12.1 0 0 0-.54 1.12 15.93 15.93 0 0 0-5.92 0A12.1 12.1 0 0 0 8.5 4a17.27 17.27 0 0 0-4.24 1.33C1.57 9.4.84 13.37 1.2 17.29a17.46 17.46 0 0 0 5.2 2.66c.42-.58.79-1.2 1.11-1.85a11.3 11.3 0 0 1-1.75-.85c.15-.11.29-.22.43-.34a12.38 12.38 0 0 0 10.62 0c.14.12.28.23.43.34-.56.34-1.15.62-1.76.85.32.65.69 1.27 1.11 1.85a17.4 17.4 0 0 0 5.21-2.66c.43-4.54-.73-8.47-3.07-11.96ZM8.68 14.88c-1.02 0-1.85-.94-1.85-2.1s.81-2.1 1.85-2.1c1.04 0 1.87.95 1.85 2.1 0 1.16-.82 2.1-1.85 2.1Zm6.64 0c-1.02 0-1.85-.94-1.85-2.1s.81-2.1 1.85-2.1c1.04 0 1.87.95 1.85 2.1 0 1.16-.81 2.1-1.85 2.1Z" />
     </svg>
   );
@@ -379,7 +379,7 @@ export function SettingsOverviewPage() {
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                 isDirty
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -423,7 +423,7 @@ export function SettingsOverviewPage() {
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-[4px] border px-3.5 text-xs font-semibold transition-colors",
                 isDirty
-                  ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#3b37e6] cursor-pointer"
+                  ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                   : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
               )}
             >
@@ -504,7 +504,7 @@ export function SettingsOverviewPage() {
                     type="button"
                     onClick={() => setLogoModalTarget("menu")}
                     aria-label="Change menu logo"
-                    className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#4945ff] hover:text-[#4945ff] cursor-pointer"
+                    className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#b7410e] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
                   </button>
@@ -540,7 +540,7 @@ export function SettingsOverviewPage() {
                     type="button"
                     onClick={() => setLogoModalTarget("auth")}
                     aria-label="Change auth logo"
-                    className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#4945ff] hover:text-[#4945ff] cursor-pointer"
+                    className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#b7410e] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
                   </button>
@@ -577,11 +577,11 @@ export function SettingsOverviewPage() {
                       href={card.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="group flex flex-col justify-between rounded-[4px] border border-[#eaeaef] bg-white p-5 transition-colors hover:border-[#d9d8ff] hover:bg-[#fafafd]"
+                      className="group flex flex-col justify-between rounded-[4px] border border-[#eaeaef] bg-white p-5 transition-colors hover:border-[#f4cab6] hover:bg-[#fafafd]"
                     >
                       <div className="flex items-start justify-between">
                         <Icon />
-                        <ExternalLink className="h-3.5 w-3.5 text-[#8e8ea9] transition-colors group-hover:text-[#4945ff]" />
+                        <ExternalLink className="h-3.5 w-3.5 text-[#8e8ea9] transition-colors group-hover:text-[#b7410e]" />
                       </div>
 
                       <div className="mt-3.5">
@@ -613,7 +613,7 @@ export function SettingsOverviewPage() {
                   type="button"
                   disabled={isGeneratingSnapshot}
                   onClick={handleGenerateSnapshot}
-                  className="mt-4 inline-flex h-9 w-fit items-center justify-center rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                  className="mt-4 inline-flex h-9 w-fit items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
                 >
                   {isGeneratingSnapshot ? "Generating..." : "Generate snapshot"}
                 </button>
@@ -683,7 +683,7 @@ export function SettingsOverviewPage() {
               <button
                 type="button"
                 onClick={handleCopySnapshot}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-4 text-xs font-semibold text-[#4945ff] transition-colors hover:bg-[#e0e0ff] cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 {snapshotCopied ? (
                   <Check className="h-3.5 w-3.5" />
@@ -696,7 +696,7 @@ export function SettingsOverviewPage() {
               <button
                 type="button"
                 onClick={handleDownloadSnapshot}
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Download</span>
@@ -736,7 +736,7 @@ export function SettingsOverviewPage() {
             }}
             className="flex flex-col items-center justify-center rounded-[4px] border-2 border-dashed border-[#dcdce4] bg-[#f6f6f9] px-6 py-9 text-center"
           >
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#f0f0ff] text-[#4945ff]">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
               <Upload className="h-5 w-5" />
             </div>
             <p className="text-[13px] font-semibold text-[#32324d]">
@@ -748,7 +748,7 @@ export function SettingsOverviewPage() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-4 inline-flex h-8 items-center rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white hover:bg-[#3b37e6] cursor-pointer"
+              className="mt-4 inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
             >
               Browse files
             </button>
@@ -801,7 +801,7 @@ export function MediaLibrarySettingsPage() {
           onClick={() =>
             pushToast({ title: "Media Library settings saved", tone: "success" })
           }
-          className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white hover:bg-[#3b37e6] cursor-pointer"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
         >
           <Check className="h-3.5 w-3.5" />
           <span>Save</span>
@@ -890,7 +890,7 @@ export function InstalledPluginsSettingsPage() {
 
         <Link
           to="/marketplace"
-          className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#d9d8ff] bg-[#f0f0ff] px-3.5 text-xs font-semibold text-[#4945ff] hover:bg-[#e0e0ff]"
+          className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da]"
         >
           <span>Open Marketplace</span>
         </Link>

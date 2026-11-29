@@ -138,7 +138,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f6f9] px-4 py-10">
       <div className="w-full max-w-[460px] rounded-[4px] border border-[#eaeaef] bg-white px-10 py-10 shadow-[0_1px_6px_rgba(33,33,52,0.06)]">
         {/* Brand Tile */}
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#4945ff] text-white shadow-[0_2px_8px_rgba(73,69,255,0.28)]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#b7410e] text-white shadow-[0_2px_8px_rgba(183,65,14,0.28)]">
           <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
             <path
               d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
@@ -177,7 +177,7 @@ export function LoginPage() {
               id="email"
               type="email"
               placeholder="e.g kai@doe.com"
-              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               {...register("email")}
             />
             {errors.email && (
@@ -196,7 +196,7 @@ export function LoginPage() {
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-10 pl-4 text-[13px] text-[#32324d] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-10 pl-4 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 {...register("password")}
               />
               <button
@@ -222,7 +222,7 @@ export function LoginPage() {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="h-4 w-4 rounded border-[#dcdce4] accent-[#4945ff]"
+              className="h-4 w-4 rounded border-[#dcdce4] accent-[#b7410e]"
             />
             <span>Remember me</span>
           </label>
@@ -230,7 +230,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={loginMutation.isPending || ssoExchangeMut.isPending}
-            className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+            className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
           >
             {(loginMutation.isPending || ssoExchangeMut.isPending) && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -279,7 +279,7 @@ export function LoginPage() {
       </div>
 
       <div className="mt-5 flex items-center gap-4 text-[13px]">
-        <Link to="/forgot-password" className="text-[#4945ff] hover:underline">
+        <Link to="/forgot-password" className="text-[#b7410e] hover:underline">
           Forgot password?
         </Link>
       </div>

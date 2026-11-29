@@ -261,7 +261,7 @@ export function UsersPermissionsProvidersPage() {
                           type="button"
                           onClick={() => setEditingProvider(prov)}
                           aria-label={`Edit ${prov.key}`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
@@ -338,7 +338,7 @@ export function UsersPermissionsProvidersPage() {
                       className={cn(
                         "h-8 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.04em] transition-all cursor-pointer",
                         enabled
-                          ? "border border-[#dcdce4] bg-white text-[#4945ff] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
+                          ? "border border-[#dcdce4] bg-white text-[#b7410e] shadow-[0_1px_2px_rgba(33,33,52,0.06)]"
                           : "border border-transparent text-[#666687] hover:text-[#32324d]",
                       )}
                     >
@@ -371,7 +371,7 @@ export function UsersPermissionsProvidersPage() {
                           "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                           clientIdError
                             ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                            : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                            : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                         )}
                       />
                       {clientIdError && (
@@ -399,7 +399,7 @@ export function UsersPermissionsProvidersPage() {
                           "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                           clientSecretError
                             ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                            : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                            : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                         )}
                       />
                       {clientSecretError && (
@@ -424,7 +424,7 @@ export function UsersPermissionsProvidersPage() {
                           value={jwksUrl}
                           onChange={(e) => setJwksUrl(e.target.value)}
                           placeholder="TEXT"
-                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none"
+                          className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                         />
                       </div>
                     )}
@@ -448,7 +448,7 @@ export function UsersPermissionsProvidersPage() {
                             "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                             subdomainError
                               ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                              : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                              : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                           )}
                         />
                         {subdomainError && (
@@ -477,7 +477,7 @@ export function UsersPermissionsProvidersPage() {
                           "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                           callbackUrlError
                             ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                            : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                            : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                         )}
                       />
                       {callbackUrlError && (
@@ -522,7 +522,7 @@ export function UsersPermissionsProvidersPage() {
                 <button
                   type="submit"
                   disabled={saveProviderMut.isPending}
-                  className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                  className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
                 >
                   {saveProviderMut.isPending && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

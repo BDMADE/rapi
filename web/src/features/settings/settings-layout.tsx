@@ -128,7 +128,7 @@ export function SettingsLayout() {
                         return cn(
                           "flex items-center justify-between gap-2 rounded-[4px] px-3 py-2 text-[13px] leading-5 transition-colors",
                           active
-                            ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                            ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                             : "font-normal text-[#32324d] hover:bg-[#f6f6f9]",
                         );
                       }}

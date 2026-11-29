@@ -130,7 +130,7 @@ export function MediaPicker({
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4945ff] hover:text-[#271fe0] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#b7410e] hover:text-[#9a350a] cursor-pointer"
                 >
                   <span>Add asset</span>
                   <ChevronDown className="h-3.5 w-3.5" />
@@ -144,14 +144,14 @@ export function MediaPicker({
                 >
                   <DropdownMenu.Item
                     onSelect={() => setOpen(true)}
-                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <FolderOpen className="h-3.5 w-3.5" />
                     <span>From Media Library</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     onSelect={() => inputRef.current?.click()}
-                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <UploadCloud className="h-3.5 w-3.5" />
                     <span>From computer</span>
@@ -201,7 +201,7 @@ export function MediaPicker({
           className={cn(
             "flex min-h-[88px] w-full items-center gap-3.5 rounded-[4px] border bg-[#f6f6f9] px-4 py-4 transition-colors",
             dragActive
-              ? "border-[#4945ff] bg-[#f0f0ff]/60"
+              ? "border-[#b7410e] bg-[#fdf2ed]/60"
               : "border-[#dcdce4] hover:border-[#c0c0cf]",
             disabled ? "cursor-default opacity-70" : "cursor-pointer",
           )}
@@ -231,7 +231,7 @@ export function MediaPicker({
                       className="h-10 w-10 rounded-[4px] object-cover"
                     />
                   ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-[#f0f0ff] text-[#4945ff]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-[4px] bg-[#fdf2ed] text-[#b7410e]">
                       <FileText className="h-5 w-5" />
                     </div>
                   )}
@@ -261,7 +261,7 @@ export function MediaPicker({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="text-xs font-semibold text-[#4945ff] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#b7410e] hover:underline cursor-pointer"
             >
               + Add more assets
             </button>
@@ -291,7 +291,7 @@ export function MediaPicker({
                 size="sm"
                 onClick={() => inputRef.current?.click()}
                 disabled={uploadMut.isPending}
-                className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
                 <UploadCloud className="h-3.5 w-3.5" />
                 {uploadMut.isPending ? "Uploading..." : "Upload new asset"}
@@ -315,7 +315,7 @@ export function MediaPicker({
                       className={cn(
                         "overflow-hidden rounded-[4px] border text-left transition-colors cursor-pointer",
                         active
-                          ? "border-[#4945ff] ring-2 ring-[#4945ff]/20"
+                          ? "border-[#b7410e] ring-2 ring-[#b7410e]/20"
                           : "border-[#eaeaef] hover:border-[#c0c0cf]",
                       )}
                     >
@@ -345,7 +345,7 @@ export function MediaPicker({
                   type="button"
                   size="sm"
                   onClick={() => setOpen(false)}
-                  className="border-[#4945ff] bg-[#4945ff] hover:bg-[#271fe0]"
+                  className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                 >
                   Finish ({selectedIds.length} selected)
                 </Button>

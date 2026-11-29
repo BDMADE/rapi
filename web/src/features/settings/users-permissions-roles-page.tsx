@@ -576,7 +576,7 @@ export function UsersPermissionsRolesListPage() {
             <button
               type="button"
               onClick={() => navigate("/settings/users-permissions/roles/create")}
-              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] cursor-pointer"
+              className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
               <span>Add new role</span>
@@ -596,7 +596,7 @@ export function UsersPermissionsRolesListPage() {
               <Search className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <div className="flex h-8 w-[260px] items-center rounded-[4px] border border-[#4945ff] bg-white px-2.5 ring-1 ring-[#4945ff]">
+            <div className="flex h-8 w-[260px] items-center rounded-[4px] border border-[#b7410e] bg-white px-2.5 ring-1 ring-[#b7410e]">
               <Search className="mr-2 h-3.5 w-3.5 shrink-0 text-[#666687]" />
               <input
                 type="text"
@@ -676,7 +676,7 @@ export function UsersPermissionsRolesListPage() {
                                 )
                               }
                               aria-label={`Edit ${role.name}`}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f0f0ff] hover:text-[#4945ff] cursor-pointer"
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                             >
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
@@ -874,7 +874,7 @@ export function UsersPermissionsRoleEditorPage() {
         <div className="sticky top-0 z-20 -mx-10 mb-6 border-b border-transparent bg-[#f6f6f9]/95 px-10 py-3 backdrop-blur-xs">
           <Link
             to="/settings/users-permissions/roles"
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] hover:underline"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back</span>
@@ -905,7 +905,7 @@ export function UsersPermissionsRoleEditorPage() {
                 type="button"
                 disabled={saveRoleMut.isPending}
                 onClick={handleSave}
-                className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#4945ff] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#3b37e6] disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-60 cursor-pointer"
               >
                 {saveRoleMut.isPending ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -943,7 +943,7 @@ export function UsersPermissionsRoleEditorPage() {
                     "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] transition-colors focus:outline-none",
                     submittedAttempt && !name.trim()
                       ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                      : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                      : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                   )}
                 />
                 {submittedAttempt && !name.trim() && (
@@ -967,7 +967,7 @@ export function UsersPermissionsRoleEditorPage() {
                     "min-h-[84px] w-full rounded-[4px] border bg-white px-4 py-2.5 text-[13px] text-[#32324d] transition-colors focus:outline-none",
                     submittedAttempt && !description.trim()
                       ? "border-[#d02b20] focus:border-[#d02b20] focus:ring-1 focus:ring-[#d02b20]"
-                      : "border-[#dcdce4] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff]",
+                      : "border-[#dcdce4] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e]",
                   )}
                 />
                 {submittedAttempt && !description.trim() && (
@@ -1001,8 +1001,8 @@ export function UsersPermissionsRoleEditorPage() {
                       className={cn(
                         "overflow-hidden rounded-[4px] transition-colors",
                         isExpanded
-                          ? "border border-[#4945ff] bg-white"
-                          : "border border-transparent hover:border-[#4945ff]",
+                          ? "border border-[#b7410e] bg-white"
+                          : "border border-transparent hover:border-[#b7410e]",
                       )}
                     >
                       {/* Accordion Header: Left Title/Subtitle + Right Circular Caret */}
@@ -1016,7 +1016,7 @@ export function UsersPermissionsRoleEditorPage() {
                         className={cn(
                           "flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors cursor-pointer focus:outline-none",
                           isExpanded
-                            ? "bg-[#f0f0ff]"
+                            ? "bg-[#fdf2ed]"
                             : zebraGray
                               ? "bg-[#f6f6f9]"
                               : "bg-white",
@@ -1026,7 +1026,7 @@ export function UsersPermissionsRoleEditorPage() {
                           <div
                             className={cn(
                               "text-[14px] leading-5 font-semibold",
-                              isExpanded ? "text-[#4945ff]" : "text-[#32324d]",
+                              isExpanded ? "text-[#b7410e]" : "text-[#32324d]",
                             )}
                           >
                             {section.title}
@@ -1034,7 +1034,7 @@ export function UsersPermissionsRoleEditorPage() {
                           <div
                             className={cn(
                               "mt-0.5 text-[12px] leading-4",
-                              isExpanded ? "text-[#4945ff]" : "text-[#666687]",
+                              isExpanded ? "text-[#b7410e]" : "text-[#666687]",
                             )}
                           >
                             {section.subtitle}
@@ -1045,7 +1045,7 @@ export function UsersPermissionsRoleEditorPage() {
                           className={cn(
                             "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
                             isExpanded
-                              ? "bg-[#d9d8ff] text-[#4945ff]"
+                              ? "bg-[#f4cab6] text-[#b7410e]"
                               : "bg-[#dcdce4] text-[#32324d]",
                           )}
                         >
@@ -1077,7 +1077,7 @@ export function UsersPermissionsRoleEditorPage() {
                                       onCheckedChange={(v) =>
                                         toggleControllerSelectAll(ctrl, Boolean(v))
                                       }
-                                      className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                      className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                     />
                                     <span>Select all</span>
                                   </label>
@@ -1101,7 +1101,7 @@ export function UsersPermissionsRoleEditorPage() {
                                             onCheckedChange={(v) =>
                                               toggleSingleAction(act.actionId, Boolean(v))
                                             }
-                                            className="border-[#c0c0cf] data-[state=checked]:border-[#4945ff] data-[state=checked]:bg-[#4945ff]"
+                                            className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                           />
                                           <span className="truncate">{act.shortName}</span>
                                         </label>
@@ -1119,7 +1119,7 @@ export function UsersPermissionsRoleEditorPage() {
                                           className={cn(
                                             "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] transition-opacity cursor-pointer",
                                             isInspected
-                                              ? "bg-[#f0f0ff] text-[#4945ff] opacity-100"
+                                              ? "bg-[#fdf2ed] text-[#b7410e] opacity-100"
                                               : "text-[#666687] opacity-0 group-hover:opacity-100 hover:bg-[#f6f6f9] hover:text-[#32324d]",
                                           )}
                                         >

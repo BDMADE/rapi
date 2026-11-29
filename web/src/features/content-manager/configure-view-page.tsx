@@ -312,7 +312,7 @@ export function ConfigureViewPage() {
       <button
         type="button"
         onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#4945ff] transition-colors hover:text-[#271fe0] cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
         <span>Back</span>
@@ -356,7 +356,7 @@ export function ConfigureViewPage() {
                     className={cn(
                       "flex cursor-pointer items-center justify-between rounded-[4px] px-2.5 py-1.5 text-xs outline-none",
                       loc.code === activeLocale
-                        ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                        ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                         : "text-[#32324d] hover:bg-[#f6f6f9]",
                     )}
                   >
@@ -368,7 +368,7 @@ export function ConfigureViewPage() {
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
 
-          {/* Save Button (disabled gray when clean, solid #4945ff when dirty) */}
+          {/* Save Button (disabled gray when clean, solid #b7410e when dirty) */}
           <button
             type="button"
             disabled={!isDirty || saveMut.isPending}
@@ -376,7 +376,7 @@ export function ConfigureViewPage() {
             className={cn(
               "inline-flex h-9 items-center justify-center rounded-[4px] border px-4 text-xs font-semibold transition-colors",
               isDirty
-                ? "border-[#4945ff] bg-[#4945ff] text-white hover:bg-[#271fe0] cursor-pointer"
+                ? "border-[#b7410e] bg-[#b7410e] text-white hover:bg-[#9a350a] cursor-pointer"
                 : "border-[#dcdce4] bg-[#eaeaef] text-[#666687] cursor-not-allowed",
             )}
           >
@@ -401,7 +401,7 @@ export function ConfigureViewPage() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="flex h-10 w-full items-center justify-between rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors hover:border-[#c0c0cf] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none cursor-pointer"
+                    className="flex h-10 w-full items-center justify-between rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors hover:border-[#c0c0cf] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
                   >
                     <span>{entryTitle || "Choose here"}</span>
                     <ChevronDown className="h-4 w-4 text-[#666687]" />
@@ -421,7 +421,7 @@ export function ConfigureViewPage() {
                         className={cn(
                           "flex cursor-pointer items-center px-3.5 py-2 text-[13px] outline-none",
                           entryTitle === opt
-                            ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                            ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                             : "text-[#32324d] hover:bg-[#f6f6f9]",
                         )}
                       >
@@ -445,7 +445,7 @@ export function ConfigureViewPage() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    className="flex h-10 w-full items-center justify-between rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors hover:border-[#c0c0cf] focus:border-[#4945ff] focus:ring-1 focus:ring-[#4945ff] focus:outline-none cursor-pointer"
+                    className="flex h-10 w-full items-center justify-between rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] transition-colors hover:border-[#c0c0cf] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
                   >
                     <span>{relationBehaviorLabels[relationOpenBehavior]}</span>
                     <ChevronDown className="h-4 w-4 text-[#666687]" />
@@ -471,7 +471,7 @@ export function ConfigureViewPage() {
                         className={cn(
                           "flex cursor-pointer items-center px-3.5 py-2 text-[13px] outline-none",
                           relationOpenBehavior === opt.value
-                            ? "bg-[#f0f0ff] font-semibold text-[#4945ff]"
+                            ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
                             : "text-[#32324d] hover:bg-[#f6f6f9]",
                         )}
                       >
@@ -566,7 +566,7 @@ export function ConfigureViewPage() {
                       <DropdownMenu.Item
                         key={hf.name}
                         onSelect={() => setDisplayedFields((prev) => [...prev, hf.name])}
-                        className="flex cursor-pointer items-center justify-between rounded-[4px] px-3 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
+                        className="flex cursor-pointer items-center justify-between rounded-[4px] px-3 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                       >
                         <span className="font-medium">{hf.name}</span>
                         <span className="font-mono text-[10px] text-[#8e8ea9]">{hf.fieldType}</span>
@@ -616,7 +616,7 @@ export function ConfigureViewPage() {
               </button>
               <button
                 type="submit"
-                className="inline-flex h-8 items-center rounded-[4px] bg-[#4945ff] px-3.5 text-xs font-semibold text-white hover:bg-[#271fe0] cursor-pointer"
+                className="inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
                 Apply
               </button>
