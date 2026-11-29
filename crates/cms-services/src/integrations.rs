@@ -11,7 +11,8 @@ use cms_core::{
     AuthProviderConfigDto, ContentKind, ContentTypeSchema, DataTransferSummaryDto, DocumentQuery,
     DocumentStatus, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse,
     EndUserDto, FieldDefinition, FieldType, FieldValidation, JobMessage, PopulateSpec,
-    QueueBackend, UserRoleDto, WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
+    QueueBackend, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
+    WorkflowConfigDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
     CreateEmailTemplateRecord, EmailSettingsRecord, IntegrationsRepository,
@@ -117,6 +118,29 @@ pub struct UpdateAuthProviderInput {
     pub subdomain: String,
     #[serde(default)]
     pub callback_url: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateUpAdvancedSettingsInput {
+    pub default_role_id: String,
+    pub unique_email: bool,
+    pub allow_register: bool,
+    #[serde(default)]
+    pub email_reset_password: String,
+    pub email_confirmation: bool,
+    #[serde(default)]
+    pub email_confirmation_redirection: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateWorkflowConfigInput {
+    pub name: String,
+    #[serde(default)]
+    pub content_types: Vec<String>,
+    #[serde(default)]
+    pub required_stage_id: Option<String>,
 }
 
 const BUILTIN_UP_PROVIDER_KEYS: &[&str] = &[
@@ -325,19 +349,31 @@ impl IntegrationsService {
         input: EndUserRegisterInput,
     ) -> ApiResult<EndUserAuthResponse> {
         self.ensure_email_provider_enabled().await?;
+        let adv = self.get_up_advanced_settings().await?;
+        if !adv.allow_register {
+            return Err(ApiError::Forbidden(
+                "Register action is currently disabled.".into(),
+            ));
+        }
         validate_username(&input.username)?;
         validate_email(&input.email)?;
         validate_password(&input.password)?;
 
         let pw_hash = hash_password(&input.password)?;
+        let role_id = if self.repo.user_role_exists(&adv.default_role_id).await? {
+            adv.default_role_id.as_str()
+        } else {
+            "urole_authenticated"
+        };
+        let confirmed = !adv.email_confirmation;
         let user = self
             .repo
             .create_end_user(
                 input.username.trim(),
                 input.email.trim(),
                 &pw_hash,
-                "urole_authenticated",
-                true,
+                role_id,
+                confirmed,
                 false,
             )
             .await?;
@@ -415,11 +451,15 @@ impl IntegrationsService {
             .store_end_user_reset_token(&rec.id, &token_hash, &expires_at)
             .await?;
 
+        let adv = self.get_up_advanced_settings().await?;
+        let reset_base = if !adv.email_reset_password.trim().is_empty() {
+            adv.email_reset_password.trim().to_string()
+        } else {
+            format!("{}/reset-password", self.config.public_url.trim_end_matches('/'))
+        };
+
         let mut vars = BTreeMap::new();
-        vars.insert(
-            "URL".to_string(),
-            format!("{}/reset-password", self.config.public_url.trim_end_matches('/')),
-        );
+        vars.insert("URL".to_string(), reset_base);
         vars.insert("TOKEN".to_string(), raw_code.clone());
         vars.insert("CODE".to_string(), raw_code.clone());
         vars.insert("username".to_string(), rec.username);
@@ -697,6 +737,129 @@ impl IntegrationsService {
                 jwks_url,
                 subdomain,
                 callback_url,
+                updated_at: None,
+            })
+            .await
+    }
+
+    pub async fn get_up_advanced_settings(&self) -> ApiResult<UpAdvancedSettingsDto> {
+        if let Some(saved) = self.repo.get_up_advanced_settings().await? {
+            return Ok(saved);
+        }
+        Ok(UpAdvancedSettingsDto {
+            default_role_id: "urole_authenticated".to_string(),
+            unique_email: true,
+            allow_register: true,
+            email_reset_password: String::new(),
+            email_confirmation: false,
+            email_confirmation_redirection: String::new(),
+            updated_at: None,
+        })
+    }
+
+    pub async fn update_up_advanced_settings(
+        &self,
+        input: UpdateUpAdvancedSettingsInput,
+    ) -> ApiResult<UpAdvancedSettingsDto> {
+        let role_id = input.default_role_id.trim().to_string();
+        if !self.repo.user_role_exists(&role_id).await? {
+            return Err(ApiError::Validation {
+                message: format!("Default role '{role_id}' does not exist"),
+                details: serde_json::json!({ "field": "defaultRoleId" }),
+            });
+        }
+
+        let reset_url = input.email_reset_password.trim().to_string();
+        if !reset_url.is_empty()
+            && !(reset_url.starts_with("http://") || reset_url.starts_with("https://"))
+        {
+            return Err(ApiError::Validation {
+                message: "Reset password page must start with http:// or https://".into(),
+                details: serde_json::json!({ "field": "emailResetPassword" }),
+            });
+        }
+
+        let redirect_url = input.email_confirmation_redirection.trim().to_string();
+        if input.email_confirmation
+            && !redirect_url.is_empty()
+            && !(redirect_url.starts_with("http://") || redirect_url.starts_with("https://"))
+        {
+            return Err(ApiError::Validation {
+                message: "Redirection url must start with http:// or https://".into(),
+                details: serde_json::json!({ "field": "emailConfirmationRedirection" }),
+            });
+        }
+
+        self.repo
+            .upsert_up_advanced_settings(&UpAdvancedSettingsDto {
+                default_role_id: role_id,
+                unique_email: input.unique_email,
+                allow_register: input.allow_register,
+                email_reset_password: reset_url,
+                email_confirmation: input.email_confirmation,
+                email_confirmation_redirection: redirect_url,
+                updated_at: None,
+            })
+            .await
+    }
+
+    pub async fn get_workflow_config(&self) -> ApiResult<WorkflowConfigDto> {
+        if let Some(saved) = self.repo.get_workflow_config().await? {
+            return Ok(saved);
+        }
+        let stages = self.governance.list_workflow_stages().await?;
+        let gate_stage = stages.iter().find(|s| s.require_for_publish).map(|s| s.id.clone());
+        Ok(WorkflowConfigDto {
+            name: "New workflow".to_string(),
+            content_types: vec![],
+            required_stage_id: gate_stage,
+            updated_at: None,
+        })
+    }
+
+    pub async fn update_workflow_config(
+        &self,
+        input: UpdateWorkflowConfigInput,
+    ) -> ApiResult<WorkflowConfigDto> {
+        let name = input.name.trim().to_string();
+        if name.is_empty() || name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Workflow name is required (1..120 characters)".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+
+        let req_stage = input
+            .required_stage_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+
+        // Synchronize `require_for_publish` across workflow_stages
+        let stages = self.governance.list_workflow_stages().await?;
+        for st in stages {
+            let should_require = req_stage.as_deref() == Some(st.id.as_str());
+            if st.require_for_publish != should_require {
+                let _ = self
+                    .governance
+                    .update_workflow_stage(
+                        &st.id,
+                        crate::governance::UpdateWorkflowStageInput {
+                            name: None,
+                            color: None,
+                            position: None,
+                            allowed_role_ids: None,
+                            require_for_publish: Some(should_require),
+                        },
+                    )
+                    .await;
+            }
+        }
+
+        self.repo
+            .upsert_workflow_config(&WorkflowConfigDto {
+                name,
+                content_types: input.content_types,
+                required_stage_id: req_stage,
                 updated_at: None,
             })
             .await

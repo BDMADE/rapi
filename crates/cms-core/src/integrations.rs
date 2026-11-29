@@ -138,6 +138,27 @@ pub struct AuthProviderConfigDto {
     pub updated_at: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpAdvancedSettingsDto {
+    pub default_role_id: String,
+    pub unique_email: bool,
+    pub allow_register: bool,
+    pub email_reset_password: String,
+    pub email_confirmation: bool,
+    pub email_confirmation_redirection: String,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkflowConfigDto {
+    pub name: String,
+    pub content_types: Vec<String>,
+    pub required_stage_id: Option<String>,
+    pub updated_at: Option<String>,
+}
+
 pub const SUPPORTED_WEBHOOK_EVENTS: &[&str] = &[
     "entry.create",
     "entry.update",

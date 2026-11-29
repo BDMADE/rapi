@@ -8,13 +8,14 @@ use axum::{Json, Router};
 use cms_core::{
     Actor, ApiError, ApiResponse, AuthProviderConfigDto, DataTransferSummaryDto, EmailOutboxDto,
     EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, PermissionRule,
-    UserRoleDto, WebhookDeliveryDto, WebhookDto,
+    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
 };
 use cms_services::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
     EndUserLoginInput, EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto,
     ResetPasswordInput, SendTestEmailInput, ServiceContainer, UpdateAuthProviderInput,
-    UpdateEmailSettingsInput, UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    UpdateEmailSettingsInput, UpdateUpAdvancedSettingsInput, UpdateWebhookInput,
+    UpdateWorkflowConfigInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 use serde::Deserialize;
 
@@ -81,6 +82,15 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
         .route(
             "/admin/users-permissions/providers/{provider}",
             put(admin_update_auth_provider_handler),
+        )
+        .route(
+            "/admin/users-permissions/advanced-settings",
+            get(admin_get_up_advanced_settings_handler)
+                .put(admin_update_up_advanced_settings_handler),
+        )
+        .route(
+            "/admin/workflows/config",
+            get(admin_get_workflow_config_handler).put(admin_update_workflow_config_handler),
         )
         // --- Webhooks ---
         .route(
@@ -358,6 +368,47 @@ async fn admin_update_auth_provider_handler(
         .integrations
         .update_auth_provider(&provider, input)
         .await?;
+    Ok(Json(ApiResponse::new(saved)))
+}
+
+async fn admin_get_up_advanced_settings_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+) -> Result<Json<ApiResponse<UpAdvancedSettingsDto>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.read", None)?;
+    let cfg = services.integrations.get_up_advanced_settings().await?;
+    Ok(Json(ApiResponse::new(cfg)))
+}
+
+async fn admin_update_up_advanced_settings_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(input): Json<UpdateUpAdvancedSettingsInput>,
+) -> Result<Json<ApiResponse<UpAdvancedSettingsDto>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.update", None)?;
+    let saved = services
+        .integrations
+        .update_up_advanced_settings(input)
+        .await?;
+    Ok(Json(ApiResponse::new(saved)))
+}
+
+async fn admin_get_workflow_config_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+) -> Result<Json<ApiResponse<WorkflowConfigDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::workflows.read", None)?;
+    let cfg = services.integrations.get_workflow_config().await?;
+    Ok(Json(ApiResponse::new(cfg)))
+}
+
+async fn admin_update_workflow_config_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(input): Json<UpdateWorkflowConfigInput>,
+) -> Result<Json<ApiResponse<WorkflowConfigDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::workflows.update", None)?;
+    let saved = services.integrations.update_workflow_config(input).await?;
     Ok(Json(ApiResponse::new(saved)))
 }
 

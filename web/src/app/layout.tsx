@@ -2,7 +2,6 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
-  Cloud,
   Feather,
   Globe,
   Home,
@@ -12,6 +11,7 @@ import {
   LogOut,
   Rocket,
   Search,
+  Send,
   Settings,
   ShoppingCart,
   User,
@@ -46,6 +46,13 @@ const RAIL_ITEMS = [
     matchPrefix: "/content-manager",
   },
   {
+    label: "Releases",
+    to: "/releases",
+    icon: Send,
+    end: false,
+    matchPrefix: "/releases",
+  },
+  {
     label: "Media Library",
     to: "/media-library",
     icon: ImageIcon,
@@ -60,13 +67,6 @@ const RAIL_ITEMS = [
     matchPrefix: "/content-type-builder",
   },
   {
-    label: "Releases & Deploy",
-    to: "/settings/releases",
-    icon: Cloud,
-    end: false,
-    matchPrefix: "/settings/releases",
-  },
-  {
     label: "Marketplace & Plugins",
     to: "/marketplace",
     icon: ShoppingCart,
@@ -79,7 +79,6 @@ const RAIL_ITEMS = [
     icon: Settings,
     end: false,
     matchPrefix: "/settings",
-    excludePrefixes: ["/settings/releases"],
   },
 ];
 
@@ -174,11 +173,13 @@ export function AppLayout() {
   const isOnline = readinessQuery.isSuccess && readinessQuery.data.status === "ready";
   const isHomeRoute = location.pathname === "/";
   const isContentManagerRoute = location.pathname.startsWith("/content-manager");
+  const isReleasesRoute = location.pathname.startsWith("/releases");
   const isMediaLibraryRoute = location.pathname.startsWith("/media-library");
   const isContentTypeBuilderRoute = location.pathname.startsWith("/content-type-builder");
   const isSettingsRoute = location.pathname.startsWith("/settings");
   const isFullBleedSubnavRoute =
     isContentManagerRoute ||
+    isReleasesRoute ||
     isMediaLibraryRoute ||
     isContentTypeBuilderRoute ||
     isSettingsRoute;
@@ -236,9 +237,6 @@ export function AppLayout() {
           <nav className="flex w-full flex-col items-center gap-1.5 px-2">
             {RAIL_ITEMS.map((item) => {
               const Icon = item.icon;
-              const excluded = item.excludePrefixes?.some((p) =>
-                location.pathname.startsWith(p),
-              );
               const isSettingsUsersAlias =
                 item.matchPrefix === "/settings" &&
                 (location.pathname.startsWith("/users") ||
@@ -246,9 +244,8 @@ export function AppLayout() {
                   location.pathname.startsWith("/account"));
               const active = item.end
                 ? location.pathname === item.to
-                : !excluded &&
-                  ((item.matchPrefix ? location.pathname.startsWith(item.matchPrefix) : false) ||
-                    isSettingsUsersAlias);
+                : (item.matchPrefix ? location.pathname.startsWith(item.matchPrefix) : false) ||
+                  isSettingsUsersAlias;
 
               return (
                 <Tooltip key={item.label} content={item.label}>

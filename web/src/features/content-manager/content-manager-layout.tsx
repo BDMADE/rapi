@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, Outlet, useParams } from "react-router-dom";
+import { Link, Outlet, useLocation, useParams } from "react-router-dom";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 export function ContentManagerLayout() {
   const { uid } = useParams();
+  const location = useLocation();
   const [sidebarSearch, setSidebarSearch] = useState("");
 
   const catalogQuery = useQuery({
@@ -42,6 +43,10 @@ export function ContentManagerLayout() {
 
   const totalCollectionCount = contentTypes.filter((s) => s.kind === "collectionType").length;
   const totalSingleCount = contentTypes.filter((s) => s.kind === "singleType").length;
+
+  if (location.pathname.endsWith("/history")) {
+    return <Outlet />;
+  }
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">

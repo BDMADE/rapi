@@ -433,6 +433,23 @@ export interface AuthProviderConfigDto {
   updatedAt: string | null;
 }
 
+export interface UpAdvancedSettingsDto {
+  defaultRoleId: string;
+  uniqueEmail: boolean;
+  allowRegister: boolean;
+  emailResetPassword: string;
+  emailConfirmation: boolean;
+  emailConfirmationRedirection: string;
+  updatedAt: string | null;
+}
+
+export interface WorkflowConfigDto {
+  name: string;
+  contentTypes: string[];
+  requiredStageId: string | null;
+  updatedAt: string | null;
+}
+
 export interface EndUserDto {
   id: string;
   documentId: string;
@@ -1247,6 +1264,21 @@ export const api = {
     ).data,
 
   // Phase 5 — Review Workflows
+  getWorkflowConfig: async () =>
+    (await requestJson<ApiResponse<WorkflowConfigDto>>("/admin/workflows/config")).data,
+
+  updateWorkflowConfig: async (payload: {
+    name: string;
+    contentTypes: string[];
+    requiredStageId: string | null;
+  }) =>
+    (
+      await requestJson<ApiResponse<WorkflowConfigDto>>("/admin/workflows/config", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   listWorkflowStages: async () =>
     (await requestJson<ApiResponse<WorkflowStageDto[]>>("/admin/workflows/stages")).data,
 
@@ -1444,6 +1476,31 @@ export const api = {
     (
       await requestJson<ApiResponse<AuthProviderConfigDto>>(
         `/admin/users-permissions/providers/${encodeURIComponent(key)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  getUpAdvancedSettings: async () =>
+    (
+      await requestJson<ApiResponse<UpAdvancedSettingsDto>>(
+        "/admin/users-permissions/advanced-settings",
+      )
+    ).data,
+
+  updateUpAdvancedSettings: async (payload: {
+    defaultRoleId: string;
+    uniqueEmail: boolean;
+    allowRegister: boolean;
+    emailResetPassword: string;
+    emailConfirmation: boolean;
+    emailConfirmationRedirection: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<UpAdvancedSettingsDto>>(
+        "/admin/users-permissions/advanced-settings",
         {
           method: "PUT",
           body: JSON.stringify(payload),

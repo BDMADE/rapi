@@ -27,7 +27,8 @@ pub use governance::{
 pub use integrations::{
     sanitize_csv_cell, validate_webhook_url, AuthProviderConfigDto, DataTransferSummaryDto,
     EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto,
-    UserRoleDto, WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
+    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
+    SUPPORTED_WEBHOOK_EVENTS,
 };
 pub use media::{
     sanitize_filename, validate_storage_key, LocalDiskProvider, MediaFileDto, MediaFolderDto,

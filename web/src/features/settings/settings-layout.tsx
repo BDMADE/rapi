@@ -26,11 +26,11 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
       },
       { label: "API Tokens", to: "/settings/api-tokens", matchPrefix: true },
       { label: "Content History", to: "/settings/content-history", enterpriseBadge: true },
-      { label: "Releases", to: "/settings/releases", enterpriseBadge: true },
+      { label: "Releases", to: "/settings/releases", matchPrefix: true, enterpriseBadge: true },
       { label: "Internationalization", to: "/settings/i18n" },
       { label: "Media Library", to: "/settings/media-library" },
       { label: "Plugins", to: "/settings/plugins" },
-      { label: "Review Workflows", to: "/settings/workflows", enterpriseBadge: true },
+      { label: "Review Workflows", to: "/settings/workflows", matchPrefix: true, enterpriseBadge: true },
       { label: "Single Sign-On", to: "/settings/sso", enterpriseBadge: true },
       { label: "Transfer Tokens", to: "/settings/transfer-tokens", matchPrefix: true },
       { label: "Webhooks", to: "/settings/webhooks", matchPrefix: true },
@@ -88,9 +88,13 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/users") ||
     location.pathname.startsWith("/settings/audit-logs") ||
     location.pathname.startsWith("/settings/email") ||
+    location.pathname.startsWith("/settings/content-history") ||
+    location.pathname.startsWith("/settings/releases") ||
+    location.pathname.startsWith("/settings/workflows") ||
     location.pathname.startsWith("/settings/users-permissions/roles") ||
     location.pathname.startsWith("/settings/users-permissions/providers") ||
-    location.pathname.startsWith("/settings/users-permissions/email-templates");
+    location.pathname.startsWith("/settings/users-permissions/email-templates") ||
+    location.pathname.startsWith("/settings/users-permissions/advanced-settings");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">

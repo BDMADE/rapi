@@ -1,7 +1,8 @@
 use crate::pool::DbPools;
 use cms_core::{
     ApiError, ApiResult, AuthProviderConfigDto, DocumentId, EmailOutboxDto, EmailTemplateDto,
-    EndUserDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
+    EndUserDto, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
+    WorkflowConfigDto,
 };
 use sqlx::Row;
 use std::collections::BTreeMap;
@@ -1174,6 +1175,142 @@ impl IntegrationsRepository {
         .map_err(|e| ApiError::Internal(format!("fetch saved up_provider failed: {e}")))?;
 
         Ok(map_up_provider_row(row))
+    }
+
+    pub async fn get_up_advanced_settings(&self) -> ApiResult<Option<UpAdvancedSettingsDto>> {
+        let row = sqlx::query(
+            r#"
+            SELECT default_role_id, unique_email, allow_register,
+                   email_reset_password, email_confirmation,
+                   email_confirmation_redirection, updated_at
+            FROM up_advanced_settings
+            WHERE id = 1
+            LIMIT 1
+            "#,
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_up_advanced_settings failed: {e}")))?;
+
+        Ok(row.map(map_up_advanced_row))
+    }
+
+    pub async fn upsert_up_advanced_settings(
+        &self,
+        dto: &UpAdvancedSettingsDto,
+    ) -> ApiResult<UpAdvancedSettingsDto> {
+        sqlx::query(
+            r#"
+            INSERT INTO up_advanced_settings (
+                id, default_role_id, unique_email, allow_register,
+                email_reset_password, email_confirmation,
+                email_confirmation_redirection, updated_at
+            )
+            VALUES (1, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                default_role_id = excluded.default_role_id,
+                unique_email = excluded.unique_email,
+                allow_register = excluded.allow_register,
+                email_reset_password = excluded.email_reset_password,
+                email_confirmation = excluded.email_confirmation,
+                email_confirmation_redirection = excluded.email_confirmation_redirection,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.default_role_id)
+        .bind(if dto.unique_email { 1 } else { 0 })
+        .bind(if dto.allow_register { 1 } else { 0 })
+        .bind(&dto.email_reset_password)
+        .bind(if dto.email_confirmation { 1 } else { 0 })
+        .bind(&dto.email_confirmation_redirection)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_up_advanced_settings failed: {e}")))?;
+
+        let row = sqlx::query(
+            r#"
+            SELECT default_role_id, unique_email, allow_register,
+                   email_reset_password, email_confirmation,
+                   email_confirmation_redirection, updated_at
+            FROM up_advanced_settings
+            WHERE id = 1
+            LIMIT 1
+            "#,
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved up_advanced_settings failed: {e}")))?;
+
+        Ok(map_up_advanced_row(row))
+    }
+
+    pub async fn get_workflow_config(&self) -> ApiResult<Option<WorkflowConfigDto>> {
+        let row = sqlx::query(
+            "SELECT name, content_types_json, required_stage_id, updated_at FROM workflow_config WHERE id = 1 LIMIT 1",
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_workflow_config failed: {e}")))?;
+
+        Ok(row.map(map_workflow_config_row))
+    }
+
+    pub async fn upsert_workflow_config(
+        &self,
+        dto: &WorkflowConfigDto,
+    ) -> ApiResult<WorkflowConfigDto> {
+        let ct_json = serde_json::to_string(&dto.content_types).unwrap_or_else(|_| "[]".into());
+        sqlx::query(
+            r#"
+            INSERT INTO workflow_config (id, name, content_types_json, required_stage_id, updated_at)
+            VALUES (1, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                content_types_json = excluded.content_types_json,
+                required_stage_id = excluded.required_stage_id,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.name)
+        .bind(&ct_json)
+        .bind(&dto.required_stage_id)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_workflow_config failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT name, content_types_json, required_stage_id, updated_at FROM workflow_config WHERE id = 1 LIMIT 1",
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved workflow_config failed: {e}")))?;
+
+        Ok(map_workflow_config_row(row))
+    }
+}
+
+fn map_up_advanced_row(r: sqlx::sqlite::SqliteRow) -> UpAdvancedSettingsDto {
+    UpAdvancedSettingsDto {
+        default_role_id: r.get("default_role_id"),
+        unique_email: r.get::<i64, _>("unique_email") != 0,
+        allow_register: r.get::<i64, _>("allow_register") != 0,
+        email_reset_password: r.get("email_reset_password"),
+        email_confirmation: r.get::<i64, _>("email_confirmation") != 0,
+        email_confirmation_redirection: r.get("email_confirmation_redirection"),
+        updated_at: Some(r.get("updated_at")),
+    }
+}
+
+fn map_workflow_config_row(r: sqlx::sqlite::SqliteRow) -> WorkflowConfigDto {
+    let raw_cts: String = r.get("content_types_json");
+    let content_types: Vec<String> = serde_json::from_str(&raw_cts).unwrap_or_default();
+    WorkflowConfigDto {
+        name: r.get("name"),
+        content_types,
+        required_stage_id: r
+            .get::<Option<String>, _>("required_stage_id")
+            .filter(|s| !s.trim().is_empty()),
+        updated_at: Some(r.get("updated_at")),
     }
 }
 

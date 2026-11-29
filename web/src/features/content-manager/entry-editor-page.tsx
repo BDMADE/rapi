@@ -926,11 +926,15 @@ export function EntryEditorPage() {
                             </DropdownMenu.Item>
 
                             <DropdownMenu.Item
-                              onSelect={() => setHistoryOpen(true)}
+                              onSelect={() =>
+                                navigate(
+                                  `/content-manager/${encodeURIComponent(uid ?? "")}/${encodeURIComponent(resolvedDocId)}/history`,
+                                )
+                              }
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f0f0ff] hover:text-[#4945ff]"
                             >
                               <History className="h-3.5 w-3.5" />
-                              <span>Version history ({versionsQuery.data?.length ?? 0})</span>
+                              <span>Content History ({versionsQuery.data?.length ?? 0})</span>
                             </DropdownMenu.Item>
 
                             <DropdownMenu.Item

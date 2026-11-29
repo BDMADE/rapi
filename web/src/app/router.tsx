@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ForgotPasswordPage, LoginPage, OnboardingPage } from "@/features/auth/auth-pages";
 import { ConfigureViewPage } from "@/features/content-manager/configure-view-page";
+import { ContentHistoryPage } from "@/features/content-manager/content-history-page";
 import { ContentManagerLayout } from "@/features/content-manager/content-manager-layout";
 import { ContentManagerPage } from "@/features/content-manager/content-manager-page";
 import { EntryEditorPage } from "@/features/content-manager/entry-editor-page";
@@ -27,11 +28,7 @@ import {
 } from "@/features/settings/admin-users-page";
 import { AuditLogsPage } from "@/features/settings/audit-logs-page";
 import { EmailSettingsPage } from "@/features/settings/email-settings-page";
-import {
-  PreviewSettingsPage,
-  ReleasesPage,
-  WorkflowsPage,
-} from "@/features/settings/governance-pages";
+import { PreviewSettingsPage } from "@/features/settings/governance-pages";
 import { LocalesPage } from "@/features/settings/i18n-page";
 import { DataTransferPage } from "@/features/settings/integrations-pages";
 import {
@@ -39,8 +36,10 @@ import {
   MediaLibrarySettingsPage,
   SettingsOverviewPage,
 } from "@/features/settings/overview-settings-page";
+import { ReviewWorkflowsPage } from "@/features/settings/review-workflows-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
 import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
+import { UsersPermissionsAdvancedSettingsPage } from "@/features/settings/users-permissions-advanced-settings-page";
 import { UsersPermissionsEmailTemplatesPage } from "@/features/settings/users-permissions-email-templates-page";
 import { UsersPermissionsProvidersPage } from "@/features/settings/users-permissions-providers-page";
 import {
@@ -48,6 +47,7 @@ import {
   UsersPermissionsRolesListPage,
 } from "@/features/settings/users-permissions-roles-page";
 import { WebhookEditorPage, WebhooksPage } from "@/features/settings/webhooks-page";
+import { ReleaseDetailPage, ReleasesListPage } from "@/features/releases/releases-page";
 
 export const router = createBrowserRouter([
   {
@@ -91,7 +91,19 @@ export const router = createBrowserRouter([
             path: ":uid/:documentId",
             element: <EntryEditorPage />,
           },
+          {
+            path: ":uid/:documentId/history",
+            element: <ContentHistoryPage />,
+          },
         ],
+      },
+      {
+        path: "releases",
+        element: <ReleasesListPage />,
+      },
+      {
+        path: "releases/:releaseId",
+        element: <ReleaseDetailPage />,
       },
       {
         path: "content-type-builder",
@@ -226,6 +238,10 @@ export const router = createBrowserRouter([
             element: <UsersPermissionsEmailTemplatesPage />,
           },
           {
+            path: "users-permissions/advanced-settings",
+            element: <UsersPermissionsAdvancedSettingsPage />,
+          },
+          {
             path: "users-permissions/:section",
             element: <ModulePlaceholderPage moduleKey="settings" />,
           },
@@ -234,16 +250,24 @@ export const router = createBrowserRouter([
             element: <LocalesPage />,
           },
           {
+            path: "content-history",
+            element: <ContentHistoryPage settingsMode />,
+          },
+          {
             path: "preview",
             element: <PreviewSettingsPage />,
           },
           {
             path: "releases",
-            element: <ReleasesPage />,
+            element: <ReleasesListPage />,
+          },
+          {
+            path: "releases/:releaseId",
+            element: <ReleaseDetailPage />,
           },
           {
             path: "workflows",
-            element: <WorkflowsPage />,
+            element: <ReviewWorkflowsPage />,
           },
           {
             path: "audit-logs",
