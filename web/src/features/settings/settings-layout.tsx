@@ -45,7 +45,12 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
         aliases: ["/roles", "/admin/roles"],
         matchPrefix: true,
       },
-      { label: "Users", to: "/settings/users", aliases: ["/users", "/admin/users"] },
+      {
+        label: "Users",
+        to: "/settings/users",
+        aliases: ["/users", "/admin/users"],
+        matchPrefix: true,
+      },
       { label: "Admin Tokens", to: "/settings/admin-tokens", matchPrefix: true },
       { label: "Audit Logs", to: "/settings/audit-logs", enterpriseBadge: true },
     ],
@@ -79,7 +84,8 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/transfer-tokens") ||
     location.pathname.startsWith("/settings/admin-tokens") ||
     location.pathname.startsWith("/settings/webhooks") ||
-    location.pathname.startsWith("/settings/roles");
+    location.pathname.startsWith("/settings/roles") ||
+    location.pathname.startsWith("/settings/users");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">

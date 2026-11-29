@@ -75,9 +75,9 @@ function isBuiltInSystemRole(roleId: string): boolean {
   );
 }
 
-type ContentPermColumn = "create" | "read" | "update" | "delete" | "publish";
+export type ContentPermColumn = "create" | "read" | "update" | "delete" | "publish";
 
-const CONTENT_PERM_COLUMNS: {
+export const CONTENT_PERM_COLUMNS: {
   col: ContentPermColumn;
   label: string;
   action: string;
@@ -125,7 +125,7 @@ interface AccordionSubSection {
   actions: SubSectionActionItem[];
 }
 
-interface RolePermissionAccordionDef {
+export interface RolePermissionAccordionDef {
   key: string;
   title: string;
   subtitle: string;
@@ -133,7 +133,7 @@ interface RolePermissionAccordionDef {
 }
 
 // Matches Screenshots 4, 5, 6, 7 pixel-for-pixel
-const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
+export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
   {
     key: "plugin::content-manager",
     title: "Content manager",
@@ -245,7 +245,7 @@ const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
 ];
 
 // Matches Screenshots 8, 9, 10, 11, 12, 13, 14, 15 pixel-for-pixel
-const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
+export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
   {
     key: "settings::email",
     title: "Email",
@@ -446,7 +446,7 @@ const BUILTIN_ROLE_CONDITIONS = [
   { id: "admin::has-same-role-as-creator", label: "Has same role as creator" },
 ] as const;
 
-function humanizeSubHeading(raw: string): string {
+export function humanizeSubHeading(raw: string): string {
   const upper = raw.trim().toUpperCase();
   if (upper === "EMAILTEMPLATES") return "Email templates";
   if (upper === "ADVANCEDSETTINGS") return "Advanced settings";

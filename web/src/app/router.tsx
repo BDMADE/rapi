@@ -18,6 +18,14 @@ import {
   AdminRolesListPage,
 } from "@/features/settings/admin-roles-page";
 import {
+  AdminTokenEditorPage,
+  AdminTokensListPage,
+} from "@/features/settings/admin-tokens-page";
+import {
+  AdminUserEditorPage,
+  AdminUsersListPage,
+} from "@/features/settings/admin-users-page";
+import {
   AuditLogsPage,
   PreviewSettingsPage,
   ReleasesPage,
@@ -96,7 +104,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "users",
-        element: <UsersRolesPage />,
+        element: <Navigate to="/settings/users" replace />,
       },
       {
         path: "roles",
@@ -104,7 +112,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin/users",
-        element: <UsersRolesPage />,
+        element: <Navigate to="/settings/users" replace />,
       },
       {
         path: "admin/roles",
@@ -112,7 +120,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "account",
-        element: <UsersRolesPage />,
+        element: <AdminUserEditorPage isProfileMode />,
       },
       {
         path: "settings",
@@ -156,15 +164,15 @@ export const router = createBrowserRouter([
           },
           {
             path: "admin-tokens",
-            element: <TokensPage scopeVariant="admin" />,
+            element: <AdminTokensListPage />,
           },
           {
             path: "admin-tokens/create",
-            element: <TokenEditorPage scopeVariant="admin" />,
+            element: <AdminTokenEditorPage />,
           },
           {
             path: "admin-tokens/:tokenId",
-            element: <TokenEditorPage scopeVariant="admin" />,
+            element: <AdminTokenEditorPage />,
           },
           {
             path: "media-library",
@@ -188,7 +196,11 @@ export const router = createBrowserRouter([
           },
           {
             path: "users",
-            element: <UsersRolesPage />,
+            element: <AdminUsersListPage />,
+          },
+          {
+            path: "users/:userId",
+            element: <AdminUserEditorPage />,
           },
           {
             path: "users-permissions/roles",
