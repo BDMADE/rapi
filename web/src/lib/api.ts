@@ -663,6 +663,14 @@ export const api = {
       })
     ).data,
 
+  updateRole: async (id: string, payload: { name: string; description: string }) =>
+    (
+      await requestJson<ApiResponse<AdminRoleDto>>(`/admin/roles/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   deleteRole: async (id: string) =>
     requestJson<ApiResponse<{ deleted: string }>>(`/admin/roles/${id}`, {
       method: "DELETE",

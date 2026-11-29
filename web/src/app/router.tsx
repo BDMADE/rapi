@@ -14,6 +14,10 @@ import { MarketplacePage } from "@/features/marketplace/marketplace-page";
 import { MediaLibraryPage } from "@/features/media/media-library-page";
 import { ModulePlaceholderPage } from "@/features/placeholders/workspace-views";
 import {
+  AdminRoleEditorPage,
+  AdminRolesListPage,
+} from "@/features/settings/admin-roles-page";
+import {
   AuditLogsPage,
   PreviewSettingsPage,
   ReleasesPage,
@@ -96,7 +100,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "roles",
-        element: <UsersRolesPage />,
+        element: <Navigate to="/settings/roles" replace />,
       },
       {
         path: "admin/users",
@@ -104,7 +108,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin/roles",
-        element: <UsersRolesPage />,
+        element: <Navigate to="/settings/roles" replace />,
       },
       {
         path: "account",
@@ -172,7 +176,15 @@ export const router = createBrowserRouter([
           },
           {
             path: "roles",
-            element: <UsersRolesPage />,
+            element: <AdminRolesListPage />,
+          },
+          {
+            path: "roles/create",
+            element: <AdminRoleEditorPage />,
+          },
+          {
+            path: "roles/:roleId",
+            element: <AdminRoleEditorPage />,
           },
           {
             path: "users",
