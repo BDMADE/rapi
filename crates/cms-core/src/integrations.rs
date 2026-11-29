@@ -74,9 +74,16 @@ pub struct WebhookDeliveryDto {
 pub struct EmailTemplateDto {
     pub id: String,
     pub code: String,
+    pub name: String,
+    pub shipper_name: String,
+    pub shipper_email: String,
+    pub response_email: String,
     pub subject: String,
     pub html_body: String,
     pub text_body: String,
+    pub icon: String,
+    pub is_system: bool,
+    pub created_at: String,
     pub updated_at: String,
 }
 

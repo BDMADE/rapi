@@ -14,8 +14,9 @@ use cms_core::{
     QueueBackend, UserRoleDto, WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
-    EmailSettingsRecord, IntegrationsRepository, RecordEmailOutboxInput,
-    RecordWebhookDeliveryInput, UpsertEmailSettingsRecord,
+    CreateEmailTemplateRecord, EmailSettingsRecord, IntegrationsRepository,
+    RecordEmailOutboxInput, RecordWebhookDeliveryInput, UpdateEmailTemplateRecord,
+    UpsertEmailSettingsRecord,
 };
 use hmac::{Hmac, Mac};
 use lettre::message::{header::ContentType, Mailbox, MultiPart, SinglePart};
@@ -189,10 +190,41 @@ pub struct UpdateWebhookInput {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct UpsertEmailTemplateInput {
+pub struct CreateEmailTemplateInput {
+    pub name: String,
+    #[serde(default)]
+    pub code: Option<String>,
+    #[serde(default)]
+    pub shipper_name: String,
+    #[serde(default)]
+    pub shipper_email: String,
+    #[serde(default)]
+    pub response_email: String,
     pub subject: String,
     pub html_body: String,
+    #[serde(default)]
+    pub text_body: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpsertEmailTemplateInput {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub shipper_name: Option<String>,
+    #[serde(default)]
+    pub shipper_email: Option<String>,
+    #[serde(default)]
+    pub response_email: Option<String>,
+    pub subject: String,
+    pub html_body: String,
+    #[serde(default)]
     pub text_body: String,
+    #[serde(default)]
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -384,6 +416,12 @@ impl IntegrationsService {
             .await?;
 
         let mut vars = BTreeMap::new();
+        vars.insert(
+            "URL".to_string(),
+            format!("{}/reset-password", self.config.public_url.trim_end_matches('/')),
+        );
+        vars.insert("TOKEN".to_string(), raw_code.clone());
+        vars.insert("CODE".to_string(), raw_code.clone());
         vars.insert("username".to_string(), rec.username);
         vars.insert("email".to_string(), rec.email.clone());
         vars.insert("code".to_string(), raw_code);
@@ -1083,25 +1121,170 @@ impl IntegrationsService {
         self.repo.list_email_templates().await
     }
 
+    pub async fn create_email_template(
+        &self,
+        input: CreateEmailTemplateInput,
+    ) -> ApiResult<EmailTemplateDto> {
+        let name = input.name.trim().to_string();
+        if name.is_empty() || name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Template name is required (1..120 characters)".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+
+        let raw_code = input
+            .code
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(slugify_template_code)
+            .unwrap_or_else(|| slugify_template_code(&name));
+
+        if raw_code.len() < 2 || raw_code.len() > 64 {
+            return Err(ApiError::Validation {
+                message: "Template code must be between 2 and 64 characters".into(),
+                details: serde_json::json!({ "field": "code" }),
+            });
+        }
+
+        let shipper_name = if input.shipper_name.trim().is_empty() {
+            "Administration Panel".to_string()
+        } else {
+            input.shipper_name.trim().to_string()
+        };
+
+        let shipper_email = if input.shipper_email.trim().is_empty() {
+            "no-reply@strapi.io".to_string()
+        } else {
+            let trimmed = input.shipper_email.trim().to_string();
+            validate_email(&trimmed)?;
+            trimmed
+                .parse::<lettre::Address>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid shipper email '{trimmed}': {e}"),
+                    details: serde_json::json!({ "field": "shipperEmail" }),
+                })?;
+            trimmed
+        };
+
+        let response_email = input.response_email.trim().to_string();
+        if !response_email.is_empty() {
+            response_email
+                .parse::<Mailbox>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid response email '{response_email}': {e}"),
+                    details: serde_json::json!({ "field": "responseEmail" }),
+                })?;
+        }
+
+        let subject = input.subject.trim().to_string();
+        if subject.is_empty() || subject.len() > 255 {
+            return Err(ApiError::Validation {
+                message: "Subject is required (1..255 characters)".into(),
+                details: serde_json::json!({ "field": "subject" }),
+            });
+        }
+
+        if input.html_body.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Message is required".into(),
+                details: serde_json::json!({ "field": "htmlBody" }),
+            });
+        }
+
+        let text_body = input
+            .text_body
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .unwrap_or_else(|| strip_html_tags(&input.html_body));
+
+        let icon = input
+            .icon
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("mail")
+            .to_string();
+
+        self.repo
+            .create_email_template(CreateEmailTemplateRecord {
+                code: raw_code,
+                name,
+                shipper_name,
+                shipper_email,
+                response_email,
+                subject,
+                html_body: input.html_body,
+                text_body,
+                icon,
+            })
+            .await
+    }
+
     pub async fn upsert_email_template(
         &self,
         code: &str,
         input: UpsertEmailTemplateInput,
     ) -> ApiResult<EmailTemplateDto> {
-        if code.trim().is_empty() || input.subject.trim().is_empty() {
+        let clean_code = code.trim();
+        if clean_code.is_empty() || input.subject.trim().is_empty() {
             return Err(ApiError::Validation {
                 message: "Template code and subject are required".into(),
-                details: serde_json::json!({}),
+                details: serde_json::json!({ "field": "subject" }),
             });
         }
+        if input.html_body.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Message is required".into(),
+                details: serde_json::json!({ "field": "htmlBody" }),
+            });
+        }
+
+        if let Some(se) = input.shipper_email.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            validate_email(se)?;
+            se.parse::<lettre::Address>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid shipper email '{se}': {e}"),
+                    details: serde_json::json!({ "field": "shipperEmail" }),
+                })?;
+        }
+
+        if let Some(re) = input.response_email.as_deref().map(str::trim).filter(|s| !s.is_empty())
+        {
+            re.parse::<Mailbox>().map_err(|e| ApiError::Validation {
+                message: format!("Invalid response email '{re}': {e}"),
+                details: serde_json::json!({ "field": "responseEmail" }),
+            })?;
+        }
+
+        let text_body = if input.text_body.trim().is_empty() {
+            strip_html_tags(&input.html_body)
+        } else {
+            input.text_body
+        };
+
         self.repo
             .upsert_email_template(
-                code.trim(),
-                input.subject.trim(),
-                &input.html_body,
-                &input.text_body,
+                clean_code,
+                UpdateEmailTemplateRecord {
+                    name: input.name,
+                    shipper_name: input.shipper_name,
+                    shipper_email: input.shipper_email,
+                    response_email: input.response_email,
+                    subject: input.subject.trim().to_string(),
+                    html_body: input.html_body,
+                    text_body,
+                    icon: input.icon,
+                },
             )
             .await
+    }
+
+    pub async fn delete_email_template(&self, code: &str) -> ApiResult<()> {
+        self.repo.delete_email_template(code).await
     }
 
     pub async fn list_email_outbox(&self) -> ApiResult<Vec<EmailOutboxDto>> {
@@ -1115,11 +1298,14 @@ impl IntegrationsService {
             .as_deref()
             .filter(|s| !s.trim().is_empty())
             .unwrap_or("RAPI Test Email");
-        self.deliver_email(
+        self.deliver_email_with_overrides(
             input.to.trim(),
             subject,
             "<h2>RAPI Email Test</h2><p>Your email delivery pipeline is working properly.</p>",
             "RAPI Email Test: Your email delivery pipeline is working properly.",
+            None,
+            None,
+            None,
         )
         .await
     }
@@ -1137,9 +1323,16 @@ impl IntegrationsService {
             .unwrap_or(EmailTemplateDto {
                 id: format!("tpl_{code}"),
                 code: code.to_string(),
+                name: code.to_string(),
+                shipper_name: String::new(),
+                shipper_email: String::new(),
+                response_email: String::new(),
                 subject: format!("Notification ({code})"),
                 html_body: "<p>{{ code }}</p>".to_string(),
                 text_body: "{{ code }}".to_string(),
+                icon: "mail".to_string(),
+                is_system: false,
+                created_at: String::new(),
                 updated_at: String::new(),
             });
 
@@ -1147,7 +1340,22 @@ impl IntegrationsService {
         let html = render_template_vars(&tpl.html_body, vars);
         let text = render_template_vars(&tpl.text_body, vars);
 
-        self.deliver_email(to, &subject, &html, &text).await
+        let shipper_name_override = Some(tpl.shipper_name.as_str()).filter(|s| !s.trim().is_empty());
+        let shipper_email_override =
+            Some(tpl.shipper_email.as_str()).filter(|s| !s.trim().is_empty());
+        let response_email_override =
+            Some(tpl.response_email.as_str()).filter(|s| !s.trim().is_empty());
+
+        self.deliver_email_with_overrides(
+            to,
+            &subject,
+            &html,
+            &text,
+            shipper_name_override,
+            shipper_email_override,
+            response_email_override,
+        )
+        .await
     }
 
     pub async fn process_email_job(&self, job: &JobMessage) -> ApiResult<()> {
@@ -1159,6 +1367,10 @@ impl IntegrationsService {
             .get("templateCode")
             .and_then(|v| v.as_str())
             .unwrap_or("welcome");
+
+        if self.repo.get_email_template_by_code(tpl_code).await?.is_none() {
+            return Ok(());
+        }
 
         let mut vars = BTreeMap::new();
         if let Some(obj) = job.payload.get("vars").and_then(|v| v.as_object()) {
@@ -1172,30 +1384,42 @@ impl IntegrationsService {
         Ok(())
     }
 
-    async fn deliver_email(
+    #[allow(clippy::too_many_arguments)]
+    async fn deliver_email_with_overrides(
         &self,
         to: &str,
         subject: &str,
         html_body: &str,
         text_body: &str,
+        shipper_name_override: Option<&str>,
+        shipper_email_override: Option<&str>,
+        response_email_override: Option<&str>,
     ) -> ApiResult<EmailOutboxDto> {
         let (settings, _) = self.effective_email_settings().await?;
-        let sender_addr: lettre::Address = settings
-            .default_sender_email
-            .trim()
+        let effective_sender_email = shipper_email_override
+            .unwrap_or(settings.default_sender_email.as_str())
+            .trim();
+        let effective_sender_name = shipper_name_override
+            .unwrap_or(settings.default_sender_name.as_str())
+            .trim();
+        let effective_reply_to = response_email_override
+            .unwrap_or(settings.default_reply_to.as_str())
+            .trim();
+
+        let sender_addr: lettre::Address = effective_sender_email
             .parse()
             .map_err(|e| ApiError::Validation {
                 message: format!("Invalid sender email address: {e}"),
                 details: serde_json::json!({}),
             })?;
-        let sender_name_opt = if settings.default_sender_name.trim().is_empty() {
+        let sender_name_opt = if effective_sender_name.is_empty() {
             None
         } else {
-            Some(settings.default_sender_name.trim().to_string())
+            Some(effective_sender_name.to_string())
         };
         let from_display = match &sender_name_opt {
-            Some(name) => format!("{name} <{}>", settings.default_sender_email.trim()),
-            None => settings.default_sender_email.trim().to_string(),
+            Some(name) => format!("{name} <{effective_sender_email}>"),
+            None => effective_sender_email.to_string(),
         };
         let from_mbox = Mailbox::new(sender_name_opt, sender_addr);
 
@@ -1209,14 +1433,12 @@ impl IntegrationsService {
             .to(to_mbox)
             .subject(subject);
 
-        if !settings.default_reply_to.trim().is_empty() {
-            let reply_mbox: Mailbox = settings
-                .default_reply_to
-                .trim()
+        if !effective_reply_to.is_empty() {
+            let reply_mbox: Mailbox = effective_reply_to
                 .parse()
                 .map_err(|e| ApiError::Validation {
-                    message: format!("Invalid default response email: {e}"),
-                    details: serde_json::json!({ "field": "defaultReplyTo" }),
+                    message: format!("Invalid response email: {e}"),
+                    details: serde_json::json!({ "field": "responseEmail" }),
                 })?;
             msg_builder = msg_builder.reply_to(reply_mbox);
         }
@@ -1818,8 +2040,46 @@ fn render_template_vars(tpl: &str, vars: &BTreeMap<String, String>) -> String {
     for (k, v) in vars {
         out = out.replace(&format!("{{{{ {k} }}}}"), v);
         out = out.replace(&format!("{{{{{k}}}}}"), v);
+        out = out.replace(&format!("<%= {k} %>"), v);
+        out = out.replace(&format!("<%={k}%>"), v);
+        let upper = k.to_ascii_uppercase();
+        out = out.replace(&format!("<%= {upper} %>"), v);
+        out = out.replace(&format!("<%={upper}%>"), v);
+        out = out.replace(&format!("<%= USER.{k} %>"), v);
     }
     out
+}
+
+fn slugify_template_code(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut prev_sep = false;
+    for ch in raw.chars() {
+        if ch.is_ascii_alphanumeric() {
+            out.push(ch.to_ascii_lowercase());
+            prev_sep = false;
+        } else if (ch == '-' || ch == '_' || ch.is_whitespace()) && !prev_sep && !out.is_empty() {
+            out.push('_');
+            prev_sep = true;
+        }
+    }
+    out.trim_end_matches('_').to_string()
+}
+
+fn strip_html_tags(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut in_tag = false;
+    for ch in html.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => {
+                in_tag = false;
+                out.push(' ');
+            }
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn parse_csv_cell_for_field(field: &FieldDefinition, raw: &str) -> serde_json::Value {

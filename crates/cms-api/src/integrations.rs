@@ -11,10 +11,10 @@ use cms_core::{
     UserRoleDto, WebhookDeliveryDto, WebhookDto,
 };
 use cms_services::{
-    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
-    EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto, ResetPasswordInput,
-    SendTestEmailInput, ServiceContainer, UpdateAuthProviderInput, UpdateEmailSettingsInput,
-    UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
+    EndUserLoginInput, EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto,
+    ResetPasswordInput, SendTestEmailInput, ServiceContainer, UpdateAuthProviderInput,
+    UpdateEmailSettingsInput, UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 use serde::Deserialize;
 
@@ -104,10 +104,13 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
             "/admin/email/settings",
             get(admin_email_settings_handler).put(admin_update_email_settings_handler),
         )
-        .route("/admin/email/templates", get(admin_list_email_templates_handler))
+        .route(
+            "/admin/email/templates",
+            get(admin_list_email_templates_handler).post(admin_create_email_template_handler),
+        )
         .route(
             "/admin/email/templates/{code}",
-            put(admin_upsert_email_template_handler),
+            put(admin_upsert_email_template_handler).delete(admin_delete_email_template_handler),
         )
         .route("/admin/email/test", post(admin_send_test_email_handler))
         .route("/admin/email/outbox", get(admin_list_email_outbox_handler))
@@ -454,6 +457,16 @@ async fn admin_list_email_templates_handler(
     Ok(Json(ApiResponse::new(list)))
 }
 
+async fn admin_create_email_template_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(input): Json<CreateEmailTemplateInput>,
+) -> Result<Json<ApiResponse<EmailTemplateDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::email.update", None)?;
+    let created = services.integrations.create_email_template(input).await?;
+    Ok(Json(ApiResponse::new(created)))
+}
+
 async fn admin_upsert_email_template_handler(
     State(services): State<ServiceContainer>,
     RequireAdmin(actor): RequireAdmin,
@@ -466,6 +479,16 @@ async fn admin_upsert_email_template_handler(
         .upsert_email_template(&code, input)
         .await?;
     Ok(Json(ApiResponse::new(saved)))
+}
+
+async fn admin_delete_email_template_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(code): Path<String>,
+) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
+    enforce_permission(&actor, "admin::email.update", None)?;
+    services.integrations.delete_email_template(&code).await?;
+    Ok(Json(ApiResponse::new(serde_json::json!({ "deleted": code }))))
 }
 
 async fn admin_send_test_email_handler(

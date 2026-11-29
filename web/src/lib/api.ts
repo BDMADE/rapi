@@ -476,9 +476,16 @@ export interface WebhookDeliveryDto {
 export interface EmailTemplateDto {
   id: string;
   code: string;
+  name: string;
+  shipperName: string;
+  shipperEmail: string;
+  responseEmail: string;
   subject: string;
   htmlBody: string;
   textBody: string;
+  icon: string;
+  isSystem: boolean;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -1512,9 +1519,36 @@ export const api = {
   listEmailTemplates: async () =>
     (await requestJson<ApiResponse<EmailTemplateDto[]>>("/admin/email/templates")).data,
 
+  createEmailTemplate: async (payload: {
+    name: string;
+    code?: string;
+    shipperName: string;
+    shipperEmail: string;
+    responseEmail: string;
+    subject: string;
+    htmlBody: string;
+    textBody?: string;
+    icon?: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<EmailTemplateDto>>("/admin/email/templates", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   upsertEmailTemplate: async (
     code: string,
-    payload: { subject: string; htmlBody: string; textBody: string },
+    payload: {
+      name?: string;
+      shipperName?: string;
+      shipperEmail?: string;
+      responseEmail?: string;
+      subject: string;
+      htmlBody: string;
+      textBody?: string;
+      icon?: string;
+    },
   ) =>
     (
       await requestJson<ApiResponse<EmailTemplateDto>>(
@@ -1525,6 +1559,14 @@ export const api = {
         },
       )
     ).data,
+
+  deleteEmailTemplate: async (code: string) =>
+    requestJson<ApiResponse<{ deleted: string }>>(
+      `/admin/email/templates/${encodeURIComponent(code)}`,
+      {
+        method: "DELETE",
+      },
+    ),
 
   sendTestEmail: async (to: string, subject?: string) =>
     (

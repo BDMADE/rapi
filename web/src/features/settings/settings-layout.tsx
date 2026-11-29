@@ -89,7 +89,8 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/audit-logs") ||
     location.pathname.startsWith("/settings/email") ||
     location.pathname.startsWith("/settings/users-permissions/roles") ||
-    location.pathname.startsWith("/settings/users-permissions/providers");
+    location.pathname.startsWith("/settings/users-permissions/providers") ||
+    location.pathname.startsWith("/settings/users-permissions/email-templates");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">

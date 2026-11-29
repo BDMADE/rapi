@@ -20,10 +20,11 @@ pub use governance::{
     UpsertPreviewConfigInput, UpsertWorkflowEntryInput,
 };
 pub use integrations::{
-    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
-    EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput, IntegrationsService,
-    PlatformBundleDto, ResetPasswordInput, SendTestEmailInput, UpdateAuthProviderInput,
-    UpdateEmailSettingsInput, UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
+    EndUserLoginInput, EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput,
+    IntegrationsService, PlatformBundleDto, ResetPasswordInput, SendTestEmailInput,
+    UpdateAuthProviderInput, UpdateEmailSettingsInput, UpdateWebhookInput,
+    UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 pub use media::{CropImageInput, MediaService, UpdateMediaMetadataInput, UploadFileMetadata};
 pub use schema::SchemaService;

@@ -100,6 +100,31 @@ pub struct UpsertEmailSettingsRecord {
     pub smtp_password: Option<String>,
 }
 
+#[derive(Debug, Clone)]
+pub struct CreateEmailTemplateRecord {
+    pub code: String,
+    pub name: String,
+    pub shipper_name: String,
+    pub shipper_email: String,
+    pub response_email: String,
+    pub subject: String,
+    pub html_body: String,
+    pub text_body: String,
+    pub icon: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct UpdateEmailTemplateRecord {
+    pub name: Option<String>,
+    pub shipper_name: Option<String>,
+    pub shipper_email: Option<String>,
+    pub response_email: Option<String>,
+    pub subject: String,
+    pub html_body: String,
+    pub text_body: String,
+    pub icon: Option<String>,
+}
+
 #[derive(Clone)]
 pub struct IntegrationsRepository {
     pools: DbPools,
@@ -713,7 +738,19 @@ impl IntegrationsRepository {
 
     pub async fn list_email_templates(&self) -> ApiResult<Vec<EmailTemplateDto>> {
         let rows = sqlx::query(
-            "SELECT id, code, subject, html_body, text_body, updated_at FROM email_templates ORDER BY code ASC",
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            ORDER BY
+                CASE code
+                    WHEN 'reset_password' THEN 0
+                    WHEN 'email_confirmation' THEN 1
+                    ELSE 2
+                END ASC,
+                created_at ASC,
+                name ASC
+            "#,
         )
         .fetch_all(&self.pools.reader)
         .await
@@ -727,7 +764,13 @@ impl IntegrationsRepository {
         code: &str,
     ) -> ApiResult<Option<EmailTemplateDto>> {
         let row = sqlx::query(
-            "SELECT id, code, subject, html_body, text_body, updated_at FROM email_templates WHERE code = ? LIMIT 1",
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE code = ?
+            LIMIT 1
+            "#,
         )
         .bind(code)
         .fetch_optional(&self.pools.reader)
@@ -736,37 +779,233 @@ impl IntegrationsRepository {
         Ok(row.map(map_template_row))
     }
 
-    pub async fn upsert_email_template(
+    pub async fn create_email_template(
         &self,
-        code: &str,
-        subject: &str,
-        html_body: &str,
-        text_body: &str,
+        rec: CreateEmailTemplateRecord,
     ) -> ApiResult<EmailTemplateDto> {
-        let id = format!("tpl_{}", code.trim().to_lowercase());
-        sqlx::query(
+        let id = format!("tpl_{}", Uuid::now_v7().simple());
+        let res = sqlx::query(
             r#"
-            INSERT INTO email_templates (id, code, subject, html_body, text_body, updated_at)
-            VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-            ON CONFLICT(code) DO UPDATE SET
-                subject = excluded.subject,
-                html_body = excluded.html_body,
-                text_body = excluded.text_body,
-                updated_at = excluded.updated_at
+            INSERT INTO email_templates (
+                id, code, name, shipper_name, shipper_email, response_email,
+                subject, html_body, text_body, icon, is_system, created_at, updated_at
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0,
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            )
             "#,
         )
         .bind(&id)
-        .bind(code.trim())
-        .bind(subject)
-        .bind(html_body)
-        .bind(text_body)
+        .bind(&rec.code)
+        .bind(&rec.name)
+        .bind(&rec.shipper_name)
+        .bind(&rec.shipper_email)
+        .bind(&rec.response_email)
+        .bind(&rec.subject)
+        .bind(&rec.html_body)
+        .bind(&rec.text_body)
+        .bind(&rec.icon)
         .execute(&self.pools.writer)
-        .await
-        .map_err(|e| ApiError::Internal(format!("upsert_email_template failed: {e}")))?;
+        .await;
 
-        self.get_email_template_by_code(code.trim())
-            .await?
-            .ok_or_else(|| ApiError::Internal("Saved email template not found".into()))
+        if let Err(e) = res {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "An email template with code '{}' already exists",
+                    rec.code
+                )));
+            }
+            return Err(ApiError::Internal(format!(
+                "create_email_template failed: {e}"
+            )));
+        }
+
+        let row = sqlx::query(
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE id = ?
+            LIMIT 1
+            "#,
+        )
+        .bind(&id)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch created email_template failed: {e}")))?;
+
+        Ok(map_template_row(row))
+    }
+
+    pub async fn upsert_email_template(
+        &self,
+        code: &str,
+        rec: UpdateEmailTemplateRecord,
+    ) -> ApiResult<EmailTemplateDto> {
+        let clean_code = code.trim();
+        let existing = self.get_email_template_by_code(clean_code).await?;
+
+        if let Some(cur) = existing {
+            let next_name = if cur.is_system {
+                cur.name
+            } else {
+                rec.name
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or(&cur.name)
+                    .to_string()
+            };
+            let next_shipper_name = rec
+                .shipper_name
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.shipper_name)
+                .to_string();
+            let next_shipper_email = rec
+                .shipper_email
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.shipper_email)
+                .to_string();
+            let next_response_email = rec
+                .response_email
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.response_email)
+                .to_string();
+            let next_icon = if cur.is_system {
+                cur.icon
+            } else {
+                rec.icon
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or(&cur.icon)
+                    .to_string()
+            };
+
+            sqlx::query(
+                r#"
+                UPDATE email_templates
+                SET name = ?,
+                    shipper_name = ?,
+                    shipper_email = ?,
+                    response_email = ?,
+                    subject = ?,
+                    html_body = ?,
+                    text_body = ?,
+                    icon = ?,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                WHERE code = ?
+                "#,
+            )
+            .bind(&next_name)
+            .bind(&next_shipper_name)
+            .bind(&next_shipper_email)
+            .bind(&next_response_email)
+            .bind(&rec.subject)
+            .bind(&rec.html_body)
+            .bind(&rec.text_body)
+            .bind(&next_icon)
+            .bind(clean_code)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("update email_template failed: {e}")))?;
+        } else {
+            let id = format!("tpl_{}", clean_code.to_ascii_lowercase());
+            let next_name = rec
+                .name
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(clean_code);
+            let next_shipper_name = rec
+                .shipper_name
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or("Administration Panel");
+            let next_shipper_email = rec
+                .shipper_email
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("no-reply@strapi.io");
+            let next_response_email = rec.response_email.as_deref().map(str::trim).unwrap_or("");
+            let next_icon = rec
+                .icon
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("mail");
+
+            sqlx::query(
+                r#"
+                INSERT INTO email_templates (
+                    id, code, name, shipper_name, shipper_email, response_email,
+                    subject, html_body, text_body, icon, is_system, created_at, updated_at
+                )
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0,
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                )
+                "#,
+            )
+            .bind(&id)
+            .bind(clean_code)
+            .bind(next_name)
+            .bind(next_shipper_name)
+            .bind(next_shipper_email)
+            .bind(next_response_email)
+            .bind(&rec.subject)
+            .bind(&rec.html_body)
+            .bind(&rec.text_body)
+            .bind(next_icon)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("insert email_template failed: {e}")))?;
+        }
+
+        let row = sqlx::query(
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE code = ?
+            LIMIT 1
+            "#,
+        )
+        .bind(clean_code)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved email_template failed: {e}")))?;
+
+        Ok(map_template_row(row))
+    }
+
+    pub async fn delete_email_template(&self, code: &str) -> ApiResult<()> {
+        let clean_code = code.trim();
+        let Some(existing) = self.get_email_template_by_code(clean_code).await? else {
+            return Err(ApiError::NotFound(format!(
+                "Email template '{clean_code}' not found"
+            )));
+        };
+        if existing.is_system {
+            return Err(ApiError::BadRequest(
+                "Built-in system email templates cannot be deleted".into(),
+            ));
+        }
+
+        sqlx::query("DELETE FROM email_templates WHERE code = ? AND is_system = 0")
+            .bind(clean_code)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_email_template failed: {e}")))?;
+
+        Ok(())
     }
 
     pub async fn record_email_outbox(
@@ -1039,9 +1278,16 @@ fn map_template_row(r: sqlx::sqlite::SqliteRow) -> EmailTemplateDto {
     EmailTemplateDto {
         id: r.get("id"),
         code: r.get("code"),
+        name: r.get("name"),
+        shipper_name: r.get("shipper_name"),
+        shipper_email: r.get("shipper_email"),
+        response_email: r.get("response_email"),
         subject: r.get("subject"),
         html_body: r.get("html_body"),
         text_body: r.get("text_body"),
+        icon: r.get("icon"),
+        is_system: r.get::<i64, _>("is_system") != 0,
+        created_at: r.get("created_at"),
         updated_at: r.get("updated_at"),
     }
 }
