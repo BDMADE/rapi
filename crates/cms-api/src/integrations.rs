@@ -2,20 +2,21 @@ use crate::auth::{enforce_permission, AuthActor, RequireAdmin};
 use crate::error::HttpApiError;
 use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
-use axum::response::{IntoResponse, Response};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use cms_core::{
-    Actor, ApiError, ApiResponse, AuthProviderConfigDto, DataTransferSummaryDto, EmailOutboxDto,
-    EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, PermissionRule,
-    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
+    Actor, ApiError, ApiResponse, AdminSsoProviderDto, AuthProviderConfigDto,
+    DataTransferSummaryDto, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto,
+    EndUserAuthResponse, EndUserDto, PermissionRule, PublicSsoProviderDto, UpAdvancedSettingsDto,
+    UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
 };
 use cms_services::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
     EndUserLoginInput, EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto,
-    ResetPasswordInput, SendTestEmailInput, ServiceContainer, UpdateAuthProviderInput,
-    UpdateEmailSettingsInput, UpdateUpAdvancedSettingsInput, UpdateWebhookInput,
-    UpdateWorkflowConfigInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    ResetPasswordInput, SendTestEmailInput, ServiceContainer, UpdateAdminSsoProviderInput,
+    UpdateAuthProviderInput, UpdateEmailSettingsInput, UpdateUpAdvancedSettingsInput,
+    UpdateWebhookInput, UpdateWorkflowConfigInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 use serde::Deserialize;
 
@@ -91,6 +92,19 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
         .route(
             "/admin/workflows/config",
             get(admin_get_workflow_config_handler).put(admin_update_workflow_config_handler),
+        )
+        // --- Admin Single Sign-On (Google & GitHub) ---
+        .route("/admin/sso/enabled", get(public_list_sso_providers_handler))
+        .route("/admin/sso/exchange", post(public_exchange_sso_code_handler))
+        .route("/admin/sso/providers", get(admin_list_sso_providers_handler))
+        .route(
+            "/admin/sso/providers/{provider}",
+            put(admin_update_sso_provider_handler),
+        )
+        .route("/admin/connect/{provider}", get(admin_sso_connect_handler))
+        .route(
+            "/admin/connect/{provider}/callback",
+            get(admin_sso_callback_handler),
         )
         // --- Webhooks ---
         .route(
@@ -410,6 +424,148 @@ async fn admin_update_workflow_config_handler(
     enforce_permission(&actor, "admin::workflows.update", None)?;
     let saved = services.integrations.update_workflow_config(input).await?;
     Ok(Json(ApiResponse::new(saved)))
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SsoCallbackQuery {
+    code: Option<String>,
+    state: Option<String>,
+    error: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SsoExchangeBody {
+    code: String,
+}
+
+fn resolve_request_origin(headers: &HeaderMap, fallback: &str) -> String {
+    if let Some(origin) = headers.get("origin").and_then(|v| v.to_str().ok()) {
+        if origin.starts_with("http://") || origin.starts_with("https://") {
+            return origin.trim_end_matches('/').to_string();
+        }
+    }
+    if let Some(host) = headers
+        .get("x-forwarded-host")
+        .or_else(|| headers.get(header::HOST))
+        .and_then(|v| v.to_str().ok())
+    {
+        let proto = headers
+            .get("x-forwarded-proto")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or("http");
+        return format!("{proto}://{host}");
+    }
+    fallback.trim_end_matches('/').to_string()
+}
+
+async fn public_list_sso_providers_handler(
+    State(services): State<ServiceContainer>,
+) -> Result<Json<ApiResponse<Vec<PublicSsoProviderDto>>>, HttpApiError> {
+    let list = services.integrations.list_public_sso_providers().await?;
+    Ok(Json(ApiResponse::new(list)))
+}
+
+async fn admin_list_sso_providers_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+) -> Result<Json<ApiResponse<Vec<AdminSsoProviderDto>>>, HttpApiError> {
+    enforce_permission(&actor, "admin::roles.read", None)?;
+    let list = services.integrations.list_admin_sso_providers().await?;
+    Ok(Json(ApiResponse::new(list)))
+}
+
+async fn admin_update_sso_provider_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(provider): Path<String>,
+    Json(input): Json<UpdateAdminSsoProviderInput>,
+) -> Result<Json<ApiResponse<AdminSsoProviderDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::roles.update", None)?;
+    let saved = services
+        .integrations
+        .update_admin_sso_provider(&provider, input)
+        .await?;
+    Ok(Json(ApiResponse::new(saved)))
+}
+
+async fn admin_sso_connect_handler(
+    State(services): State<ServiceContainer>,
+    headers: HeaderMap,
+    Path(provider): Path<String>,
+) -> Result<Redirect, HttpApiError> {
+    let origin = resolve_request_origin(&headers, &services.config.public_url);
+    let url = services
+        .integrations
+        .build_admin_sso_authorize_url(&provider, &origin)
+        .await?;
+    Ok(Redirect::temporary(&url))
+}
+
+async fn admin_sso_callback_handler(
+    State(services): State<ServiceContainer>,
+    headers: HeaderMap,
+    Path(provider): Path<String>,
+    Query(q): Query<SsoCallbackQuery>,
+) -> Redirect {
+    let origin = resolve_request_origin(&headers, &services.config.public_url);
+    if let Some(err) = q.error {
+        let msg = percent_encode_query(&format!("SSO provider error: {err}"));
+        return Redirect::temporary(&format!("{origin}/login?sso_error={msg}"));
+    }
+
+    let (Some(code), Some(state)) = (q.code.as_deref(), q.state.as_deref()) else {
+        let msg = percent_encode_query("Missing authorization code or state.");
+        return Redirect::temporary(&format!("{origin}/login?sso_error={msg}"));
+    };
+
+    match services
+        .integrations
+        .complete_admin_sso_callback(&provider, code, state, &origin)
+        .await
+    {
+        Ok((sso_code, redirect_origin)) => {
+            let encoded = percent_encode_query(&sso_code);
+            Redirect::temporary(&format!("{redirect_origin}/login?sso_code={encoded}"))
+        }
+        Err(e) => {
+            let msg = percent_encode_query(&e.to_string());
+            Redirect::temporary(&format!("{origin}/login?sso_error={msg}"))
+        }
+    }
+}
+
+fn percent_encode_query(input: &str) -> String {
+    let mut out = String::with_capacity(input.len() + 8);
+    for b in input.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(*b as char);
+            }
+            _ => {
+                out.push('%');
+                out.push_str(&format!("{:02X}", b));
+            }
+        }
+    }
+    out
+}
+
+async fn public_exchange_sso_code_handler(
+    State(services): State<ServiceContainer>,
+    headers: HeaderMap,
+    Json(body): Json<SsoExchangeBody>,
+) -> Result<Json<ApiResponse<cms_core::AuthTokenResponse>>, HttpApiError> {
+    let ip = client_ip(&headers);
+    let ua = headers
+        .get(header::USER_AGENT)
+        .and_then(|v| v.to_str().ok());
+    let auth_res = services
+        .integrations
+        .exchange_admin_sso_code(&body.code, ua, Some(&ip))
+        .await?;
+    Ok(Json(ApiResponse::new(auth_res)))
 }
 
 // ============================================================================

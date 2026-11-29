@@ -450,6 +450,19 @@ export interface WorkflowConfigDto {
   updatedAt: string | null;
 }
 
+export interface AdminSsoProviderDto {
+  provider: "google" | "github";
+  enabled: boolean;
+  clientId: string;
+  hasClientSecret: boolean;
+  updatedAt: string | null;
+}
+
+export interface PublicSsoProviderDto {
+  provider: "google" | "github";
+  label: string;
+}
+
 export interface EndUserDto {
   id: string;
   documentId: string;
@@ -663,6 +676,35 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ refreshToken }),
     }),
+
+  // Admin Single Sign-On (Google & GitHub)
+  listPublicSsoProviders: async () =>
+    (await requestJson<ApiResponse<PublicSsoProviderDto[]>>("/admin/sso/enabled")).data,
+
+  exchangeSsoCode: async (code: string) =>
+    (
+      await requestJson<ApiResponse<AuthTokenResponse>>("/admin/sso/exchange", {
+        method: "POST",
+        body: JSON.stringify({ code }),
+      })
+    ).data,
+
+  listAdminSsoProviders: async () =>
+    (await requestJson<ApiResponse<AdminSsoProviderDto[]>>("/admin/sso/providers")).data,
+
+  updateAdminSsoProvider: async (
+    provider: "google" | "github",
+    payload: { enabled: boolean; clientId: string; clientSecret?: string },
+  ) =>
+    (
+      await requestJson<ApiResponse<AdminSsoProviderDto>>(
+        `/admin/sso/providers/${encodeURIComponent(provider)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
 
   // Users
   listAdminUsers: async () =>

@@ -1,8 +1,8 @@
 use crate::pool::DbPools;
 use cms_core::{
-    ApiError, ApiResult, AuthProviderConfigDto, DocumentId, EmailOutboxDto, EmailTemplateDto,
-    EndUserDto, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
-    WorkflowConfigDto,
+    ApiError, ApiResult, AuthProviderConfigDto, DocumentId, EmailOutboxDto,
+    EmailTemplateDto, EndUserDto, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto,
+    WebhookDto, WorkflowConfigDto,
 };
 use sqlx::Row;
 use std::collections::BTreeMap;
@@ -124,6 +124,15 @@ pub struct UpdateEmailTemplateRecord {
     pub html_body: String,
     pub text_body: String,
     pub icon: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdminSsoProviderRecord {
+    pub provider: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub client_secret: String,
+    pub updated_at: String,
 }
 
 #[derive(Clone)]
@@ -1286,6 +1295,79 @@ impl IntegrationsRepository {
         .map_err(|e| ApiError::Internal(format!("fetch saved workflow_config failed: {e}")))?;
 
         Ok(map_workflow_config_row(row))
+    }
+
+    pub async fn list_admin_sso_providers(&self) -> ApiResult<Vec<AdminSsoProviderRecord>> {
+        let rows = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers",
+        )
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_admin_sso_providers failed: {e}")))?;
+
+        Ok(rows.into_iter().map(map_admin_sso_row).collect())
+    }
+
+    pub async fn get_admin_sso_provider(
+        &self,
+        provider: &str,
+    ) -> ApiResult<Option<AdminSsoProviderRecord>> {
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(provider)
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_admin_sso_provider failed: {e}")))?;
+
+        Ok(row.map(map_admin_sso_row))
+    }
+
+    pub async fn upsert_admin_sso_provider(
+        &self,
+        provider: &str,
+        enabled: bool,
+        client_id: &str,
+        client_secret: &str,
+    ) -> ApiResult<AdminSsoProviderRecord> {
+        sqlx::query(
+            r#"
+            INSERT INTO admin_sso_providers (provider, enabled, client_id, client_secret, updated_at)
+            VALUES (?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(provider) DO UPDATE SET
+                enabled = excluded.enabled,
+                client_id = excluded.client_id,
+                client_secret = excluded.client_secret,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(provider)
+        .bind(if enabled { 1 } else { 0 })
+        .bind(client_id)
+        .bind(client_secret)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_admin_sso_provider failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(provider)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved admin_sso_provider failed: {e}")))?;
+
+        Ok(map_admin_sso_row(row))
+    }
+}
+
+fn map_admin_sso_row(r: sqlx::sqlite::SqliteRow) -> AdminSsoProviderRecord {
+    AdminSsoProviderRecord {
+        provider: r.get("provider"),
+        enabled: r.get::<i64, _>("enabled") != 0,
+        client_id: r.get("client_id"),
+        client_secret: r.get("client_secret"),
+        updated_at: r.get("updated_at"),
     }
 }
 

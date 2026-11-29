@@ -159,6 +159,23 @@ pub struct WorkflowConfigDto {
     pub updated_at: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AdminSsoProviderDto {
+    pub provider: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub has_client_secret: bool,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicSsoProviderDto {
+    pub provider: String,
+    pub label: String,
+}
+
 pub const SUPPORTED_WEBHOOK_EVENTS: &[&str] = &[
     "entry.create",
     "entry.update",

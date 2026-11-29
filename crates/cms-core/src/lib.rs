@@ -25,10 +25,10 @@ pub use governance::{
     ResolvedPreviewDto, WorkflowEntryDto, WorkflowStageDto,
 };
 pub use integrations::{
-    sanitize_csv_cell, validate_webhook_url, AuthProviderConfigDto, DataTransferSummaryDto,
-    EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto,
-    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
-    SUPPORTED_WEBHOOK_EVENTS,
+    sanitize_csv_cell, validate_webhook_url, AdminSsoProviderDto, AuthProviderConfigDto,
+    DataTransferSummaryDto, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto,
+    EndUserAuthResponse, EndUserDto, PublicSsoProviderDto, UpAdvancedSettingsDto, UserRoleDto,
+    WebhookDeliveryDto, WebhookDto, WorkflowConfigDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 pub use media::{
     sanitize_filename, validate_storage_key, LocalDiskProvider, MediaFileDto, MediaFolderDto,

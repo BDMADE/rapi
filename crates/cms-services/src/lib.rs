@@ -23,8 +23,9 @@ pub use integrations::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
     EndUserLoginInput, EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput,
     IntegrationsService, PlatformBundleDto, ResetPasswordInput, SendTestEmailInput,
-    UpdateAuthProviderInput, UpdateEmailSettingsInput, UpdateUpAdvancedSettingsInput,
-    UpdateWebhookInput, UpdateWorkflowConfigInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    UpdateAdminSsoProviderInput, UpdateAuthProviderInput, UpdateEmailSettingsInput,
+    UpdateUpAdvancedSettingsInput, UpdateWebhookInput, UpdateWorkflowConfigInput,
+    UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 pub use media::{CropImageInput, MediaService, UpdateMediaMetadataInput, UploadFileMetadata};
 pub use schema::SchemaService;

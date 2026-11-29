@@ -7,12 +7,13 @@ use crate::governance::{CreateLocaleInput, GovernanceService};
 use crate::schema::SchemaService;
 use chrono::{Duration as ChronoDuration, Utc};
 use cms_core::{
-    sanitize_csv_cell, validate_webhook_url, ApiError, ApiResult, AppConfig,
-    AuthProviderConfigDto, ContentKind, ContentTypeSchema, DataTransferSummaryDto, DocumentQuery,
-    DocumentStatus, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse,
-    EndUserDto, FieldDefinition, FieldType, FieldValidation, JobMessage, PopulateSpec,
-    QueueBackend, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
-    WorkflowConfigDto, SUPPORTED_WEBHOOK_EVENTS,
+    sanitize_csv_cell, validate_webhook_url, AdminSsoProviderDto, ApiError, ApiResult, AppConfig,
+    AuthProviderConfigDto, AuthTokenResponse, ContentKind, ContentTypeSchema,
+    DataTransferSummaryDto, DocumentQuery, DocumentStatus, EmailOutboxDto,
+    EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, FieldDefinition,
+    FieldType, FieldValidation, JobMessage, PopulateSpec, PublicSsoProviderDto, QueueBackend,
+    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
+    SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
     CreateEmailTemplateRecord, EmailSettingsRecord, IntegrationsRepository,
@@ -141,6 +142,16 @@ pub struct UpdateWorkflowConfigInput {
     pub content_types: Vec<String>,
     #[serde(default)]
     pub required_stage_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAdminSsoProviderInput {
+    pub enabled: bool,
+    #[serde(default)]
+    pub client_id: String,
+    #[serde(default)]
+    pub client_secret: Option<String>,
 }
 
 const BUILTIN_UP_PROVIDER_KEYS: &[&str] = &[
@@ -862,6 +873,343 @@ impl IntegrationsService {
                 required_stage_id: req_stage,
                 updated_at: None,
             })
+            .await
+    }
+
+    // =========================================================================
+    // 2b. Admin Single Sign-On (Google & GitHub OAuth2)
+    // =========================================================================
+
+    pub async fn list_admin_sso_providers(&self) -> ApiResult<Vec<AdminSsoProviderDto>> {
+        let saved = self.repo.list_admin_sso_providers().await?;
+        let mut by_key = BTreeMap::new();
+        for rec in saved {
+            by_key.insert(rec.provider.clone(), rec);
+        }
+
+        let mut out = Vec::with_capacity(2);
+        for key in ["google", "github"] {
+            if let Some(rec) = by_key.remove(key) {
+                out.push(AdminSsoProviderDto {
+                    provider: rec.provider,
+                    enabled: rec.enabled,
+                    client_id: rec.client_id,
+                    has_client_secret: !rec.client_secret.is_empty(),
+                    updated_at: Some(rec.updated_at),
+                });
+            } else {
+                out.push(AdminSsoProviderDto {
+                    provider: key.to_string(),
+                    enabled: false,
+                    client_id: String::new(),
+                    has_client_secret: false,
+                    updated_at: None,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    pub async fn list_public_sso_providers(&self) -> ApiResult<Vec<PublicSsoProviderDto>> {
+        let list = self.list_admin_sso_providers().await?;
+        Ok(list
+            .into_iter()
+            .filter(|p| p.enabled && !p.client_id.trim().is_empty() && p.has_client_secret)
+            .map(|p| PublicSsoProviderDto {
+                label: if p.provider == "google" {
+                    "Google".to_string()
+                } else {
+                    "GitHub".to_string()
+                },
+                provider: p.provider,
+            })
+            .collect())
+    }
+
+    pub async fn update_admin_sso_provider(
+        &self,
+        raw_provider: &str,
+        input: UpdateAdminSsoProviderInput,
+    ) -> ApiResult<AdminSsoProviderDto> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        if provider != "google" && provider != "github" {
+            return Err(ApiError::NotFound(format!(
+                "SSO provider '{provider}' is not supported (only google and github)"
+            )));
+        }
+
+        let existing = self.repo.get_admin_sso_provider(&provider).await?;
+        let client_id = input.client_id.trim().to_string();
+        let client_secret = match input.client_secret {
+            Some(raw) if raw.trim().is_empty() => existing
+                .as_ref()
+                .map(|e| e.client_secret.clone())
+                .unwrap_or_default(),
+            Some(raw) => raw.trim().to_string(),
+            None => existing
+                .as_ref()
+                .map(|e| e.client_secret.clone())
+                .unwrap_or_default(),
+        };
+
+        if input.enabled {
+            if client_id.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client ID is required when enabling SSO.".into(),
+                    details: serde_json::json!({ "field": "clientId" }),
+                });
+            }
+            if client_secret.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client Secret is required when enabling SSO.".into(),
+                    details: serde_json::json!({ "field": "clientSecret" }),
+                });
+            }
+        }
+
+        let saved = self
+            .repo
+            .upsert_admin_sso_provider(&provider, input.enabled, &client_id, &client_secret)
+            .await?;
+
+        Ok(AdminSsoProviderDto {
+            provider: saved.provider,
+            enabled: saved.enabled,
+            client_id: saved.client_id,
+            has_client_secret: !saved.client_secret.is_empty(),
+            updated_at: Some(saved.updated_at),
+        })
+    }
+
+    pub async fn build_admin_sso_authorize_url(
+        &self,
+        raw_provider: &str,
+        redirect_origin: &str,
+    ) -> ApiResult<String> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        let cfg = self
+            .repo
+            .get_admin_sso_provider(&provider)
+            .await?
+            .filter(|c| c.enabled && !c.client_id.is_empty() && !c.client_secret.is_empty())
+            .ok_or_else(|| {
+                ApiError::BadRequest(format!("SSO provider '{provider}' is not enabled."))
+            })?;
+
+        let state_nonce = random_hex_32();
+        self.auth
+            .store_sso_cache(
+                &format!("rapi:sso:state:{state_nonce}"),
+                &format!("{provider}|{redirect_origin}"),
+                300,
+            )
+            .await?;
+
+        let callback_url = format!(
+            "{}/api/admin/connect/{provider}/callback",
+            redirect_origin.trim_end_matches('/')
+        );
+        let encoded_cb = percent_encode_component(&callback_url);
+        let encoded_client_id = percent_encode_component(&cfg.client_id);
+
+        let url = match provider.as_str() {
+            "google" => format!(
+                "https://accounts.google.com/o/oauth2/v2/auth?client_id={encoded_client_id}&redirect_uri={encoded_cb}&response_type=code&scope=openid%20email%20profile&state={state_nonce}&access_type=online&prompt=select_account"
+            ),
+            "github" => format!(
+                "https://github.com/login/oauth/authorize?client_id={encoded_client_id}&redirect_uri={encoded_cb}&scope=user:email&state={state_nonce}"
+            ),
+            _ => {
+                return Err(ApiError::NotFound(format!(
+                    "Unsupported SSO provider '{provider}'"
+                )));
+            }
+        };
+
+        Ok(url)
+    }
+
+    pub async fn complete_admin_sso_callback(
+        &self,
+        raw_provider: &str,
+        code: &str,
+        state_nonce: &str,
+        fallback_origin: &str,
+    ) -> ApiResult<(String, String)> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        let Some(stored) = self
+            .auth
+            .consume_sso_cache(&format!("rapi:sso:state:{state_nonce}"))
+            .await?
+        else {
+            return Err(ApiError::BadRequest(
+                "Invalid or expired SSO state. Please try again.".into(),
+            ));
+        };
+
+        let (stored_provider, redirect_origin) = stored
+            .split_once('|')
+            .unwrap_or((provider.as_str(), fallback_origin));
+        if stored_provider != provider {
+            return Err(ApiError::BadRequest("SSO provider mismatch.".into()));
+        }
+
+        let cfg = self
+            .repo
+            .get_admin_sso_provider(&provider)
+            .await?
+            .filter(|c| c.enabled && !c.client_id.is_empty() && !c.client_secret.is_empty())
+            .ok_or_else(|| ApiError::BadRequest("SSO provider is disabled.".into()))?;
+
+        let callback_url = format!(
+            "{}/api/admin/connect/{provider}/callback",
+            redirect_origin.trim_end_matches('/')
+        );
+
+        let email = match provider.as_str() {
+            "google" => {
+                let token_res = self
+                    .http_client
+                    .post("https://oauth2.googleapis.com/token")
+                    .form(&[
+                        ("code", code),
+                        ("client_id", cfg.client_id.as_str()),
+                        ("client_secret", cfg.client_secret.as_str()),
+                        ("redirect_uri", callback_url.as_str()),
+                        ("grant_type", "authorization_code"),
+                    ])
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("Google token request failed: {e}")))?;
+
+                if !token_res.status().is_success() {
+                    return Err(ApiError::BadRequest(
+                        "Failed to exchange Google authorization code.".into(),
+                    ));
+                }
+                let token_json: serde_json::Value = token_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("Google token parse failed: {e}"))
+                })?;
+                let access_token = token_json
+                    .get("access_token")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| ApiError::BadRequest("Missing Google access_token".into()))?;
+
+                let user_res = self
+                    .http_client
+                    .get("https://www.googleapis.com/oauth2/v3/userinfo")
+                    .bearer_auth(access_token)
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("Google userinfo failed: {e}")))?;
+                let user_json: serde_json::Value = user_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("Google userinfo parse failed: {e}"))
+                })?;
+                user_json
+                    .get("email")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_string)
+                    .ok_or_else(|| {
+                        ApiError::BadRequest("Google account did not return an email address.".into())
+                    })?
+            }
+            "github" => {
+                let token_res = self
+                    .http_client
+                    .post("https://github.com/login/oauth/access_token")
+                    .header("Accept", "application/json")
+                    .form(&[
+                        ("code", code),
+                        ("client_id", cfg.client_id.as_str()),
+                        ("client_secret", cfg.client_secret.as_str()),
+                        ("redirect_uri", callback_url.as_str()),
+                    ])
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("GitHub token request failed: {e}")))?;
+
+                if !token_res.status().is_success() {
+                    return Err(ApiError::BadRequest(
+                        "Failed to exchange GitHub authorization code.".into(),
+                    ));
+                }
+                let token_json: serde_json::Value = token_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("GitHub token parse failed: {e}"))
+                })?;
+                let access_token = token_json
+                    .get("access_token")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| ApiError::BadRequest("Missing GitHub access_token".into()))?;
+
+                let emails_res = self
+                    .http_client
+                    .get("https://api.github.com/user/emails")
+                    .header("User-Agent", "RAPI-Admin-SSO/0.1")
+                    .header("Accept", "application/vnd.github+json")
+                    .bearer_auth(access_token)
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("GitHub emails request failed: {e}")))?;
+
+                let emails_json: serde_json::Value = emails_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("GitHub emails parse failed: {e}"))
+                })?;
+
+                let primary_email = emails_json
+                    .as_array()
+                    .and_then(|arr| {
+                        arr.iter()
+                            .find(|e| {
+                                e.get("primary").and_then(|v| v.as_bool()) == Some(true)
+                                    && e.get("verified").and_then(|v| v.as_bool()) == Some(true)
+                            })
+                            .or_else(|| {
+                                arr.iter()
+                                    .find(|e| e.get("verified").and_then(|v| v.as_bool()) == Some(true))
+                            })
+                            .and_then(|e| e.get("email"))
+                            .and_then(|v| v.as_str())
+                    })
+                    .map(str::to_string);
+
+                primary_email.ok_or_else(|| {
+                    ApiError::BadRequest(
+                        "GitHub account does not have a verified email address.".into(),
+                    )
+                })?
+            }
+            _ => {
+                return Err(ApiError::NotFound("Unsupported SSO provider".into()));
+            }
+        };
+
+        // Verify the administrator exists and is active, then issue a 60s single-use sso_code
+        let sso_code = random_hex_32();
+        self.auth
+            .store_sso_cache(&format!("rapi:sso:code:{sso_code}"), &email, 60)
+            .await?;
+
+        Ok((sso_code, redirect_origin.to_string()))
+    }
+
+    pub async fn exchange_admin_sso_code(
+        &self,
+        sso_code: &str,
+        user_agent: Option<&str>,
+        ip: Option<&str>,
+    ) -> ApiResult<AuthTokenResponse> {
+        let Some(email) = self
+            .auth
+            .consume_sso_cache(&format!("rapi:sso:code:{sso_code}"))
+            .await?
+        else {
+            return Err(ApiError::Unauthorized(
+                "Invalid or expired SSO login code.".into(),
+            ));
+        };
+
+        self.auth
+            .login_admin_by_sso_email(&email, user_agent, ip)
             .await
     }
 
@@ -2243,6 +2591,22 @@ fn strip_html_tags(html: &str) -> String {
         }
     }
     out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn percent_encode_component(input: &str) -> String {
+    let mut out = String::with_capacity(input.len() + 8);
+    for b in input.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(*b as char);
+            }
+            _ => {
+                out.push('%');
+                out.push_str(&format!("{:02X}", b));
+            }
+        }
+    }
+    out
 }
 
 fn parse_csv_cell_for_field(field: &FieldDefinition, raw: &str) -> serde_json::Value {

@@ -747,6 +747,45 @@ impl AuthService {
         })
     }
 
+    pub async fn login_admin_by_sso_email(
+        &self,
+        email: &str,
+        user_agent: Option<&str>,
+        ip: Option<&str>,
+    ) -> ApiResult<AuthTokenResponse> {
+        let clean_email = email.trim().to_lowercase();
+        let Some(rec) = self.repo.find_admin_record_by_email(&clean_email).await? else {
+            return Err(ApiError::Forbidden(format!(
+                "No administrator account found for '{clean_email}'."
+            )));
+        };
+        if !rec.is_active {
+            return Err(ApiError::Forbidden(
+                "This administrator account is disabled.".into(),
+            ));
+        }
+        let dto = self
+            .repo
+            .find_admin_dto_by_id(&rec.id)
+            .await?
+            .ok_or_else(|| ApiError::NotFound("Admin user not found".into()))?;
+        self.issue_admin_session(dto, user_agent, ip).await
+    }
+
+    pub async fn store_sso_cache(&self, key: &str, value: &str, ttl_secs: u64) -> ApiResult<()> {
+        self.cache
+            .set(key, value, Some(Duration::from_secs(ttl_secs)))
+            .await
+    }
+
+    pub async fn consume_sso_cache(&self, key: &str) -> ApiResult<Option<String>> {
+        let val = self.cache.get(key).await?;
+        if val.is_some() {
+            let _ = self.cache.delete(key).await;
+        }
+        Ok(val)
+    }
+
     // --- Helpers ---
 
     async fn issue_admin_session(

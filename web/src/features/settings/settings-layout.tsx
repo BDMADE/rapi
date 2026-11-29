@@ -91,6 +91,7 @@ export function SettingsLayout() {
     location.pathname.startsWith("/settings/content-history") ||
     location.pathname.startsWith("/settings/releases") ||
     location.pathname.startsWith("/settings/workflows") ||
+    location.pathname.startsWith("/settings/sso") ||
     location.pathname.startsWith("/settings/users-permissions/roles") ||
     location.pathname.startsWith("/settings/users-permissions/providers") ||
     location.pathname.startsWith("/settings/users-permissions/email-templates") ||

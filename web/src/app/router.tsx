@@ -38,6 +38,7 @@ import {
 } from "@/features/settings/overview-settings-page";
 import { ReviewWorkflowsPage } from "@/features/settings/review-workflows-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
+import { SsoSettingsPage } from "@/features/settings/sso-settings-page";
 import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
 import { UsersPermissionsAdvancedSettingsPage } from "@/features/settings/users-permissions-advanced-settings-page";
 import { UsersPermissionsEmailTemplatesPage } from "@/features/settings/users-permissions-email-templates-page";
@@ -268,6 +269,10 @@ export const router = createBrowserRouter([
           {
             path: "workflows",
             element: <ReviewWorkflowsPage />,
+          },
+          {
+            path: "sso",
+            element: <SsoSettingsPage />,
           },
           {
             path: "audit-logs",
