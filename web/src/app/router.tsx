@@ -41,6 +41,7 @@ import {
 } from "@/features/settings/overview-settings-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
 import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
+import { UsersPermissionsProvidersPage } from "@/features/settings/users-permissions-providers-page";
 import {
   UsersPermissionsRoleEditorPage,
   UsersPermissionsRolesListPage,
@@ -214,6 +215,10 @@ export const router = createBrowserRouter([
           {
             path: "users-permissions/roles/:roleId",
             element: <UsersPermissionsRoleEditorPage />,
+          },
+          {
+            path: "users-permissions/providers",
+            element: <UsersPermissionsProvidersPage />,
           },
           {
             path: "users-permissions/:section",

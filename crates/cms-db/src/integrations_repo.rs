@@ -1,7 +1,7 @@
 use crate::pool::DbPools;
 use cms_core::{
-    ApiError, ApiResult, DocumentId, EmailOutboxDto, EmailTemplateDto, EndUserDto,
-    WebhookDeliveryDto, WebhookDto, UserRoleDto,
+    ApiError, ApiResult, AuthProviderConfigDto, DocumentId, EmailOutboxDto, EmailTemplateDto,
+    EndUserDto, UserRoleDto, WebhookDeliveryDto, WebhookDto,
 };
 use sqlx::Row;
 use std::collections::BTreeMap;
@@ -870,6 +870,84 @@ impl IntegrationsRepository {
         .map_err(|e| ApiError::Internal(format!("fetch saved email_settings failed: {e}")))?;
 
         Ok(map_email_settings_row(row))
+    }
+
+    pub async fn list_up_providers(&self) -> ApiResult<Vec<AuthProviderConfigDto>> {
+        let rows = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers",
+        )
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_up_providers failed: {e}")))?;
+
+        Ok(rows.into_iter().map(map_up_provider_row).collect())
+    }
+
+    pub async fn get_up_provider(&self, key: &str) -> ApiResult<Option<AuthProviderConfigDto>> {
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(key)
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_up_provider failed: {e}")))?;
+
+        Ok(row.map(map_up_provider_row))
+    }
+
+    pub async fn upsert_up_provider(
+        &self,
+        dto: &AuthProviderConfigDto,
+    ) -> ApiResult<AuthProviderConfigDto> {
+        sqlx::query(
+            r#"
+            INSERT INTO up_providers (
+                provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(provider) DO UPDATE SET
+                enabled = excluded.enabled,
+                client_id = excluded.client_id,
+                client_secret = excluded.client_secret,
+                jwks_url = excluded.jwks_url,
+                subdomain = excluded.subdomain,
+                callback_url = excluded.callback_url,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.key)
+        .bind(if dto.enabled { 1 } else { 0 })
+        .bind(&dto.client_id)
+        .bind(&dto.client_secret)
+        .bind(&dto.jwks_url)
+        .bind(&dto.subdomain)
+        .bind(&dto.callback_url)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_up_provider failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(&dto.key)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved up_provider failed: {e}")))?;
+
+        Ok(map_up_provider_row(row))
+    }
+}
+
+fn map_up_provider_row(r: sqlx::sqlite::SqliteRow) -> AuthProviderConfigDto {
+    AuthProviderConfigDto {
+        key: r.get("provider"),
+        enabled: r.get::<i64, _>("enabled") != 0,
+        client_id: r.get("client_id"),
+        client_secret: r.get("client_secret"),
+        jwks_url: r.get("jwks_url"),
+        subdomain: r.get("subdomain"),
+        callback_url: r.get("callback_url"),
+        updated_at: Some(r.get("updated_at")),
     }
 }
 

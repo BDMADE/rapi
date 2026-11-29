@@ -7,11 +7,11 @@ use crate::governance::{CreateLocaleInput, GovernanceService};
 use crate::schema::SchemaService;
 use chrono::{Duration as ChronoDuration, Utc};
 use cms_core::{
-    sanitize_csv_cell, validate_webhook_url, ApiError, ApiResult, AppConfig, ContentKind,
-    ContentTypeSchema, DataTransferSummaryDto, DocumentQuery, DocumentStatus, EmailOutboxDto,
-    EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, FieldDefinition,
-    FieldType, FieldValidation, JobMessage, PopulateSpec, QueueBackend, UserRoleDto,
-    WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
+    sanitize_csv_cell, validate_webhook_url, ApiError, ApiResult, AppConfig,
+    AuthProviderConfigDto, ContentKind, ContentTypeSchema, DataTransferSummaryDto, DocumentQuery,
+    DocumentStatus, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse,
+    EndUserDto, FieldDefinition, FieldType, FieldValidation, JobMessage, PopulateSpec,
+    QueueBackend, UserRoleDto, WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
     EmailSettingsRecord, IntegrationsRepository, RecordEmailOutboxInput,
@@ -100,6 +100,67 @@ pub struct UpsertUserRoleInput {
     pub description: String,
     #[serde(default)]
     pub permissions: Option<Vec<cms_core::PermissionRule>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAuthProviderInput {
+    pub enabled: bool,
+    #[serde(default)]
+    pub client_id: String,
+    #[serde(default)]
+    pub client_secret: String,
+    #[serde(default)]
+    pub jwks_url: String,
+    #[serde(default)]
+    pub subdomain: String,
+    #[serde(default)]
+    pub callback_url: String,
+}
+
+const BUILTIN_UP_PROVIDER_KEYS: &[&str] = &[
+    "auth0",
+    "cas",
+    "cognito",
+    "discord",
+    "email",
+    "facebook",
+    "github",
+    "google",
+    "instagram",
+    "keycloak",
+    "linkedin",
+    "microsoft",
+    "patreon",
+    "reddit",
+    "twitch",
+    "twitter",
+    "vk",
+];
+
+fn default_up_provider_dto(key: &str) -> AuthProviderConfigDto {
+    let subdomain = match key {
+        "auth0" => "my-tenant.eu",
+        "cas" => "my.subdomain.com/cas",
+        "cognito" => "my.subdomain.com",
+        "keycloak" => "localhost:8080/auth/realms/master",
+        _ => "",
+    };
+    let callback_url = if key == "email" {
+        String::new()
+    } else {
+        format!("api/auth/{key}/callback")
+    };
+    AuthProviderConfigDto {
+        key: key.to_string(),
+        enabled: key == "email",
+        client_id: String::new(),
+        client_secret: String::new(),
+        jwks_url: String::new(),
+        subdomain: subdomain.to_string(),
+        callback_url,
+        updated_at: None,
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -231,6 +292,7 @@ impl IntegrationsService {
         &self,
         input: EndUserRegisterInput,
     ) -> ApiResult<EndUserAuthResponse> {
+        self.ensure_email_provider_enabled().await?;
         validate_username(&input.username)?;
         validate_email(&input.email)?;
         validate_password(&input.password)?;
@@ -273,6 +335,7 @@ impl IntegrationsService {
         &self,
         input: EndUserLoginInput,
     ) -> ApiResult<EndUserAuthResponse> {
+        self.ensure_email_provider_enabled().await?;
         let Some(rec) = self
             .repo
             .find_end_user_by_identifier(&input.identifier)
@@ -507,6 +570,98 @@ impl IntegrationsService {
 
     pub async fn delete_user_role(&self, id: &str) -> ApiResult<()> {
         self.repo.delete_user_role(id).await
+    }
+
+    async fn ensure_email_provider_enabled(&self) -> ApiResult<()> {
+        if let Some(cfg) = self.repo.get_up_provider("email").await? {
+            if !cfg.enabled {
+                return Err(ApiError::BadRequest("This provider is disabled.".into()));
+            }
+        }
+        Ok(())
+    }
+
+    pub async fn list_auth_providers(&self) -> ApiResult<Vec<AuthProviderConfigDto>> {
+        let saved = self.repo.list_up_providers().await?;
+        let mut saved_map = BTreeMap::new();
+        for item in saved {
+            saved_map.insert(item.key.clone(), item);
+        }
+
+        let mut out = Vec::with_capacity(BUILTIN_UP_PROVIDER_KEYS.len());
+        for &key in BUILTIN_UP_PROVIDER_KEYS {
+            if let Some(found) = saved_map.remove(key) {
+                out.push(found);
+            } else {
+                out.push(default_up_provider_dto(key));
+            }
+        }
+        Ok(out)
+    }
+
+    pub async fn update_auth_provider(
+        &self,
+        raw_key: &str,
+        input: UpdateAuthProviderInput,
+    ) -> ApiResult<AuthProviderConfigDto> {
+        let key = raw_key.trim().to_ascii_lowercase();
+        if !BUILTIN_UP_PROVIDER_KEYS.contains(&key.as_str()) {
+            return Err(ApiError::NotFound(format!(
+                "Auth provider '{key}' is not supported"
+            )));
+        }
+
+        let client_id = input.client_id.trim().to_string();
+        let client_secret = input.client_secret.trim().to_string();
+        let jwks_url = input.jwks_url.trim().to_string();
+        let subdomain = input.subdomain.trim().to_string();
+        let callback_url = input.callback_url.trim().to_string();
+
+        if input.enabled && key != "email" {
+            if client_id.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client ID is required when enabling this provider.".into(),
+                    details: serde_json::json!({ "field": "clientId" }),
+                });
+            }
+            if client_secret.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client Secret is required when enabling this provider.".into(),
+                    details: serde_json::json!({ "field": "clientSecret" }),
+                });
+            }
+            if matches!(key.as_str(), "auth0" | "cas" | "cognito" | "keycloak")
+                && subdomain.is_empty()
+            {
+                return Err(ApiError::Validation {
+                    message: "Host URI (Subdomain) is required.".into(),
+                    details: serde_json::json!({ "field": "subdomain" }),
+                });
+            }
+            let valid_redirect = (callback_url.starts_with("http://")
+                || callback_url.starts_with("https://"))
+                && callback_url.len() > 8
+                && !callback_url.chars().any(char::is_whitespace);
+            if !valid_redirect {
+                return Err(ApiError::Validation {
+                    message: "The value does not match the regex.".into(),
+                    details: serde_json::json!({ "field": "callbackUrl" }),
+                });
+            }
+        }
+
+        self.repo
+            .upsert_up_provider(&AuthProviderConfigDto {
+                key,
+                enabled: input.enabled,
+                client_id,
+                client_secret,
+                jwks_url,
+                subdomain,
+                callback_url,
+                updated_at: None,
+            })
+            .await
     }
 
     // =========================================================================

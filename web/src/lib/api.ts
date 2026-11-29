@@ -422,6 +422,17 @@ export interface UserRoleDto {
   updatedAt: string;
 }
 
+export interface AuthProviderConfigDto {
+  key: string;
+  enabled: boolean;
+  clientId: string;
+  clientSecret: string;
+  jwksUrl: string;
+  subdomain: string;
+  callbackUrl: string;
+  updatedAt: string | null;
+}
+
 export interface EndUserDto {
   id: string;
   documentId: string;
@@ -1401,6 +1412,34 @@ export const api = {
         {
           method: "PUT",
           body: JSON.stringify({ permissions }),
+        },
+      )
+    ).data,
+
+  listAuthProviders: async () =>
+    (
+      await requestJson<ApiResponse<AuthProviderConfigDto[]>>(
+        "/admin/users-permissions/providers",
+      )
+    ).data,
+
+  updateAuthProvider: async (
+    key: string,
+    payload: {
+      enabled: boolean;
+      clientId: string;
+      clientSecret: string;
+      jwksUrl: string;
+      subdomain: string;
+      callbackUrl: string;
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<AuthProviderConfigDto>>(
+        `/admin/users-permissions/providers/${encodeURIComponent(key)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
         },
       )
     ).data,

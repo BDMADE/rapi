@@ -118,6 +118,19 @@ pub struct DataTransferSummaryDto {
     pub relations_imported: usize,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AuthProviderConfigDto {
+    pub key: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub client_secret: String,
+    pub jwks_url: String,
+    pub subdomain: String,
+    pub callback_url: String,
+    pub updated_at: Option<String>,
+}
+
 pub const SUPPORTED_WEBHOOK_EVENTS: &[&str] = &[
     "entry.create",
     "entry.update",

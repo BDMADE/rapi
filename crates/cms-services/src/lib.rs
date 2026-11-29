@@ -22,8 +22,8 @@ pub use governance::{
 pub use integrations::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
     EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput, IntegrationsService,
-    PlatformBundleDto, ResetPasswordInput, SendTestEmailInput, UpdateEmailSettingsInput,
-    UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
+    PlatformBundleDto, ResetPasswordInput, SendTestEmailInput, UpdateAuthProviderInput,
+    UpdateEmailSettingsInput, UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 pub use media::{CropImageInput, MediaService, UpdateMediaMetadataInput, UploadFileMetadata};
 pub use schema::SchemaService;

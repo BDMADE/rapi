@@ -6,15 +6,15 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use cms_core::{
-    Actor, ApiError, ApiResponse, DataTransferSummaryDto, EmailOutboxDto, EmailSettingsStatusDto,
-    EmailTemplateDto, EndUserAuthResponse, EndUserDto, PermissionRule, UserRoleDto,
-    WebhookDeliveryDto, WebhookDto,
+    Actor, ApiError, ApiResponse, AuthProviderConfigDto, DataTransferSummaryDto, EmailOutboxDto,
+    EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, PermissionRule,
+    UserRoleDto, WebhookDeliveryDto, WebhookDto,
 };
 use cms_services::{
     AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
     EndUserRegisterInput, ForgotPasswordInput, PlatformBundleDto, ResetPasswordInput,
-    SendTestEmailInput, ServiceContainer, UpdateEmailSettingsInput, UpdateWebhookInput,
-    UpsertEmailTemplateInput, UpsertUserRoleInput,
+    SendTestEmailInput, ServiceContainer, UpdateAuthProviderInput, UpdateEmailSettingsInput,
+    UpdateWebhookInput, UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 use serde::Deserialize;
 
@@ -73,6 +73,14 @@ pub fn integrations_routes() -> Router<ServiceContainer> {
         .route(
             "/admin/user-roles/{id}/permissions",
             get(admin_get_user_role_perms_handler).put(admin_update_user_role_perms_handler),
+        )
+        .route(
+            "/admin/users-permissions/providers",
+            get(admin_list_auth_providers_handler),
+        )
+        .route(
+            "/admin/users-permissions/providers/{provider}",
+            put(admin_update_auth_provider_handler),
         )
         // --- Webhooks ---
         .route(
@@ -325,6 +333,29 @@ async fn admin_update_user_role_perms_handler(
         .update_user_role_permissions(&id, &body.permissions)
         .await?;
     Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn admin_list_auth_providers_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+) -> Result<Json<ApiResponse<Vec<AuthProviderConfigDto>>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.read", None)?;
+    let list = services.integrations.list_auth_providers().await?;
+    Ok(Json(ApiResponse::new(list)))
+}
+
+async fn admin_update_auth_provider_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(provider): Path<String>,
+    Json(input): Json<UpdateAuthProviderInput>,
+) -> Result<Json<ApiResponse<AuthProviderConfigDto>>, HttpApiError> {
+    enforce_permission(&actor, "plugin::users-permissions.users.update", None)?;
+    let saved = services
+        .integrations
+        .update_auth_provider(&provider, input)
+        .await?;
+    Ok(Json(ApiResponse::new(saved)))
 }
 
 // ============================================================================
