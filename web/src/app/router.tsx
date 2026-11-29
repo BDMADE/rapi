@@ -23,7 +23,6 @@ import { LocalesPage } from "@/features/settings/i18n-page";
 import {
   DataTransferPage,
   EmailSettingsPage,
-  WebhooksPage,
 } from "@/features/settings/integrations-pages";
 import {
   InstalledPluginsSettingsPage,
@@ -32,6 +31,7 @@ import {
 } from "@/features/settings/overview-settings-page";
 import { SettingsLayout } from "@/features/settings/settings-layout";
 import { TokenEditorPage, TokensPage } from "@/features/settings/tokens-page";
+import { WebhookEditorPage, WebhooksPage } from "@/features/settings/webhooks-page";
 import { UsersRolesPage } from "@/features/users-roles/users-roles-page";
 
 export const router = createBrowserRouter([
@@ -209,6 +209,14 @@ export const router = createBrowserRouter([
           {
             path: "webhooks",
             element: <WebhooksPage />,
+          },
+          {
+            path: "webhooks/create",
+            element: <WebhookEditorPage />,
+          },
+          {
+            path: "webhooks/:webhookId",
+            element: <WebhookEditorPage />,
           },
           {
             path: "email",

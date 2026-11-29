@@ -33,7 +33,7 @@ const SETTINGS_SECTIONS: SettingsNavSection[] = [
       { label: "Review Workflows", to: "/settings/workflows", enterpriseBadge: true },
       { label: "Single Sign-On", to: "/settings/sso", enterpriseBadge: true },
       { label: "Transfer Tokens", to: "/settings/transfer-tokens", matchPrefix: true },
-      { label: "Webhooks", to: "/settings/webhooks" },
+      { label: "Webhooks", to: "/settings/webhooks", matchPrefix: true },
     ],
   },
   {
@@ -72,7 +72,8 @@ export function SettingsLayout() {
     location.pathname === "/settings/plugins" ||
     location.pathname.startsWith("/settings/api-tokens") ||
     location.pathname.startsWith("/settings/transfer-tokens") ||
-    location.pathname.startsWith("/settings/admin-tokens");
+    location.pathname.startsWith("/settings/admin-tokens") ||
+    location.pathname.startsWith("/settings/webhooks");
 
   return (
     <div className="flex min-h-screen bg-[#f6f6f9]">
