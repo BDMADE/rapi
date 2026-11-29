@@ -6,15 +6,11 @@ import {
   Globe,
   Home,
   Image as ImageIcon,
-  KeyRound,
   LayoutGrid,
-  LogOut,
-  Rocket,
   Search,
   Send,
   Settings,
   ShoppingCart,
-  User,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -177,12 +173,14 @@ export function AppLayout() {
   const isMediaLibraryRoute = location.pathname.startsWith("/media-library");
   const isContentTypeBuilderRoute = location.pathname.startsWith("/content-type-builder");
   const isSettingsRoute = location.pathname.startsWith("/settings");
+  const isAccountRoute = location.pathname.startsWith("/account");
   const isFullBleedSubnavRoute =
     isContentManagerRoute ||
     isReleasesRoute ||
     isMediaLibraryRoute ||
     isContentTypeBuilderRoute ||
-    isSettingsRoute;
+    isSettingsRoute ||
+    isAccountRoute;
   const hideTopHeader = isHomeRoute || isFullBleedSubnavRoute;
   const initials = getInitials(user?.firstname, user?.lastname, user?.email);
 
@@ -299,44 +297,41 @@ export function AppLayout() {
                 className="z-50 w-56 rounded-md border border-[#eaeaef] bg-white p-1.5 shadow-lg"
               >
                 {user && (
-                  <div className="border-b border-[#f0f0f5] px-2.5 py-2">
-                    <div className="truncate text-xs font-semibold text-[#32324d]">
+                  <div className="border-b border-[#f0f0f5] px-3 py-2.5">
+                    <div className="truncate text-xs font-bold text-[#32324d]">
                       {user.firstname} {user.lastname}
                     </div>
                     <div className="truncate text-[11px] text-[#666687]">{user.email}</div>
+                    <div className="mt-2">
+                      <span className="inline-flex items-center rounded-[4px] bg-[#eaeaef] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#666687]">
+                        {user.isSuperAdmin
+                          ? "SUPER ADMIN"
+                          : user.roles?.[0]?.name?.toUpperCase() ?? "ADMIN"}
+                      </span>
+                    </div>
                   </div>
                 )}
 
                 <div className="py-1">
                   <DropdownMenu.Item
                     onSelect={() => navigate("/account")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
-                    <User className="h-3.5 w-3.5" />
                     <span>Profile settings</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
-                    onSelect={() => navigate("/settings/api-tokens")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
+                    onSelect={() => navigate("/account/active-devices")}
+                    className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
-                    <KeyRound className="h-3.5 w-3.5" />
-                    <span>API Tokens</span>
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item
-                    onSelect={() => navigate("/settings/releases")}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
-                  >
-                    <Rocket className="h-3.5 w-3.5" />
-                    <span>Releases</span>
+                    <span>Active devices</span>
                   </DropdownMenu.Item>
                 </div>
 
                 <div className="border-t border-[#f0f0f5] pt-1">
                   <DropdownMenu.Item
                     onSelect={handleLogout}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
+                    className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                   >
-                    <LogOut className="h-3.5 w-3.5" />
                     <span>Log out</span>
                   </DropdownMenu.Item>
                 </div>

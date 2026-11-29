@@ -463,6 +463,15 @@ export interface PublicSsoProviderDto {
   label: string;
 }
 
+export interface AdminSessionDto {
+  id: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 export interface EndUserDto {
   id: string;
   documentId: string;
@@ -675,6 +684,30 @@ export const api = {
     requestJson<ApiResponse<{ ok: boolean }>>("/admin/logout", {
       method: "POST",
       body: JSON.stringify({ refreshToken }),
+    }),
+
+  listMySessions: async (refreshToken?: string | null) =>
+    (
+      await requestJson<ApiResponse<AdminSessionDto[]>>("/admin/users/me/sessions", {
+        headers: refreshToken ? { "x-refresh-token": refreshToken } : {},
+      })
+    ).data,
+
+  revokeMySession: async (id: string) =>
+    requestJson<ApiResponse<{ revoked: string }>>(
+      `/admin/users/me/sessions/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
+
+  revokeOtherSessions: async (refreshToken: string) =>
+    requestJson<ApiResponse<{ ok: boolean }>>("/admin/users/me/sessions/revoke-others", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
+    }),
+
+  revokeAllSessions: async () =>
+    requestJson<ApiResponse<{ ok: boolean }>>("/admin/users/me/sessions/revoke-all", {
+      method: "POST",
     }),
 
   // Admin Single Sign-On (Google & GitHub)

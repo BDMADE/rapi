@@ -12,8 +12,9 @@ pub mod runtime;
 pub mod schema;
 
 pub use auth::{
-    builtin_permission_catalog, Actor, AdminRoleDto, AdminRoleSummary, AdminUserDto, ApiTokenDto,
-    AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem, PermissionRule, TokenType,
+    builtin_permission_catalog, Actor, AdminRoleDto, AdminRoleSummary, AdminSessionDto,
+    AdminUserDto, ApiTokenDto, AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem,
+    PermissionRule, TokenType,
 };
 pub use content::{
     ContentVersionDto, DocumentQuery, PopulateFieldOpts, PopulateSpec, RelationConnectItem,

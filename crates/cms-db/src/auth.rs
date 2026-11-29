@@ -469,6 +469,73 @@ impl AuthRepository {
         Ok(())
     }
 
+    pub async fn list_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_hash: Option<&str>,
+    ) -> ApiResult<Vec<cms_core::AdminSessionDto>> {
+        let rows = sqlx::query(
+            r#"
+            SELECT id, refresh_token_hash, user_agent, ip_address, expires_at, created_at
+            FROM sessions
+            WHERE user_type = 'admin' AND user_id = ?
+            ORDER BY created_at DESC
+            "#,
+        )
+        .bind(user_id)
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_admin_sessions failed: {e}")))?;
+
+        Ok(rows
+            .into_iter()
+            .map(|r| {
+                let hash: String = r.get("refresh_token_hash");
+                let is_current = current_refresh_hash
+                    .map(|ch| ch == hash)
+                    .unwrap_or(false);
+                cms_core::AdminSessionDto {
+                    id: r.get("id"),
+                    user_agent: r.get("user_agent"),
+                    ip_address: r.get("ip_address"),
+                    created_at: r.get("created_at"),
+                    expires_at: r.get("expires_at"),
+                    is_current,
+                }
+            })
+            .collect())
+    }
+
+    pub async fn delete_admin_session_by_id(
+        &self,
+        user_id: &str,
+        session_id: &str,
+    ) -> ApiResult<()> {
+        sqlx::query("DELETE FROM sessions WHERE user_type = 'admin' AND user_id = ? AND id = ?")
+            .bind(user_id)
+            .bind(session_id)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_admin_session_by_id failed: {e}")))?;
+        Ok(())
+    }
+
+    pub async fn delete_other_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_hash: &str,
+    ) -> ApiResult<()> {
+        sqlx::query(
+            "DELETE FROM sessions WHERE user_type = 'admin' AND user_id = ? AND refresh_token_hash != ?",
+        )
+        .bind(user_id)
+        .bind(current_refresh_hash)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("delete_other_admin_sessions failed: {e}")))?;
+        Ok(())
+    }
+
     pub async fn role_exists(&self, role_id: &str) -> ApiResult<bool> {
         let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM admin_roles WHERE id = ?")
             .bind(role_id)

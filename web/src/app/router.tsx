@@ -14,6 +14,7 @@ import { OverviewPage } from "@/features/dashboard/overview-page";
 import { MarketplacePage } from "@/features/marketplace/marketplace-page";
 import { MediaLibraryPage } from "@/features/media/media-library-page";
 import { ModulePlaceholderPage } from "@/features/placeholders/workspace-views";
+import { ActiveDevicesPage } from "@/features/settings/active-devices-page";
 import {
   AdminRoleEditorPage,
   AdminRolesListPage,
@@ -137,6 +138,10 @@ export const router = createBrowserRouter([
       {
         path: "account",
         element: <AdminUserEditorPage isProfileMode />,
+      },
+      {
+        path: "account/active-devices",
+        element: <ActiveDevicesPage />,
       },
       {
         path: "settings",

@@ -786,6 +786,34 @@ impl AuthService {
         Ok(val)
     }
 
+    pub async fn list_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_token: Option<&str>,
+    ) -> ApiResult<Vec<cms_core::AdminSessionDto>> {
+        let hash = current_refresh_token.map(sha256_hex);
+        self.repo
+            .list_admin_sessions(user_id, hash.as_deref())
+            .await
+    }
+
+    pub async fn revoke_admin_session(&self, user_id: &str, session_id: &str) -> ApiResult<()> {
+        self.repo.delete_admin_session_by_id(user_id, session_id).await
+    }
+
+    pub async fn revoke_other_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_token: &str,
+    ) -> ApiResult<()> {
+        let hash = sha256_hex(current_refresh_token);
+        self.repo.delete_other_admin_sessions(user_id, &hash).await
+    }
+
+    pub async fn revoke_all_admin_sessions(&self, user_id: &str) -> ApiResult<()> {
+        self.repo.delete_sessions_for_user("admin", user_id).await
+    }
+
     // --- Helpers ---
 
     async fn issue_admin_session(
