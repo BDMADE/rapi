@@ -142,6 +142,7 @@ function ComponentScalarInput({
         <Select
           value={typeof value === "string" ? value : ""}
           onValueChange={onChange}
+          disabled={disabled}
           options={(field.validation?.enumValues ?? []).map((ev) => ({ value: ev, label: ev }))}
         />
       </div>

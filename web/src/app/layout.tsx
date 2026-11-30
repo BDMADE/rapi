@@ -66,7 +66,7 @@ const RAIL_ITEMS = [
     matchPrefix: "/content-type-builder",
   },
   {
-    label: "Marketplace & Plugins",
+    label: t("Marketplace & Plugins"),
     to: "/marketplace",
     icon: ShoppingCart,
     end: false,
@@ -176,6 +176,22 @@ export function AppLayout() {
 
   const configuredLocales = localesQuery.data ?? [];
 
+  const [customMenuLogo, setCustomMenuLogo] = useState<string | null>(
+    () => loadSavedBranding().menuLogoDataUrl,
+  );
+
+  useEffect(() => {
+    const syncBranding = () => {
+      setCustomMenuLogo(loadSavedBranding().menuLogoDataUrl);
+    };
+    window.addEventListener(BRANDING_UPDATED_EVENT, syncBranding);
+    window.addEventListener("storage", syncBranding);
+    return () => {
+      window.removeEventListener(BRANDING_UPDATED_EVENT, syncBranding);
+      window.removeEventListener("storage", syncBranding);
+    };
+  }, []);
+
   useEffect(() => {
     document.title = resolvePageTitle(location.pathname);
   }, [location.pathname]);
@@ -219,22 +235,6 @@ export function AppLayout() {
     clearSession();
     navigate("/login", { replace: true });
   };
-
-  const [customMenuLogo, setCustomMenuLogo] = useState<string | null>(
-    () => loadSavedBranding().menuLogoDataUrl,
-  );
-
-  useEffect(() => {
-    const syncBranding = () => {
-      setCustomMenuLogo(loadSavedBranding().menuLogoDataUrl);
-    };
-    window.addEventListener(BRANDING_UPDATED_EVENT, syncBranding);
-    window.addEventListener("storage", syncBranding);
-    return () => {
-      window.removeEventListener(BRANDING_UPDATED_EVENT, syncBranding);
-      window.removeEventListener("storage", syncBranding);
-    };
-  }, []);
 
   const isOnline = readinessQuery.isSuccess && readinessQuery.data.status === "ready";
   const isHomeRoute = location.pathname === "/";
@@ -306,6 +306,7 @@ export function AppLayout() {
                     to={item.to}
                     end={item.end}
                     aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
                       "flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors",
                       active
@@ -335,7 +336,7 @@ export function AppLayout() {
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content
-                side="right"
+                side={document.documentElement.dir === "rtl" ? "left" : "right"}
                 align="end"
                 sideOffset={10}
                 className="z-50 w-56 rounded-md border border-[#eaeaef] bg-white p-1.5 shadow-lg"
@@ -457,10 +458,10 @@ export function AppLayout() {
                   )}
                 />
                 {isOnline
-                  ? `API ready (${readinessQuery.data.cacheBackend})`
+                  ? t("API ready") + ` (${readinessQuery.data.cacheBackend})`
                   : readinessQuery.isLoading
-                    ? "Checking API"
-                    : "API offline"}
+                    ? t("Checking API")
+                    : t("API offline")}
               </Badge>
             </div>
           </header>

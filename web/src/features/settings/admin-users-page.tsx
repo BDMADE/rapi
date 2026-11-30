@@ -369,8 +369,8 @@ export function AdminUsersListPage() {
     if (q) {
       list = list.filter(
         (u) =>
-          u.firstname.toLowerCase().includes(q) ||
-          u.lastname.toLowerCase().includes(q) ||
+          (u.firstname ?? "").toLowerCase().includes(q) ||
+          (u.lastname ?? "").toLowerCase().includes(q) ||
           u.email.toLowerCase().includes(q) ||
           (u.username ?? "").toLowerCase().includes(q) ||
           u.roles.some((r) => r.name.toLowerCase().includes(q)),
@@ -1371,6 +1371,7 @@ export function AdminUserEditorPage({
                   type="button"
                   onClick={() => {
                     localStorage.removeItem("rapi_guided_tour_dismissed");
+                    localStorage.removeItem("rapi_home_guided_tour_closed");
                     pushToast({ title: t("Guided tour has been reset"), tone: "success" });
                   }}
                   className="inline-flex h-9 items-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[12px] font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"

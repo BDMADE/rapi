@@ -1,9 +1,20 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
-const backendTarget = process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:1337";
+const env = loadEnv(process.env.NODE_ENV ?? "", process.cwd(), "VITE_");
+const backendTarget = env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:1337";
+const proxy = {
+  "/api": backendTarget,
+  "/admin": backendTarget,
+  "/uploads": backendTarget,
+  "/health": backendTarget,
+  "/ready": backendTarget,
+  "/docs": backendTarget,
+  "/openapi.json": backendTarget,
+  "/graphql": backendTarget,
+};
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -14,15 +25,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      "/api": backendTarget,
-      "/admin": backendTarget,
-      "/uploads": backendTarget,
-      "/health": backendTarget,
-      "/ready": backendTarget,
-      "/docs": backendTarget,
-      "/openapi.json": backendTarget,
-      "/graphql": backendTarget,
-    },
+    proxy,
+  },
+  preview: {
+    proxy,
   },
 });

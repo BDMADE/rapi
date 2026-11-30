@@ -49,12 +49,16 @@ export function CommandDialog() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCommandOpen(!commandOpen);
+        setCommandOpen(!useUiStore.getState().commandOpen);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [commandOpen, setCommandOpen]);
+  }, [setCommandOpen]);
+
+  useEffect(() => {
+    if (!commandOpen) setQuery("");
+  }, [commandOpen]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -107,7 +111,7 @@ export function CommandDialog() {
                         navigate(item.path);
                       }
                     }}
-                    className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-left text-xs text-zinc-700 hover:bg-indigo-50 hover:text-indigo-900 cursor-pointer"
+                    className="flex w-full items-center justify-between rounded-md px-2.5 py-2 text-start text-xs text-zinc-700 hover:bg-indigo-50 hover:text-indigo-900 cursor-pointer"
                   >
                     <span className="flex items-center gap-2.5">
                       <Icon className="h-3.5 w-3.5 text-zinc-500" />

@@ -163,13 +163,16 @@ function tiptapInlineToStrapi(content?: JSONContent[]): StrapiTextNode[] {
 export function BlocksEditor({
   value,
   onChange,
+  disabled,
 }: {
   value: unknown;
   onChange: (blocks: StrapiBlockNode[]) => void;
+  disabled?: boolean;
 }) {
   const internalChange = useRef(false);
 
   const editor = useEditor({
+    editable: !disabled,
     extensions: [StarterKit],
     content: strapiBlocksToTiptap(value),
     editorProps: {
@@ -193,6 +196,10 @@ export function BlocksEditor({
     editor.commands.setContent(strapiBlocksToTiptap(value), { emitUpdate: false });
   }, [value, editor]);
 
+  useEffect(() => {
+    editor?.setEditable(!disabled);
+  }, [editor, disabled]);
+
   if (!editor) return null;
 
   const btn = (active: boolean) =>
@@ -202,6 +209,7 @@ export function BlocksEditor({
 
   return (
     <div className="overflow-hidden rounded-md border border-zinc-300 bg-white focus-within:border-indigo-600">
+      {!disabled && (
       <div className="flex flex-wrap items-center gap-0.5 border-b border-zinc-200 bg-zinc-50 px-2 py-1">
         <button
           type="button"
@@ -260,6 +268,7 @@ export function BlocksEditor({
           <Quote className="h-3.5 w-3.5" />
         </button>
       </div>
+      )}
       <EditorContent editor={editor} />
     </div>
   );

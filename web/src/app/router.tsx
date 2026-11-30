@@ -4,7 +4,12 @@ import { createBrowserRouter, Link, Navigate } from "react-router-dom";
 import { AppLayout } from "@/app/layout";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ForgotPasswordPage, LoginPage, OnboardingPage } from "@/features/auth/auth-pages";
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  OnboardingPage,
+  ResetPasswordPage,
+} from "@/features/auth/auth-pages";
 import { ConfigureViewPage } from "@/features/content-manager/configure-view-page";
 import { ContentHistoryPage } from "@/features/content-manager/content-history-page";
 import { ContentManagerLayout } from "@/features/content-manager/content-manager-layout";
@@ -63,7 +68,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/reset-password",
-    element: <ForgotPasswordPage />,
+    element: <ResetPasswordPage />,
   },
   {
     path: "/onboarding",

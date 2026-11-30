@@ -234,19 +234,10 @@ export function SettingsOverviewPage() {
         dumpVersion: 1,
         generatedAt: new Date().toISOString(),
         rapi: {
-          version: "0.0.1",
-          edition: "CE",
-          projectType: "Community",
-          environment: "development",
-          autoReload: true,
+          version: overview?.version ?? "unknown",
+          environment: import.meta.env.MODE || "production",
         },
         system: {
-          rustVersion: "v1.96.0",
-          os: {
-            type: "Darwin",
-            platform: "darwin",
-            arch: "arm64",
-          },
           runtime: overview
             ? {
                 sqliteJournalMode: overview.sqliteJournalMode,
@@ -768,11 +759,40 @@ export function SettingsOverviewPage() {
   );
 }
 
+const MEDIA_SETTINGS_KEY = "rapi_media_library_settings";
+
+interface MediaSettings {
+  responsiveDimensions: boolean;
+  sizeOptimization: boolean;
+  autoOrientation: boolean;
+}
+
+function loadMediaSettings(): MediaSettings {
+  try {
+    const raw = localStorage.getItem(MEDIA_SETTINGS_KEY);
+    if (raw) return { responsiveDimensions: true, sizeOptimization: true, autoOrientation: false, ...JSON.parse(raw) };
+  } catch {
+    // ignore unavailable/corrupt storage
+  }
+  return { responsiveDimensions: true, sizeOptimization: true, autoOrientation: false };
+}
+
 export function MediaLibrarySettingsPage() {
   const { pushToast } = useToast();
-  const [responsiveDimensions, setResponsiveDimensions] = useState(true);
-  const [sizeOptimization, setSizeOptimization] = useState(true);
-  const [autoOrientation, setAutoOrientation] = useState(false);
+  const [initialSettings] = useState(loadMediaSettings);
+  const [responsiveDimensions, setResponsiveDimensions] = useState(initialSettings.responsiveDimensions);
+  const [sizeOptimization, setSizeOptimization] = useState(initialSettings.sizeOptimization);
+  const [autoOrientation, setAutoOrientation] = useState(initialSettings.autoOrientation);
+
+  const saveSettings = () => {
+    const settings = { responsiveDimensions, sizeOptimization, autoOrientation };
+    try {
+      localStorage.setItem(MEDIA_SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // settings remain in memory for this session
+    }
+    pushToast({ title: t("Media Library settings saved"), tone: "success" });
+  };
 
   return (
     <div className="mx-auto max-w-[1200px] px-10 pt-8 pb-14">
@@ -788,9 +808,7 @@ export function MediaLibrarySettingsPage() {
 
         <button
           type="button"
-          onClick={() =>
-            pushToast({ title: t("Media Library settings saved"), tone: "success" })
-          }
+          onClick={saveSettings}
           className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
         >
           <Check className="h-3.5 w-3.5" />

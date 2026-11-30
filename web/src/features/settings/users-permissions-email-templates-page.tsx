@@ -90,7 +90,8 @@ export function UsersPermissionsEmailTemplatesPage() {
     setShipperEmail("no-reply@strapi.io");
     setResponseEmail("");
     setSubject("");
-    setMessage("<p>" + "Hello <%= USER.username %>,</p>\n\n<p>Thanks.</p>");
+    setMessage("<p>" + "Hello " + "<%= USER.username %>,</p>\n\n<p>" + "Thanks." + "</p>");
+
     setSubmittedAttempt(false);
     setDiscardConfirmOpen(false);
     setModalMode("create");

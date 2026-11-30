@@ -418,6 +418,12 @@ export function ContentHistoryPage({
 
   const versions = versionsQuery.data ?? [];
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+
+  // A document picked in one locale may not exist in another.
+  useEffect(() => {
+    setPickedDocId("");
+    setSelectedVersionId(null);
+  }, [pickedLocale, activeLocale, effectiveUid]);
   const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
 
   useEffect(() => {

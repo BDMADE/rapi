@@ -54,6 +54,9 @@ export function UsersRolesPage() {
 
   const [publicActions, setPublicActions] = useState<Set<string>>(new Set());
   useEffect(() => {
+    setPublicActions(new Set());
+  }, [selectedUserRoleId]);
+  useEffect(() => {
     if (publicPermsQuery.data) {
       setPublicActions(new Set(publicPermsQuery.data.map((r) => r.action)));
     }
@@ -127,6 +130,9 @@ export function UsersRolesPage() {
 
   const [checkedActions, setCheckedActions] = useState<Set<string>>(new Set());
 
+  useEffect(() => {
+    setCheckedActions(new Set());
+  }, [selectedRoleId]);
   useEffect(() => {
     if (rolePermsQuery.data) {
       setCheckedActions(new Set(rolePermsQuery.data.map((r) => r.action)));

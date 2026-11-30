@@ -297,9 +297,17 @@ export function EntryEditorPage() {
         setPreviewTick((t) => t + 1);
       }
     };
+    // EventSource cannot send Authorization headers and cannot be updated,
+    // so a 401 reconnect needs a token refresh. A silent authenticated call
+    // rotates the JWT through the normal request path and re-runs this effect.
+    const onError = () => {
+      void api.getMe().catch(() => undefined);
+    };
     es.addEventListener("document.changed", onChanged);
+    es.addEventListener("error", onError);
     return () => {
       es.removeEventListener("document.changed", onChanged);
+      es.removeEventListener("error", onError);
       es.close();
     };
   }, [previewOpen, authToken, resolvedDocId]);
@@ -792,6 +800,7 @@ export function EntryEditorPage() {
                   >
                     <FieldRenderer
                       field={field}
+                      label={viewConfig.fieldLabels?.[field.name]}
                       value={displayedValues[field.name]}
                       allValues={displayedValues}
                       locale={activeLocale}
@@ -1309,6 +1318,7 @@ const INPUT_BASE_CLASS =
 
 function FieldRenderer({
   field,
+  label,
   value,
   allValues,
   locale,
@@ -1318,6 +1328,7 @@ function FieldRenderer({
   onChange,
 }: {
   field: FieldDefinition;
+  label?: string;
   value: unknown;
   allValues: Record<string, unknown>;
   locale: string;
@@ -1330,7 +1341,7 @@ function FieldRenderer({
 
   const labelEl = (
     <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-      {field.name}
+      {label ?? field.name}
       {field.required && <span className="ml-0.5 text-[#d02b20]">*</span>}
     </label>
   );
@@ -1380,7 +1391,7 @@ function FieldRenderer({
       return (
         <div>
           {labelEl}
-          <BlocksEditor value={value} onChange={onChange} />
+          <BlocksEditor value={value} onChange={onChange} disabled={disabled} />
         </div>
       );
 
@@ -1391,6 +1402,7 @@ function FieldRenderer({
           <Select
             value={typeof value === "string" ? value : ""}
             onValueChange={onChange}
+            disabled={disabled}
             placeholder={t("Choose here")}
             className="h-10 rounded-[4px] border-[#dcdce4] px-3.5 text-[13px]"
             options={(field.validation?.enumValues ?? []).map((ev) => ({

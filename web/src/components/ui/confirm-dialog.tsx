@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { AlertCircle } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,7 @@ export function ConfirmDialog({
                 : "border border-[#f5c0b8] bg-[#fcecea] text-[#d02b20] hover:border-[#ee5e52] hover:bg-[#f9d7d3]",
             )}
           >
-            {loading ? "Deleting..." : confirmLabel}
+            {loading ? t("Deleting...") : confirmLabel}
           </button>
         </div>
       </DialogContent>

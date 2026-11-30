@@ -26,6 +26,16 @@ function initialLocale(): Locale {
 
 let currentLocale: Locale = initialLocale();
 
+function syncDocumentLocale(locale: Locale) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = locale;
+  document.documentElement.dir = isRtlLocale(locale) ? "rtl" : "ltr";
+}
+
+// Apply the locale immediately, including on public auth pages where AppLayout
+// never mounts. The inline script in index.html does the same before React.
+syncDocumentLocale(currentLocale);
+
 /** Languages that use right-to-left scripts. */
 export function isRtl(locale: Locale = currentLocale): boolean {
   return isRtlLocale(locale);
@@ -38,10 +48,7 @@ export function isRtl(locale: Locale = currentLocale): boolean {
 export function setInterfaceLanguage(language?: string | null): Locale {
   currentLocale = isLocale(language) ? language : "en";
 
-  if (typeof document !== "undefined") {
-    document.documentElement.lang = currentLocale;
-    document.documentElement.dir = isRtl(currentLocale) ? "rtl" : "ltr";
-  }
+  syncDocumentLocale(currentLocale);
 
   return currentLocale;
 }

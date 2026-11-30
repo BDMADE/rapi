@@ -27,7 +27,7 @@ function SsoProviderCard({
     setEnabled(providerData.enabled);
     setClientId(providerData.clientId);
     setClientSecret("");
-  }, [providerData]);
+  }, [providerData.enabled, providerData.clientId, providerData.provider]);
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "http://localhost:8080";

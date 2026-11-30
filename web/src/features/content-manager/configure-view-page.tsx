@@ -56,7 +56,12 @@ export function extractViewConfig(schema: ContentTypeSchema): ContentManagerView
   return {
     entryTitle: raw.entryTitle || firstTextField,
     relationOpenBehavior: raw.relationOpenBehavior || "modal",
-    displayedFields: validDisplayed && validDisplayed.length > 0 ? validDisplayed : allFieldNames,
+    // Keep the saved order, but append fields added to the schema since the
+    // layout was saved so they are not silently hidden in the editor.
+    displayedFields:
+      validDisplayed && validDisplayed.length > 0
+        ? [...validDisplayed, ...allFieldNames.filter((n) => !validDisplayed.includes(n))]
+        : allFieldNames,
     fieldLabels: raw.fieldLabels ?? {},
   };
 }

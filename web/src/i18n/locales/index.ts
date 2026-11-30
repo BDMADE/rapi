@@ -56,7 +56,11 @@ export const dictionaries: Record<Locale, Record<string, string>> = {
 };
 
 export function isLocale(value?: string | null): value is Locale {
-  return Boolean(value && value in dictionaries);
+  return Boolean(
+    value &&
+      Object.prototype.hasOwnProperty.call(dictionaries, value) &&
+      value in dictionaries,
+  );
 }
 
 export function isRtlLocale(locale: Locale): boolean {

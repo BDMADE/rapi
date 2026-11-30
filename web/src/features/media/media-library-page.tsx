@@ -59,7 +59,6 @@ type DatePreset =
   | "1y"
   | "custom";
 
-const BANNER_DISMISSED_KEY = "rapi_media_revamped_banner_dismissed";
 
 const SORT_OPTIONS: { value: SortKind; label: string }[] = [
   { value: "updatedAt:desc", label: t("Most recent updates") },
@@ -341,15 +340,6 @@ export function MediaLibraryPage() {
   const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const filterContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Banner state
-  const [bannerDismissed, setBannerDismissed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(BANNER_DISMISSED_KEY) === "true";
-    } catch {
-      return false;
-    }
-  });
-  const [infoDialogOpen, setInfoDialogOpen] = useState(false);
 
   // Folder & view state
   const [activeFolderId, setActiveFolderId] = useState<number | null>(null);
@@ -357,6 +347,8 @@ export function MediaLibraryPage() {
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
   const [sortBy, setSortBy] = useState<SortKind>("updatedAt:desc");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 60;
   const [draggingCanvas, setDraggingCanvas] = useState(false);
 
   // Cascading Filter Popover State
@@ -430,6 +422,7 @@ export function MediaLibraryPage() {
     setSelectedFolderIds(new Set());
     setSelectedFileIds(new Set());
     setSelectedAsset(null);
+    setPage(1);
   }, [activeFolderId]);
 
   const foldersQuery = useQuery({
@@ -438,18 +431,20 @@ export function MediaLibraryPage() {
   });
 
   const filesQuery = useQuery({
-    queryKey: ["media-files", activeFolderId, search],
+    queryKey: ["media-files", activeFolderId, search, page],
     queryFn: () =>
       api.listMediaFiles({
         folderId: search.trim() ? undefined : (activeFolderId ?? "root"),
         q: search.trim() || undefined,
-        page: 1,
-        pageSize: 200,
+        page,
+        pageSize,
       }),
   });
 
   const allFolders = foldersQuery.data ?? [];
   const rawFiles = filesQuery.data?.data ?? [];
+  const pagination = filesQuery.data?.meta?.pagination;
+  const totalPages = Math.max(1, pagination?.pageCount ?? 1);
   const currentFolder = allFolders.find((f) => f.id === activeFolderId) ?? null;
 
   // Filtered & sorted folders + files
@@ -991,15 +986,6 @@ export function MediaLibraryPage() {
     });
   };
 
-  const dismissBanner = () => {
-    setBannerDismissed(true);
-    try {
-      localStorage.setItem(BANNER_DISMISSED_KEY, "true");
-    } catch {
-      // ignore
-    }
-  };
-
   const toggleTreeExpand = (folderId: number) => {
     setExpandedFolderIds((prev) => {
       const next = new Set(prev);
@@ -1041,31 +1027,6 @@ export function MediaLibraryPage() {
           e.target.value = "";
         }}
       />
-
-      {/* Top Revamped Media Library Announcement Strip */}
-      {!bannerDismissed && (
-        <div className="relative flex min-h-[48px] items-center justify-center gap-3.5 bg-gradient-to-r from-[#b7410e] via-[#6147ff] to-[#7b4bff] px-12 py-2 text-white">
-          <p className="text-center text-[13px]">
-            <strong className="font-bold">{t("Introducing the new Media Library")}</strong>{" "}
-            <span className="text-white/95">{t("You're now using the revamped version.")}</span>
-          </p>
-          <button
-            type="button"
-            onClick={() => setInfoDialogOpen(true)}
-            className="inline-flex h-8 shrink-0 items-center justify-center rounded-[4px] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-xs transition-colors hover:bg-[#f6f6f9] cursor-pointer"
-          >
-            {t("Read blog post")}
-          </button>
-          <button
-            type="button"
-            onClick={dismissBanner}
-            aria-label={t("Dismiss announcement")}
-            className="absolute right-3.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] bg-white text-[#666687] shadow-xs transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
-          >
-            <X className="h-3.5 w-3.5" strokeWidth={2.3} />
-          </button>
-        </div>
-      )}
 
       {/* Main Split Workspace: Left 232px Folder Sidebar + Right Media Canvas */}
       <div className="flex flex-1">
@@ -1910,6 +1871,31 @@ export function MediaLibraryPage() {
             )}
           </div>
 
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-5 flex items-center justify-center gap-3 text-xs text-[#666687]">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="rounded border border-[#dcdce4] bg-white px-3 py-1.5 font-medium disabled:opacity-40 cursor-pointer"
+              >
+                {t("Previous")}
+              </button>
+              <span className="font-mono tabular-nums">
+                {t("Page")} {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="rounded border border-[#dcdce4] bg-white px-3 py-1.5 font-medium disabled:opacity-40 cursor-pointer"
+              >
+                {t("Next")}
+              </button>
+            </div>
+          )}
+
           {/* Floating Bottom Bulk-Action Bar (matches Screenshot 6 & 7) */}
           {totalSelectedCount > 0 && (
             <div className="fixed bottom-6 left-[calc(288px+50%-144px)] z-40 -translate-x-1/2">
@@ -1974,32 +1960,6 @@ export function MediaLibraryPage() {
       {/* ===================================================================== */}
       {/* Modals & Dialogs                                                      */}
       {/* ===================================================================== */}
-
-      {/* Read Blog Post / Revamped Media Library Info Modal */}
-      <Dialog open={infoDialogOpen} onOpenChange={setInfoDialogOpen}>
-        <DialogContent
-          title={t("Revamped Media Library")}
-          description={t("What's new in the RAPI Media Library experience")}
-        >
-          <div className="space-y-2.5 text-xs leading-relaxed text-[#666687]">
-            <p>
-              Navigate nested folders directly from the left tree sidebar, filter assets by media
-              type or creation/modification dates, switch seamlessly between Grid and Table views,
-              and batch-manage assets from the floating selection bar.
-            </p>
-            <div className="flex justify-end pt-2">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setInfoDialogOpen(false)}
-                className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
-              >
-                {t("Got it")}
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* Create Folder Modal */}
       <Dialog open={folderCreateOpen} onOpenChange={setFolderCreateOpen}>

@@ -30,7 +30,14 @@ export const DialogContent = forwardRef<
       {...props}
     >
       {hideHeader ? (
-        <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+        <>
+          <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+          {description && (
+            <DialogPrimitive.Description className="sr-only">
+              {description}
+            </DialogPrimitive.Description>
+          )}
+        </>
       ) : (
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>

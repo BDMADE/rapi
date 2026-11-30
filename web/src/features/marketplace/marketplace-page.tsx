@@ -37,7 +37,7 @@ const BUILTIN_PLUGINS = [
     category: "Plugin",
     status: "Installed",
     icon: ShieldCheck,
-    to: "/users",
+    to: "/settings/users-permissions/roles",
   },
   {
     name: "Email Delivery",

@@ -47,7 +47,7 @@ const COMMON_HTTP_HEADERS = [
 ];
 
 type EntryEventVerb = "create" | "update" | "delete" | "publish" | "unpublish";
-type MediaEventVerb = "create" | "update" | "delete";
+type MediaEventVerb = "create" | "delete";
 
 const ENTRY_VERBS: { verb: EntryEventVerb; label: string }[] = [
   { verb: "create", label: t("CREATE") },
@@ -57,7 +57,7 @@ const ENTRY_VERBS: { verb: EntryEventVerb; label: string }[] = [
   { verb: "unpublish", label: t("UNPUBLISH") },
 ];
 
-const MEDIA_VERBS: MediaEventVerb[] = ["create", "update", "delete"];
+const MEDIA_VERBS: MediaEventVerb[] = ["create", "delete"];
 
 interface HeaderDraftRow {
   id: string;
@@ -671,9 +671,6 @@ export function WebhookEditorPage() {
         out.add("media.create");
       } else if (key === "media:delete") {
         out.add("media.delete");
-      } else if (key === "media:update") {
-        // Backend `SUPPORTED_WEBHOOK_EVENTS` supports `media.create` / `media.delete`
-        out.add("media.create");
       }
     }
     return Array.from(out);

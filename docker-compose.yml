@@ -76,6 +76,9 @@ services:
   worker:
     <<: *hardening
     image: hmtanbir/rapi-backend:latest
+    build:
+      context: .
+      target: runtime
     command: ["rapi", "worker"]
     environment: *rapi-env
     volumes:

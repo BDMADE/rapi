@@ -1,4 +1,4 @@
-import { t } from "@/i18n";
+import { getInterfaceLanguage, setInterfaceLanguage, t } from "@/i18n";
 import { RapiMark } from "@/components/rapi-logo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +9,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAuthStore } from "@/features/auth/auth-store";
+import { setRememberSession, useAuthStore } from "@/features/auth/auth-store";
 import { api } from "@/lib/api";
 
 const loginSchema = z.object({
@@ -54,6 +54,18 @@ function GitHubLogoIcon() {
   );
 }
 
+
+function applyLanguageAfterLogin(language?: string) {
+  if (language && getInterfaceLanguage() !== language) {
+    setInterfaceLanguage(language);
+    // Module-level copy (nav items, command palette, page titles) is resolved
+    // at import time, so reload to render the whole shell in the new language.
+    window.location.reload();
+    return true;
+  }
+  return false;
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -76,9 +88,12 @@ export function LoginPage() {
   const ssoExchangeMut = useMutation({
     mutationFn: api.exchangeSsoCode,
     onSuccess: (data) => {
+      setRememberSession(rememberMe);
       setSession(data);
-      queryClient.invalidateQueries();
-      navigate("/", { replace: true });
+      if (!applyLanguageAfterLogin(data.user.interfaceLanguage)) {
+        queryClient.invalidateQueries();
+        navigate("/", { replace: true });
+      }
     },
     onError: (err: Error) => {
       setServerError(err.message);
@@ -111,8 +126,10 @@ export function LoginPage() {
     mutationFn: api.login,
     onSuccess: (data) => {
       setSession(data);
-      queryClient.invalidateQueries();
-      navigate("/", { replace: true });
+      if (!applyLanguageAfterLogin(data.user.interfaceLanguage)) {
+        queryClient.invalidateQueries();
+        navigate("/", { replace: true });
+      }
     },
     onError: (err: Error) => {
       setServerError(err.message);
@@ -144,7 +161,7 @@ export function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f6f9] px-4 py-10">
       <div className="w-full max-w-[460px] rounded-[4px] border border-[#eaeaef] bg-white px-10 py-10 shadow-[0_1px_6px_rgba(33,33,52,0.06)]">
         {/* RAPI brand mark */}
-        <RapiMark className="mx-auto h-12 w-12" title="RAPI" />
+        <RapiMark className="mx-auto h-12 w-12" title={t("RAPI")} />
 
         <h1 className="mt-5 text-center text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
           {t("Welcome back!")}
@@ -425,8 +442,10 @@ export function OnboardingPage() {
     mutationFn: api.registerAdmin,
     onSuccess: (data) => {
       setSession(data);
-      queryClient.invalidateQueries();
-      navigate("/", { replace: true });
+      if (!applyLanguageAfterLogin(data.user.interfaceLanguage)) {
+        queryClient.invalidateQueries();
+        navigate("/", { replace: true });
+      }
     },
     onError: (err: Error) => {
       setServerError(err.message);
@@ -534,6 +553,126 @@ export function OnboardingPage() {
             {t("Already have an account? Sign in")}
           </Link>
         </div>
+      </div>
+    </div>
+  );
+}
+
+const resetSchema = z
+  .object({
+    password: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: t("Passwords do not match"),
+  });
+
+export function ResetPasswordPage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const code = searchParams.get("code") ?? "";
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<{ password: string; confirmPassword: string }>({
+    resolver: zodResolver(resetSchema),
+  });
+
+  useEffect(() => {
+    document.title = "Reset Password - RAPI Admin";
+  }, []);
+
+  const mutation = useMutation({
+    mutationFn: (values: { password: string; confirmPassword: string }) =>
+      api.resetPassword({
+        code,
+        password: values.password,
+        passwordConfirmation: values.confirmPassword,
+      }),
+    onSuccess: () => setDone(true),
+    onError: (e: Error) => setError(e.message),
+  });
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f6f9] px-4 py-12">
+      <div className="w-full max-w-[490px] rounded-[4px] border border-[#eaeaef] bg-white px-10 py-11 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
+        <div className="flex flex-col items-center">
+          <RapiMark className="h-12 w-12" />
+          <h1 className="mt-5 text-[26px] leading-8 font-bold tracking-[-0.02em] text-[#32324d]">
+            {t("Reset Password")}
+          </h1>
+        </div>
+
+        {done ? (
+          <div className="mt-7 space-y-4 text-center">
+            <p className="text-[13px] text-[#4a4a6a]">
+              {t("Your password has been reset successfully.")}
+            </p>
+            <Button className="w-full" onClick={() => navigate("/login", { replace: true })}>
+              {t("Sign in")}
+            </Button>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit((values) => mutation.mutate(values))}
+            className="mt-7 space-y-5"
+            noValidate
+          >
+            {!code && (
+              <p className="rounded-[4px] border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {t("Missing or invalid reset code. Open the link from your recovery email.")}
+              </p>
+            )}
+            {error && (
+              <p className="rounded-[4px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                {error}
+              </p>
+            )}
+            <div>
+              <label htmlFor="rp-password" className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+                {t("New password")}
+              </label>
+              <input
+                id="rp-password"
+                type="password"
+                autoComplete="new-password"
+                {...register("password")}
+                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
+              />
+              {errors.password && (
+                <p className="mt-1 text-[11px] text-[#d02b20]">{errors.password.message}</p>
+              )}
+            </div>
+            <div>
+              <label htmlFor="rp-confirm" className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
+                {t("Confirm password")}
+              </label>
+              <input
+                id="rp-confirm"
+                type="password"
+                autoComplete="new-password"
+                {...register("confirmPassword")}
+                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
+              />
+              {errors.confirmPassword && (
+                <p className="mt-1 text-[11px] text-[#d02b20]">{errors.confirmPassword.message}</p>
+              )}
+            </div>
+            <Button type="submit" className="w-full" disabled={!code || mutation.isPending}>
+              {mutation.isPending ? t("Resetting...") : t("Reset password")}
+            </Button>
+          </form>
+        )}
+      </div>
+      <div className="mt-5 text-[13px]">
+        <Link to="/login" className="text-[#b7410e] hover:underline">
+          {t("Ready to sign in?")}
+        </Link>
       </div>
     </div>
   );

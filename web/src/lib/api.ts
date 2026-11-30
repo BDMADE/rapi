@@ -584,9 +584,15 @@ async function tryRefreshSession(): Promise<string | null> {
     return inflightRefresh;
   }
 
+  // Snap the token we are about to rotate. A late 401 from a request that was
+  // sent with the old token must not trigger a second rotation after another
+  // request (or another tab) has already refreshed it.
+  const tokenBeforeRefresh = useAuthStore.getState().refreshToken;
+  if (!tokenBeforeRefresh) return null;
+
   inflightRefresh = (async () => {
     const { refreshToken, setSession, clearSession } = useAuthStore.getState();
-    if (!refreshToken) return null;
+    if (!refreshToken || refreshToken !== tokenBeforeRefresh) return null;
 
     try {
       const res = await fetch(`${API_BASE}/admin/refresh-token`, {
@@ -595,14 +601,16 @@ async function tryRefreshSession(): Promise<string | null> {
         body: JSON.stringify({ refreshToken }),
       });
       if (!res.ok) {
-        clearSession();
+        // Only an explicit rejection means the refresh credential is invalid.
+        // Transient 5xx responses and network errors must not log the user out.
+        if (res.status < 500 && res.status !== 429) clearSession();
         return null;
       }
       const json = (await res.json()) as ApiResponse<AuthTokenResponse>;
       setSession(json.data);
       return json.data.token;
     } catch {
-      clearSession();
+      // Network failure / timeout: keep the session, the user can retry.
       return null;
     } finally {
       inflightRefresh = null;
@@ -631,7 +639,15 @@ async function requestJson<T>(
     headers,
   });
 
-  if (res.status === 401 && allowRetry && path !== "/admin/login" && path !== "/admin/refresh-token") {
+  if (
+    res.status === 401 &&
+    allowRetry &&
+    path !== "/admin/login" &&
+    path !== "/admin/refresh-token" &&
+    // If a different token is already in the store, this 401 came from a
+    // request sent with the old token - retry with the current one directly.
+    useAuthStore.getState().token === token
+  ) {
     const newToken = await tryRefreshSession();
     if (newToken) {
       return requestJson<T>(path, init, false);
@@ -1456,6 +1472,17 @@ export const api = {
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return requestJson<ApiResponse<AuditLogDto[]>>(`/admin/audit-logs${suffix}`);
   },
+
+  // End-user password reset (public Strapi-compatible endpoint)
+  resetPassword: async (payload: {
+    code: string;
+    password: string;
+    passwordConfirmation: string;
+  }) =>
+    requestJson<{ jwt: string; user: EndUserDto }>("/api/auth/reset-password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   // Phase 6 — End-Users & User Roles
   listEndUsers: async () =>

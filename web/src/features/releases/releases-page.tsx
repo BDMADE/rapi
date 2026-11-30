@@ -59,33 +59,40 @@ function SolidGreenCheckCircle() {
   );
 }
 
-// Matches Screenshot 4: "Wednesday, January 1, 2025 at 00:00PM (UTC+02:00)"
+// Render the scheduled instant in the release's configured timezone (or the
+// viewer's local timezone when none is configured).
 function formatReleaseScheduleSubtitle(
   scheduledAt: string | null,
-  timezone: string,
+  timezone?: string | null,
 ): string {
   if (!scheduledAt) return "Not scheduled";
   const d = new Date(scheduledAt);
   if (Number.isNaN(d.getTime())) return scheduledAt;
 
+  const zone = timezone && timezone !== "UTC" ? timezone : undefined;
   const weekdayAndDate = d.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
     year: "numeric",
+    ...(zone ? { timeZone: zone } : {}),
   });
+  const time = d.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+    ...(zone ? { timeZone: zone } : {}),
+  });
+  const label = zone ?? "UTC";
+  return `${weekdayAndDate} at ${time} (${label})`;
+}
 
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mm = String(d.getMinutes()).padStart(2, "0");
-  const ampm = d.getHours() >= 12 ? "PM" : "AM";
-
-  const offsetMin = -d.getTimezoneOffset();
-  const sign = offsetMin >= 0 ? "+" : "-";
-  const absH = String(Math.floor(Math.abs(offsetMin) / 60)).padStart(2, "0");
-  const absM = String(Math.abs(offsetMin) % 60).padStart(2, "0");
-  const utcTag = `UTC${sign}${absH}:${absM}`;
-
-  return `${weekdayAndDate} at ${hh}:${mm}${ampm} (${timezone && timezone !== "UTC" ? utcTag : utcTag})`;
+/** Convert a UTC ISO string into a datetime-local value in browser local time. */
+function toLocalInputValue(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const offset = d.getTimezoneOffset() * 60_000;
+  return new Date(d.getTime() - offset).toISOString().slice(0, 16);
 }
 
 function extractDocTitle(
@@ -498,7 +505,7 @@ export function ReleaseDetailPage() {
   // Add entry modal state
   const [addEntryOpen, setAddEntryOpen] = useState(false);
   const [addUid, setAddUid] = useState("");
-  const [addLocale, setAddLocale] = useState("en");
+  const [addLocale, setAddLocale] = useState("");
   const [addDocId, setAddDocId] = useState("");
   const [addAction, setAddAction] = useState<"publish" | "unpublish">("publish");
 
@@ -529,6 +536,13 @@ export function ReleaseDetailPage() {
     }
     return map;
   }, [localesQuery.data]);
+
+  // Default to a locale that actually exists on this instance.
+  useEffect(() => {
+    const locales = localesQuery.data ?? [];
+    if (locales.length === 0 || locales.some((l) => l.code === addLocale)) return;
+    setAddLocale(locales.find((l) => l.isDefault)?.code ?? locales[0].code);
+  }, [localesQuery.data, addLocale]);
 
   const effectiveAddUid = addUid || contentTypes[0]?.uid || "";
   const candidateEntriesQuery = useQuery({
@@ -635,7 +649,7 @@ export function ReleaseDetailPage() {
         scheduledAt: editScheduleLocal
           ? new Date(editScheduleLocal).toISOString()
           : null,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        timezone: release?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
@@ -794,7 +808,7 @@ export function ReleaseDetailPage() {
                         setEditName(release.name);
                         setEditScheduleLocal(
                           release.scheduledAt
-                            ? release.scheduledAt.slice(0, 16)
+                            ? toLocalInputValue(release.scheduledAt)
                             : "",
                         );
                         setEditReleaseOpen(true);

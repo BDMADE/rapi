@@ -108,7 +108,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState , useRef} from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Checkbox,
@@ -405,6 +405,13 @@ const RELATION_TYPES: { value: RelationKind; label: string }[] = [
   { value: "morphOne", label: t("Polymorphic (morphOne)") },
   { value: "morphMany", label: t("Polymorphic (morphMany)") },
 ];
+
+function parseOptionalNumber(raw: string): number | undefined {
+  const value = raw.trim();
+  if (!value) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
 
 function slugify(input: string): string {
   return input
@@ -994,9 +1001,12 @@ export function ContentTypeBuilderPage() {
     }
   }, [allSchemas, catalogQuery.data, searchParams, selectedUid]);
 
-  // Reset draft & undo/redo stacks when switching schemas
+  // Reset draft & undo/redo stacks ONLY when the user switches schemas.
+  // A background catalog refetch must not destroy an unsaved draft.
+  const schemasRef = useRef(allSchemas);
+  schemasRef.current = allSchemas;
   useEffect(() => {
-    const found = allSchemas.find((s) => s.uid === selectedUid) ?? null;
+    const found = schemasRef.current.find((s) => s.uid === selectedUid) ?? null;
     setDraft(found ? structuredClone(found) : null);
     setUndoStack([]);
     setRedoStack([]);
@@ -1007,7 +1017,7 @@ export function ContentTypeBuilderPage() {
       );
       setExpandedDzName(firstDz ? firstDz.name : null);
     }
-  }, [selectedUid, allSchemas]);
+  }, [selectedUid]);
 
   const originalSchema = useMemo(
     () => allSchemas.find((s) => s.uid === selectedUid) ?? null,
@@ -1711,10 +1721,10 @@ export function ContentTypeBuilderPage() {
       localized: targetSchemaForWizard.i18nEnabled ? fLocalized : false,
       private: fPrivate,
       validation: {
-        minLength: isStringLike && fMinEnabled && fMinVal ? Number(fMinVal) : undefined,
-        maxLength: isStringLike && fMaxEnabled && fMaxVal ? Number(fMaxVal) : undefined,
-        min: isNumeric && fMinEnabled && fMinVal ? Number(fMinVal) : undefined,
-        max: isNumeric && fMaxEnabled && fMaxVal ? Number(fMaxVal) : undefined,
+        minLength: isStringLike && fMinEnabled && fMinVal ? parseOptionalNumber(fMinVal) : undefined,
+        maxLength: isStringLike && fMaxEnabled && fMaxVal ? parseOptionalNumber(fMaxVal) : undefined,
+        min: isNumeric && fMinEnabled && fMinVal ? parseOptionalNumber(fMinVal) : undefined,
+        max: isNumeric && fMaxEnabled && fMaxVal ? parseOptionalNumber(fMaxVal) : undefined,
         regex: fRegex.trim() || undefined,
         enumValues:
           fSubType === "enumeration"
@@ -1750,14 +1760,14 @@ export function ContentTypeBuilderPage() {
           ? {
               componentUid: resolvedCompUid,
               repeatable: fCompRepeatable,
-              min: fMinEnabled && fMinVal ? Number(fMinVal) : undefined,
-              max: fMaxEnabled && fMaxVal ? Number(fMaxVal) : undefined,
+              min: fMinEnabled && fMinVal ? parseOptionalNumber(fMinVal) : undefined,
+              max: fMaxEnabled && fMaxVal ? parseOptionalNumber(fMaxVal) : undefined,
             }
           : fSubType === "dynamiczone"
             ? {
                 components: Array.from(fDzComponents),
-                min: fMinEnabled && fMinVal ? Number(fMinVal) : undefined,
-                max: fMaxEnabled && fMaxVal ? Number(fMaxVal) : undefined,
+                min: fMinEnabled && fMinVal ? parseOptionalNumber(fMinVal) : undefined,
+                max: fMaxEnabled && fMaxVal ? parseOptionalNumber(fMaxVal) : undefined,
               }
             : undefined,
     };
@@ -2685,51 +2695,52 @@ export function ContentTypeBuilderPage() {
                           />
                         </div>
 
-                        {/* Category Creatable Combobox */}
-                        <div className="relative">
-                          <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                            {t("Select a category or enter a name to create a new one")}
-                          </label>
+                        {createKind === "component" && (
                           <div className="relative">
-                            <input
-                              type="text"
-                              value={createCategory}
-                              onFocus={() => setCategoryMenuOpen(true)}
-                              onBlur={() => setTimeout(() => setCategoryMenuOpen(false), 150)}
-                              onChange={(e) => {
-                                setCreateCategory(e.target.value);
-                                setCategoryMenuOpen(true);
-                              }}
-                              placeholder={t("Select or enter a value")}
-                              className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
-                            />
-                            <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
-                          </div>
-
-                          {categoryMenuOpen && (
-                            <div className="absolute right-0 left-0 z-50 mt-1 max-h-40 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white p-1 shadow-lg">
-                              {existingCategories.map((cat) => (
-                                <button
-                                  key={cat}
-                                  type="button"
-                                  onMouseDown={(e) => {
-                                    e.preventDefault();
-                                    setCreateCategory(cat);
-                                    setCategoryMenuOpen(false);
-                                  }}
-                                  className={cn(
-                                    "flex w-full items-center rounded-[4px] px-3 py-2 text-left text-[13px] cursor-pointer",
-                                    createCategory.toLowerCase() === cat
-                                      ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
-                                      : "text-[#32324d] hover:bg-[#f6f6f9]",
-                                  )}
-                                >
-                                  {cat}
-                                </button>
-                              ))}
+                            <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
+                              {t("Select a category or enter a name to create a new one")}
+                            </label>
+                            <div className="relative">
+                              <input
+                                type="text"
+                                value={createCategory}
+                                onFocus={() => setCategoryMenuOpen(true)}
+                                onBlur={() => setTimeout(() => setCategoryMenuOpen(false), 150)}
+                                onChange={(e) => {
+                                  setCreateCategory(e.target.value);
+                                  setCategoryMenuOpen(true);
+                                }}
+                                placeholder={t("Select or enter a value")}
+                                className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
+                              />
+                              <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
                             </div>
-                          )}
-                        </div>
+
+                            {categoryMenuOpen && (
+                              <div className="absolute right-0 left-0 z-50 mt-1 max-h-40 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white p-1 shadow-lg">
+                                {existingCategories.map((cat) => (
+                                  <button
+                                    key={cat}
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                      e.preventDefault();
+                                      setCreateCategory(cat);
+                                      setCategoryMenuOpen(false);
+                                    }}
+                                    className={cn(
+                                      "flex w-full items-center rounded-[4px] px-3 py-2 text-left text-[13px] cursor-pointer",
+                                      createCategory.toLowerCase() === cat
+                                        ? "bg-[#fdf2ed] font-semibold text-[#b7410e]"
+                                        : "text-[#32324d] hover:bg-[#f6f6f9]",
+                                    )}
+                                  >
+                                    {cat}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Icon Grid */}

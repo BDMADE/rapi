@@ -579,7 +579,12 @@ export function ReleasesPage() {
                         onClick={() => {
                           setRescheduleId(rel.id);
                           setRescheduleLocal(
-                            rel.scheduledAt ? rel.scheduledAt.slice(0, 16) : "",
+                            rel.scheduledAt
+                              ? new Date(new Date(rel.scheduledAt).getTime() -
+                                  new Date(rel.scheduledAt).getTimezoneOffset() * 60_000)
+                                  .toISOString()
+                                  .slice(0, 16)
+                              : "",
                           );
                         }}
                       >
