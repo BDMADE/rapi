@@ -1,4 +1,5 @@
 import { t } from "@/i18n";
+import { RapiMark } from "@/components/rapi-logo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
@@ -142,20 +143,8 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f6f6f9] px-4 py-10">
       <div className="w-full max-w-[460px] rounded-[4px] border border-[#eaeaef] bg-white px-10 py-10 shadow-[0_1px_6px_rgba(33,33,52,0.06)]">
-        {/* Brand Tile */}
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] bg-[#b7410e] text-white shadow-[0_2px_8px_rgba(183,65,14,0.28)]">
-          <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-            <path
-              d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
-              fill="currentColor"
-            />
-            <path
-              d="M6 12.5H11C11.2761 12.5 11.5 12.7239 11.5 13V18H6.5C6.22386 18 6 17.7761 6 17.5V12.5Z"
-              fill="currentColor"
-              fillOpacity="0.55"
-            />
-          </svg>
-        </div>
+        {/* RAPI brand mark */}
+        <RapiMark className="mx-auto h-12 w-12" title="RAPI" />
 
         <h1 className="mt-5 text-center text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
           {t("Welcome back!")}

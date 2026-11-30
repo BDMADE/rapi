@@ -1,4 +1,5 @@
 import { t } from "@/i18n";
+import { RapiMark } from "@/components/rapi-logo";
 import { useQuery } from "@tanstack/react-query";
 import {
   Check,
@@ -51,21 +52,9 @@ export function loadSavedBranding(): SavedBrandingLogos {
   }
 }
 
-function DefaultStrapiLogoTile() {
+function DefaultRapiLogoTile() {
   return (
-    <div className="flex h-10 w-10 items-center justify-center rounded-[8px] bg-[#b7410e] text-white shadow-[0_2px_6px_rgba(183,65,14,0.28)]">
-      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-        <path
-          d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
-          fill="currentColor"
-        />
-        <path
-          d="M6 12.5H11C11.2761 12.5 11.5 12.7239 11.5 13V18H6.5C6.22386 18 6 17.7761 6 17.5V12.5Z"
-          fill="currentColor"
-          fillOpacity="0.55"
-        />
-      </svg>
-    </div>
+    <RapiMark className="h-10 w-10" />
   );
 }
 
@@ -498,7 +487,7 @@ export function SettingsOverviewPage() {
                       className="h-10 w-10 rounded-[8px] object-contain"
                     />
                   ) : (
-                    <DefaultStrapiLogoTile />
+                    <DefaultRapiLogoTile />
                   )}
 
                   <button
@@ -534,7 +523,7 @@ export function SettingsOverviewPage() {
                       className="h-10 w-10 rounded-[8px] object-contain"
                     />
                   ) : (
-                    <DefaultStrapiLogoTile />
+                    <DefaultRapiLogoTile />
                   )}
 
                   <button

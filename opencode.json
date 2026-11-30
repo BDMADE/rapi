@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "motion-brew": {
+        "type": "remote",
+        "url": "https://motion-brew.com/mcp"
+      }
+    }
+  }
+}

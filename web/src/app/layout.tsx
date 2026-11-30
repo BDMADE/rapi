@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useUiStore } from "@/app/store";
+import { RapiMark } from "@/components/rapi-logo";
 import { Badge } from "@/components/ui/badge";
 import { CommandDialog } from "@/components/ui/command-dialog";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -277,23 +278,8 @@ export function AppLayout() {
                   className="h-full w-full object-contain"
                 />
               ) : (
-                /* Geometric Strapi/RAPI corner mark */
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M6 5.5C6 4.94772 6.44772 4.5 7 4.5H18.5C19.0523 4.5 19.5 4.94772 19.5 5.5V17C19.5 17.5523 19.0523 18 18.5 18H13.5V11.5C13.5 10.9477 13.0523 10.5 12.5 10.5H6V5.5Z"
-                    fill="currentColor"
-                  />
-                  <path
-                    d="M6 12.5H11C11.2761 12.5 11.5 12.7239 11.5 13V18H6.5C6.22386 18 6 17.7761 6 17.5V12.5Z"
-                    fill="currentColor"
-                    fillOpacity="0.55"
-                  />
-                </svg>
+                /* Minimal RAPI brand mark */
+                  <RapiMark className="h-7 w-7" />
               )}
             </Link>
           </Tooltip>
