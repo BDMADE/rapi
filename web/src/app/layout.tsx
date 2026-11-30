@@ -24,6 +24,7 @@ import {
   loadSavedBranding,
 } from "@/features/settings/overview-settings-page";
 import { api } from "@/lib/api";
+import { applyInterfaceMode } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const RAIL_ITEMS = [
@@ -176,6 +177,15 @@ export function AppLayout() {
   useEffect(() => {
     document.title = resolvePageTitle(location.pathname);
   }, [location.pathname]);
+
+  useEffect(() => {
+    applyInterfaceMode(user?.interfaceMode);
+    if (user?.interfaceMode !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => applyInterfaceMode("system");
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [user?.interfaceMode]);
 
   useEffect(() => {
     if (configuredLocales.length > 0 && !configuredLocales.some((l) => l.code === activeLocale)) {

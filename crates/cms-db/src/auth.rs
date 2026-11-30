@@ -215,7 +215,7 @@ impl AuthRepository {
     pub async fn find_admin_record_by_email(&self, email: &str) -> ApiResult<Option<AdminUserRecord>> {
         let row = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             WHERE lower(email) = lower(?)
             LIMIT 1
@@ -232,7 +232,7 @@ impl AuthRepository {
     pub async fn find_admin_record_by_id(&self, id: &str) -> ApiResult<Option<AdminUserRecord>> {
         let row = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             WHERE id = ?
             LIMIT 1
@@ -257,7 +257,7 @@ impl AuthRepository {
     pub async fn list_admin_users(&self) -> ApiResult<Vec<AdminUserDto>> {
         let rows = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             ORDER BY created_at ASC
             "#,
@@ -1224,5 +1224,86 @@ fn slugify_role_code(name: &str) -> String {
         format!("custom-{}", &Uuid::now_v7().simple().to_string()[..8])
     } else {
         format!("rapi-{trimmed}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn admin_interface_preferences_roundtrip() {
+        let pools = DbPools::connect("sqlite::memory:").await.unwrap();
+        pools.run_migrations().await.unwrap();
+        let repo = AuthRepository::new(pools);
+
+        let created = repo
+            .create_admin_user(
+                "pref@test.local",
+                None,
+                "hash",
+                "Pref",
+                "Test",
+                true,
+                true,
+                &["role_super_admin".to_string()],
+            )
+            .await
+            .unwrap();
+        assert_eq!(created.interface_language, "en");
+        assert_eq!(created.interface_mode, "light");
+
+        let updated = repo
+            .update_admin_user(
+                &created.id,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some("fr"),
+                Some("dark"),
+            )
+            .await
+            .unwrap();
+        assert_eq!(updated.interface_language, "fr");
+        assert_eq!(updated.interface_mode, "dark");
+
+        // Every read path must surface the stored preferences, not serde defaults.
+        let by_id = repo.find_admin_record_by_id(&created.id).await.unwrap().unwrap();
+        assert_eq!(by_id.interface_language, "fr");
+        assert_eq!(by_id.interface_mode, "dark");
+
+        let by_email = repo
+            .find_admin_record_by_email("pref@test.local")
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(by_email.interface_mode, "dark");
+
+        let listed = repo.list_admin_users().await.unwrap();
+        assert_eq!(listed[0].interface_mode, "dark");
+
+        // Updating unrelated fields must not reset preferences to their defaults.
+        let updated_again = repo
+            .update_admin_user(
+                &created.id,
+                Some("Renamed"),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .await
+            .unwrap();
+        assert_eq!(updated_again.firstname, "Renamed");
+        assert_eq!(updated_again.interface_language, "fr");
+        assert_eq!(updated_again.interface_mode, "dark");
     }
 }

@@ -27,6 +27,7 @@ import {
 } from "@/components/ui";
 import { useAuthStore } from "@/features/auth/auth-store";
 import { type AdminRoleDto, type AdminUserDto, api } from "@/lib/api";
+import { applyInterfaceMode } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 type UserFilterField = "firstname" | "lastname" | "email" | "username" | "isActive";
@@ -1030,6 +1031,7 @@ export function AdminUserEditorPage({
       queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       if (isProfileMode && updatedUser) {
         useAuthStore.setState({ user: updatedUser });
+        applyInterfaceMode(updatedUser.interfaceMode);
       }
       setCurrentPassword("");
       setNewPassword("");
