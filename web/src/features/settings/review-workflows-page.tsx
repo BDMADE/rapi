@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -23,16 +24,16 @@ interface StageColorOption {
 }
 
 const STAGE_COLOR_OPTIONS: StageColorOption[] = [
-  { label: "Blue", hex: "#b7410e" },
-  { label: "Violet", hex: "#d45c2a" },
-  { label: "Fuchsia", hex: "#ac73e6" },
-  { label: "Pink", hex: "#ec4899" },
-  { label: "Red", hex: "#ee5e52" },
-  { label: "Orange", hex: "#f29d41" },
-  { label: "Yellow", hex: "#eab308" },
-  { label: "Green", hex: "#5cb176" },
-  { label: "Teal", hex: "#0d9488" },
-  { label: "Neutral", hex: "#71717a" },
+  { label: t("Blue"), hex: "#b7410e" },
+  { label: t("Violet"), hex: "#d45c2a" },
+  { label: t("Fuchsia"), hex: "#ac73e6" },
+  { label: t("Pink"), hex: "#ec4899" },
+  { label: t("Red"), hex: "#ee5e52" },
+  { label: t("Orange"), hex: "#f29d41" },
+  { label: t("Yellow"), hex: "#eab308" },
+  { label: t("Green"), hex: "#5cb176" },
+  { label: t("Teal"), hex: "#0d9488" },
+  { label: t("Neutral"), hex: "#71717a" },
 ];
 
 function resolveColorOption(hex: string): StageColorOption {
@@ -205,7 +206,7 @@ function MultiCheckDropdown({
         <div className="absolute left-0 z-40 mt-1 max-h-56 w-full overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white py-1.5 shadow-[0_6px_24px_rgba(33,33,52,0.12)]">
           {options.length === 0 ? (
             <div className="px-4 py-2 text-[12px] text-[#666687]">
-              No options available
+              {t("No options available")}
             </div>
           ) : (
             options.map((opt) => {
@@ -377,7 +378,7 @@ export function ReviewWorkflowsPage() {
 
   const requiredStageOptions = useMemo(
     () => [
-      { value: "", label: "Any stage" },
+      { value: "", label: t("Any stage") },
       ...draftStages.map((s) => ({
         value: s.localId,
         label: s.name || "Untitled stage",
@@ -402,7 +403,7 @@ export function ReviewWorkflowsPage() {
   const handleDeleteStage = (stage: DraftStageItem) => {
     if (draftStages.length <= 1) {
       pushToast({
-        title: "A workflow must have at least one stage",
+        title: t("A workflow must have at least one stage"),
         tone: "error",
       });
       return;
@@ -435,7 +436,7 @@ export function ReviewWorkflowsPage() {
       prev.map((st) => ({ ...st, allowedRoleIds: [...roleIds] })),
     );
     pushToast({
-      title: "Roles copied to all stages",
+      title: t("Roles copied to all stages"),
       tone: "success",
     });
   };
@@ -513,14 +514,14 @@ export function ReviewWorkflowsPage() {
       queryClient.invalidateQueries({ queryKey: ["workflow-config"] });
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       pushToast({
-        title: "Saved",
+        title: t("Saved"),
         description: `Workflow "${savedConfig.name}" saved.`,
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save workflow",
+        title: t("Failed to save workflow"),
         description: e.message,
         tone: "error",
       }),
@@ -551,7 +552,7 @@ export function ReviewWorkflowsPage() {
             ) : (
               <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
             )}
-            <span>Save</span>
+            <span>{t("Save")}</span>
           </button>
         </div>
 
@@ -563,24 +564,24 @@ export function ReviewWorkflowsPage() {
                 htmlFor="wf-name"
                 className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
               >
-                Workflow name<span className="ml-0.5 text-[#d02b20]">*</span>
+                {t("Workflow name")}<span className="ml-0.5 text-[#d02b20]">*</span>
               </label>
               <input
                 id="wf-name"
                 type="text"
                 value={workflowName}
                 onChange={(e) => setWorkflowName(e.target.value)}
-                placeholder="New workflow"
+                placeholder={t("New workflow")}
                 className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               />
             </div>
 
             <div>
               <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                Associated to<span className="ml-0.5 text-[#d02b20]">*</span>
+                {t("Associated to")}<span className="ml-0.5 text-[#d02b20]">*</span>
               </label>
               <MultiCheckDropdown
-                placeholder="Select"
+                placeholder={t("Select")}
                 options={contentTypeOptions}
                 selectedValues={associatedUids}
                 onToggleValue={(uid) =>
@@ -595,7 +596,7 @@ export function ReviewWorkflowsPage() {
 
             <div>
               <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                Required stage for publishing
+                {t("Required stage for publishing")}
               </label>
               <RequiredStageSelect
                 value={requiredStageLocalId}
@@ -603,7 +604,7 @@ export function ReviewWorkflowsPage() {
                 onChange={setRequiredStageLocalId}
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                Prevents entries to be published if they are not at the required stage.
+                {t("Prevents entries to be published if they are not at the required stage.")}
               </p>
             </div>
           </div>
@@ -688,7 +689,7 @@ export function ReviewWorkflowsPage() {
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9] data-[disabled]:opacity-40"
                             >
                               <ArrowUp className="h-3.5 w-3.5" />
-                              <span>Move stage up</span>
+                              <span>{t("Move stage up")}</span>
                             </DropdownMenu.Item>
                             <DropdownMenu.Item
                               disabled={idx === draftStages.length - 1}
@@ -696,7 +697,7 @@ export function ReviewWorkflowsPage() {
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9] data-[disabled]:opacity-40"
                             >
                               <ArrowDown className="h-3.5 w-3.5" />
-                              <span>Move stage down</span>
+                              <span>{t("Move stage down")}</span>
                             </DropdownMenu.Item>
                             <DropdownMenu.Item
                               disabled={draftStages.length <= 1}
@@ -704,7 +705,7 @@ export function ReviewWorkflowsPage() {
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#d02b20] outline-none hover:bg-[#fcecea] data-[disabled]:opacity-40"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                              <span>Delete stage</span>
+                              <span>{t("Delete stage")}</span>
                             </DropdownMenu.Item>
                           </DropdownMenu.Content>
                         </DropdownMenu.Portal>
@@ -722,7 +723,7 @@ export function ReviewWorkflowsPage() {
                       <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
                         <div>
                           <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                            Stage name<span className="ml-0.5 text-[#d02b20]">*</span>
+                            {t("Stage name")}<span className="ml-0.5 text-[#d02b20]">*</span>
                           </label>
                           <input
                             type="text"
@@ -742,7 +743,7 @@ export function ReviewWorkflowsPage() {
 
                         <div>
                           <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                            Color<span className="ml-0.5 text-[#d02b20]">*</span>
+                            {t("Color")}<span className="ml-0.5 text-[#d02b20]">*</span>
                           </label>
                           <StageColorSelect
                             value={stage.color}
@@ -760,11 +761,11 @@ export function ReviewWorkflowsPage() {
 
                         <div>
                           <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                            Roles that can change this stage
+                            {t("Roles that can change this stage")}
                           </label>
                           <div className="flex items-center gap-2">
                             <MultiCheckDropdown
-                              placeholder="Select one or multiple roles"
+                              placeholder={t("Select one or multiple roles")}
                               options={nonSuperRoleOptions}
                               selectedValues={stage.allowedRoleIds}
                               onToggleValue={(rid) =>
@@ -780,13 +781,13 @@ export function ReviewWorkflowsPage() {
                               }
                             />
 
-                            <Tooltip content="Apply these roles to all stages">
+                            <Tooltip content={t("Apply these roles to all stages")}>
                               <button
                                 type="button"
                                 onClick={() =>
                                   handleCopyRolesToAllStages(stage.allowedRoleIds)
                                 }
-                                aria-label="Apply roles to all stages"
+                                aria-label={t("Apply roles to all stages")}
                                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                               >
                                 <Copy className="h-4 w-4" />
@@ -794,7 +795,7 @@ export function ReviewWorkflowsPage() {
                             </Tooltip>
                           </div>
                           <p className="mt-1.5 text-[12px] text-[#666687]">
-                            Super Admins can change all stages.
+                            {t("Super Admins can change all stages.")}
                           </p>
                         </div>
                       </div>
@@ -819,7 +820,7 @@ export function ReviewWorkflowsPage() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8e8ea9] text-white">
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
               </span>
-              <span>Add new stage</span>
+              <span>{t("Add new stage")}</span>
             </button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
@@ -89,7 +90,7 @@ export function UsersPermissionsEmailTemplatesPage() {
     setShipperEmail("no-reply@strapi.io");
     setResponseEmail("");
     setSubject("");
-    setMessage("<p>Hello <%= USER.username %>,</p>\n\n<p>Thanks.</p>");
+    setMessage("<p>" + "Hello <%= USER.username %>,</p>\n\n<p>Thanks.</p>");
     setSubmittedAttempt(false);
     setDiscardConfirmOpen(false);
     setModalMode("create");
@@ -215,7 +216,7 @@ export function UsersPermissionsEmailTemplatesPage() {
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save email template",
+        title: t("Failed to save email template"),
         description: e.message,
         tone: "error",
       }),
@@ -228,14 +229,14 @@ export function UsersPermissionsEmailTemplatesPage() {
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       setTemplateToDelete(null);
       pushToast({
-        title: "Deleted",
-        description: "Email template deleted.",
+        title: t("Deleted"),
+        description: t("Email template deleted."),
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Cannot delete template",
+        title: t("Cannot delete template"),
         description: e.message,
         tone: "error",
       }),
@@ -290,7 +291,7 @@ export function UsersPermissionsEmailTemplatesPage() {
         {/* Top Header (Matches Screenshot 1 + Add new template action) */}
         <div className="mb-7 flex items-center justify-between gap-4">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Email templates
+            {t("Email templates")}
           </h1>
 
           <div className="flex items-center gap-2">
@@ -298,7 +299,7 @@ export function UsersPermissionsEmailTemplatesPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-users-permissions-plugin-settings#configuring-email-templates"
               target="_blank"
               rel="noreferrer"
-              aria-label="Email templates documentation"
+              aria-label={t("Email templates documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -310,7 +311,7 @@ export function UsersPermissionsEmailTemplatesPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
-              <span>Add new template</span>
+              <span>{t("Add new template")}</span>
             </button>
           </div>
         </div>
@@ -319,11 +320,11 @@ export function UsersPermissionsEmailTemplatesPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {templatesQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading email templates...
+              {t("Loading email templates...")}
             </div>
           ) : templates.length === 0 ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              No email templates found.
+              {t("No email templates found.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -331,7 +332,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
                     <th className="w-[56px] py-4 pr-2 pl-6" />
-                    <th className="px-3 py-4">NAME</th>
+                    <th className="px-3 py-4">{t("NAME")}</th>
                     <th className="w-[104px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -422,7 +423,7 @@ export function UsersPermissionsEmailTemplatesPage() {
               <button
                 type="button"
                 onClick={handleAttemptClose}
-                aria-label="Close modal"
+                aria-label={t("Close modal")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -439,14 +440,14 @@ export function UsersPermissionsEmailTemplatesPage() {
                       htmlFor="tpl-custom-name"
                       className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                     >
-                      Template name<span className="ml-0.5 text-[#d02b20]">*</span>
+                      {t("Template name")}<span className="ml-0.5 text-[#d02b20]">*</span>
                     </label>
                     <input
                       id="tpl-custom-name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Welcome onboarding"
+                      placeholder={t("e.g. Welcome onboarding")}
                       className={cn(
                         "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                         nameError
@@ -480,7 +481,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                         setCodeManuallyEdited(true);
                         setCode(e.target.value);
                       }}
-                      placeholder="e.g. welcome_onboarding"
+                      placeholder={t("e.g. welcome_onboarding")}
                       className={cn(
                         "h-10 w-full rounded-[4px] border px-4 text-[13px] transition-colors focus:outline-none",
                         modalMode === "edit"
@@ -506,7 +507,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     htmlFor="tpl-shipper-name"
                     className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                   >
-                    Shipper name
+                    {t("Shipper name")}
                   </label>
                   <input
                     id="tpl-shipper-name"
@@ -522,7 +523,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     htmlFor="tpl-shipper-email"
                     className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                   >
-                    Shipper email
+                    {t("Shipper email")}
                   </label>
                   <input
                     id="tpl-shipper-email"
@@ -548,7 +549,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     htmlFor="tpl-response-email"
                     className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                   >
-                    Response email
+                    {t("Response email")}
                   </label>
                   <input
                     id="tpl-response-email"
@@ -574,7 +575,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                     htmlFor="tpl-subject"
                     className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                   >
-                    Subject
+                    {t("Subject")}
                   </label>
                   <input
                     id="tpl-subject"
@@ -602,7 +603,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                   htmlFor="tpl-message"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Message
+                  {t("Message")}
                 </label>
                 <textarea
                   id="tpl-message"
@@ -631,7 +632,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                 onClick={handleAttemptClose}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -642,7 +643,7 @@ export function UsersPermissionsEmailTemplatesPage() {
                 {saveTemplateMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
-                <span>Finish</span>
+                <span>{t("Finish")}</span>
               </button>
             </div>
           </form>
@@ -656,13 +657,13 @@ export function UsersPermissionsEmailTemplatesPage() {
       >
         <DialogContent
           hideHeader
-          title="Confirmation"
+          title={t("Confirmation")}
           overlayClassName="z-[80] bg-[#212134]/40"
           className="z-[90] max-w-[420px] rounded-[4px] border border-[#eaeaef] bg-white p-6 shadow-[0_12px_40px_rgba(33,33,52,0.28)]"
         >
           <div>
             <h3 className="text-center text-[18px] leading-6 font-bold text-[#32324d]">
-              Confirmation
+              {t("Confirmation")}
             </h3>
             <div className="mt-5">
               <RedAlertCircleIcon />
@@ -677,14 +678,14 @@ export function UsersPermissionsEmailTemplatesPage() {
                 onClick={() => setDiscardConfirmOpen(false)}
                 className="inline-flex h-9 w-full items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDiscard}
                 className="inline-flex h-9 w-full items-center justify-center rounded-[4px] bg-[#d02b20] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#b72b1a] cursor-pointer"
               >
-                Confirm
+                {t("Confirm")}
               </button>
             </div>
           </div>
@@ -695,7 +696,7 @@ export function UsersPermissionsEmailTemplatesPage() {
       <ConfirmDialog
         open={Boolean(templateToDelete)}
         onOpenChange={(open) => !open && setTemplateToDelete(null)}
-        title="Confirmation"
+        title={t("Confirmation")}
         description={`Are you sure you want to delete the "${templateToDelete?.name ?? ""}" email template?`}
         confirmLabel="Confirm"
         loading={deleteTemplateMut.isPending}

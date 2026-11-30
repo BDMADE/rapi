@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -56,23 +57,23 @@ const ACTION_LABEL_MAP: Record<string, string> = {
 };
 
 const FILTERABLE_ACTIONS: { value: string; label: string }[] = [
-  { value: "", label: "All actions" },
-  { value: "entry.create", label: "Create entry" },
-  { value: "entry.update", label: "Update entry" },
-  { value: "entry.publish", label: "Publish entry" },
-  { value: "entry.unpublish", label: "Unpublish entry" },
-  { value: "entry.delete", label: "Delete entry" },
-  { value: "media.upload", label: "Create media" },
-  { value: "media.update", label: "Update media" },
-  { value: "media.delete", label: "Delete media" },
-  { value: "schema.create", label: "Create content-type" },
-  { value: "schema.update", label: "Update content-type" },
-  { value: "schema.delete", label: "Delete content-type" },
-  { value: "admin_user.post", label: "Create user" },
-  { value: "admin_user.put", label: "Update user" },
-  { value: "admin_role.post", label: "Create role" },
-  { value: "admin_role.put", label: "Update role" },
-  { value: "auth.login", label: "Admin login" },
+  { value: "", label: t("All actions") },
+  { value: "entry.create", label: t("Create entry") },
+  { value: "entry.update", label: t("Update entry") },
+  { value: "entry.publish", label: t("Publish entry") },
+  { value: "entry.unpublish", label: t("Unpublish entry") },
+  { value: "entry.delete", label: t("Delete entry") },
+  { value: "media.upload", label: t("Create media") },
+  { value: "media.update", label: t("Update media") },
+  { value: "media.delete", label: t("Delete media") },
+  { value: "schema.create", label: t("Create content-type") },
+  { value: "schema.update", label: t("Update content-type") },
+  { value: "schema.delete", label: t("Delete content-type") },
+  { value: "admin_user.post", label: t("Create user") },
+  { value: "admin_user.put", label: t("Update user") },
+  { value: "admin_role.post", label: t("Create role") },
+  { value: "admin_role.put", label: t("Update role") },
+  { value: "auth.login", label: t("Admin login") },
 ];
 
 export function humanizeAuditAction(action: string): string {
@@ -250,7 +251,7 @@ export function AuditLogsPage() {
   const pagination = logsQuery.data?.meta.pagination;
 
   const userOptions = useMemo(() => {
-    const opts = [{ value: "", label: "All users" }];
+    const opts = [{ value: "", label: t("All users") }];
     for (const u of usersQuery.data ?? []) {
       const full = `${u.firstname} ${u.lastname}`.trim() || u.email;
       opts.push({ value: u.email, label: full });
@@ -274,10 +275,10 @@ export function AuditLogsPage() {
         {/* Top Header (Matches Screenshot pixel-for-pixel) */}
         <div className="mb-6">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Audit Logs
+            {t("Audit Logs")}
           </h1>
           <p className="mt-1 text-[14px] text-[#666687]">
-            Logs of all the activities that happened in your environment
+            {t("Logs of all the activities that happened in your environment")}
           </p>
         </div>
 
@@ -290,7 +291,7 @@ export function AuditLogsPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
               <ListFilter className="h-3.5 w-3.5 text-[#32324d]" />
-              <span>Filters</span>
+              <span>{t("Filters")}</span>
             </button>
 
             {filterPopoverOpen && (
@@ -298,8 +299,8 @@ export function AuditLogsPage() {
                 <MiniFilterSelect
                   value={filterField}
                   options={[
-                    { value: "action", label: "Action" },
-                    { value: "user", label: "User" },
+                    { value: "action", label: t("Action") },
+                    { value: "user", label: t("User") },
                   ]}
                   onChange={(v) => setFilterField(v as "action" | "user")}
                 />
@@ -371,31 +372,31 @@ export function AuditLogsPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {logsQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading audit logs...
+              {t("Loading audit logs...")}
             </div>
           ) : sortedRows.length === 0 ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              No audit logs found.
+              {t("No audit logs found.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[240px] px-6 py-4">ACTION</th>
+                    <th className="w-[240px] px-6 py-4">{t("ACTION")}</th>
                     <th className="w-[280px] px-6 py-4">
                       <button
                         type="button"
                         onClick={() => setSortDir((d) => (d === "desc" ? "asc" : "desc"))}
                         className="inline-flex items-center gap-1.5 uppercase hover:text-[#32324d] cursor-pointer"
                       >
-                        <span>DATE</span>
+                        <span>{t("DATE")}</span>
                         <span className="text-[9px] leading-none text-[#8e8ea9]">
                           {sortDir === "desc" ? "▼" : "▲"}
                         </span>
                       </button>
                     </th>
-                    <th className="px-6 py-4">USER</th>
+                    <th className="px-6 py-4">{t("USER")}</th>
                     <th className="w-[84px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -446,7 +447,7 @@ export function AuditLogsPage() {
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                aria-label="Entries per page"
+                aria-label={t("Entries per page")}
                 className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2.5 text-xs font-medium text-[#32324d] focus:border-[#b7410e] focus:outline-none"
               >
                 {[10, 20, 50, 100].map((sz) => (
@@ -455,7 +456,7 @@ export function AuditLogsPage() {
                   </option>
                 ))}
               </select>
-              <span>Entries per page</span>
+              <span>{t("Entries per page")}</span>
             </div>
 
             {pagination.pageCount > 1 && (
@@ -494,7 +495,7 @@ export function AuditLogsPage() {
       >
         <DialogContent
           hideHeader
-          title="Action log details"
+          title={t("Action log details")}
           overlayClassName="z-[60] bg-[#212134]/25"
           className="z-[70] max-w-[740px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.16)]"
         >
@@ -507,7 +508,7 @@ export function AuditLogsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  aria-label="Close log details"
+                  aria-label={t("Close log details")}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -518,7 +519,7 @@ export function AuditLogsPage() {
                 <div className="grid grid-cols-1 gap-4 rounded-[4px] bg-[#f6f6f9] px-5 py-4 sm:grid-cols-2">
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.05em] text-[#666687]">
-                      ACTION
+                      {t("ACTION")}
                     </div>
                     <div className="mt-1 text-[13px] font-medium text-[#32324d]">
                       {humanizeAuditAction(selectedLog.action)}
@@ -527,7 +528,7 @@ export function AuditLogsPage() {
 
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.05em] text-[#666687]">
-                      DATE
+                      {t("DATE")}
                     </div>
                     <div className="mt-1 text-[13px] font-medium text-[#32324d]">
                       {formatAuditDate(selectedLog.createdAt)}
@@ -536,7 +537,7 @@ export function AuditLogsPage() {
 
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.05em] text-[#666687]">
-                      USER
+                      {t("USER")}
                     </div>
                     <div className="mt-1 text-[13px] font-medium text-[#32324d]">
                       {resolveActorDisplayName(selectedLog)}
@@ -545,7 +546,7 @@ export function AuditLogsPage() {
 
                   <div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.05em] text-[#666687]">
-                      USER EMAIL / TARGET
+                      {t("USER EMAIL / TARGET")}
                     </div>
                     <div className="mt-1 truncate text-[13px] font-medium text-[#32324d]">
                       {selectedLog.actorId ??
@@ -559,7 +560,7 @@ export function AuditLogsPage() {
 
                 <div>
                   <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.05em] text-[#32324d]">
-                    PAYLOAD
+                    {t("PAYLOAD")}
                   </div>
                   <div className="max-h-[260px] overflow-auto rounded-[4px] bg-[#212134] px-5 py-4">
                     <pre className="font-mono text-[12px] leading-[1.6] text-[#f6f6f9]">
@@ -575,7 +576,7 @@ export function AuditLogsPage() {
                   onClick={() => setSelectedLog(null)}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Close
+                  {t("Close")}
                 </button>
               </div>
             </>

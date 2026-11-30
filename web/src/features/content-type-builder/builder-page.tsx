@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   closestCenter,
@@ -237,17 +238,17 @@ interface PaletteCardDef {
 const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   {
     choice: "text",
-    title: "Text",
-    description: "Small or long text like title or description",
+    title: t("Text"),
+    description: t("Small or long text like title or description"),
     badgeBg: "bg-[#eafbe7]",
     badgeBorder: "border-[#c6f0c2]",
     badgeText: "text-[#2f6846]",
-    renderGlyph: () => <span className="text-[11px] font-bold">Aa</span>,
+    renderGlyph: () => <span className="text-[11px] font-bold">{t("Aa")}</span>,
   },
   {
     choice: "boolean",
-    title: "Boolean",
-    description: "Yes or no, 1 or 0, true or false",
+    title: t("Boolean"),
+    description: t("Yes or no, 1 or 0, true or false"),
     badgeBg: "bg-[#eafbe7]",
     badgeBorder: "border-[#c6f0c2]",
     badgeText: "text-[#2f6846]",
@@ -255,8 +256,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "blocks",
-    title: "Rich text (Blocks)",
-    description: "The new JSON-based rich text editor",
+    title: t("Rich text (Blocks)"),
+    description: t("The new JSON-based rich text editor"),
     badgeBg: "bg-[#eaf5ff]",
     badgeBorder: "border-[#bae0ff]",
     badgeText: "text-[#0c75af]",
@@ -264,8 +265,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "json",
-    title: "JSON",
-    description: "Data in JSON format",
+    title: t("JSON"),
+    description: t("Data in JSON format"),
     badgeBg: "bg-[#eaf5ff]",
     badgeBorder: "border-[#bae0ff]",
     badgeText: "text-[#0c75af]",
@@ -273,8 +274,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "number",
-    title: "Number",
-    description: "Numbers (integer, float, decimal)",
+    title: t("Number"),
+    description: t("Numbers (integer, float, decimal)"),
     badgeBg: "bg-[#fcecea]",
     badgeBorder: "border-[#f5c0b8]",
     badgeText: "text-[#d02b20]",
@@ -282,8 +283,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "email",
-    title: "Email",
-    description: "Email field with validations format",
+    title: t("Email"),
+    description: t("Email field with validations format"),
     badgeBg: "bg-[#fcecea]",
     badgeBorder: "border-[#f5c0b8]",
     badgeText: "text-[#d02b20]",
@@ -291,8 +292,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "date",
-    title: "Date",
-    description: "A date picker with hours, minutes and seconds",
+    title: t("Date"),
+    description: t("A date picker with hours, minutes and seconds"),
     badgeBg: "bg-[#fdf4dc]",
     badgeBorder: "border-[#fae7b9]",
     badgeText: "text-[#be5d01]",
@@ -300,8 +301,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "password",
-    title: "Password",
-    description: "Password field with encryption",
+    title: t("Password"),
+    description: t("Password field with encryption"),
     badgeBg: "bg-[#fdf4dc]",
     badgeBorder: "border-[#fae7b9]",
     badgeText: "text-[#be5d01]",
@@ -309,8 +310,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "media",
-    title: "Media",
-    description: "Files like images, videos, etc",
+    title: t("Media"),
+    description: t("Files like images, videos, etc"),
     badgeBg: "bg-[#f6ecfc]",
     badgeBorder: "border-[#e0c1f4]",
     badgeText: "text-[#8312d1]",
@@ -318,8 +319,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "enumeration",
-    title: "Enumeration",
-    description: "List of values, then pick one",
+    title: t("Enumeration"),
+    description: t("List of values, then pick one"),
     badgeBg: "bg-[#f6ecfc]",
     badgeBorder: "border-[#e0c1f4]",
     badgeText: "text-[#8312d1]",
@@ -327,8 +328,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "relation",
-    title: "Relation",
-    description: "Refers to a Collection Type",
+    title: t("Relation"),
+    description: t("Refers to a Collection Type"),
     badgeBg: "bg-[#fdf2ed]",
     badgeBorder: "border-[#f4cab6]",
     badgeText: "text-[#b7410e]",
@@ -336,8 +337,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "uid",
-    title: "UID",
-    description: "Unique identifier",
+    title: t("UID"),
+    description: t("Unique identifier"),
     badgeBg: "bg-[#eaf5ff]",
     badgeBorder: "border-[#bae0ff]",
     badgeText: "text-[#0c75af]",
@@ -346,8 +347,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "richtext",
-    title: "Rich text (Markdown)",
-    description: "The classic rich text editor",
+    title: t("Rich text (Markdown)"),
+    description: t("The classic rich text editor"),
     badgeBg: "bg-[#eaf5ff]",
     badgeBorder: "border-[#bae0ff]",
     badgeText: "text-[#0c75af]",
@@ -355,8 +356,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "component",
-    title: "Component",
-    description: "Group of fields that you can repeat or reuse",
+    title: t("Component"),
+    description: t("Group of fields that you can repeat or reuse"),
     badgeBg: "bg-[#f6f6f9]",
     badgeBorder: "border-[#dcdce4]",
     badgeText: "text-[#666687]",
@@ -364,8 +365,8 @@ const DEFAULT_FIELD_CARDS: PaletteCardDef[] = [
   },
   {
     choice: "dynamiczone",
-    title: "Dynamic zone",
-    description: "Dynamically pick component when editing content",
+    title: t("Dynamic zone"),
+    description: t("Dynamically pick component when editing content"),
     badgeBg: "bg-[#f6f6f9]",
     badgeBorder: "border-[#dcdce4]",
     badgeText: "text-[#666687]",
@@ -378,14 +379,14 @@ function SchemaKindBadge({ kind }: { kind: ContentKind }) {
   if (kind === "collectionType") {
     return (
       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#b7410e] text-[10px] font-bold tracking-tight text-white italic">
-        CT
+        {t("CT")}
       </span>
     );
   }
   if (kind === "singleType") {
     return (
       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#0c75af] text-[10px] font-bold tracking-tight text-white italic">
-        ST
+        {t("ST")}
       </span>
     );
   }
@@ -397,12 +398,12 @@ function SchemaKindBadge({ kind }: { kind: ContentKind }) {
 }
 
 const RELATION_TYPES: { value: RelationKind; label: string }[] = [
-  { value: "manyToOne", label: "Many-to-One (belongs to)" },
-  { value: "oneToMany", label: "One-to-Many (has many)" },
-  { value: "manyToMany", label: "Many-to-Many" },
-  { value: "oneToOne", label: "One-to-One" },
-  { value: "morphOne", label: "Polymorphic (morphOne)" },
-  { value: "morphMany", label: "Polymorphic (morphMany)" },
+  { value: "manyToOne", label: t("Many-to-One (belongs to)") },
+  { value: "oneToMany", label: t("One-to-Many (has many)") },
+  { value: "manyToMany", label: t("Many-to-Many") },
+  { value: "oneToOne", label: t("One-to-One") },
+  { value: "morphOne", label: t("Polymorphic (morphOne)") },
+  { value: "morphMany", label: t("Polymorphic (morphMany)") },
 ];
 
 function slugify(input: string): string {
@@ -482,7 +483,7 @@ function FieldTypeBadge({ fieldType }: { fieldType: FieldType }) {
     case "text":
       return (
         <span className="inline-flex h-6 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] text-[11px] font-bold text-[#2f6846]">
-          Aa
+          {t("Aa")}
         </span>
       );
     case "boolean":
@@ -791,7 +792,7 @@ function SortableFieldRow({
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
                   <Plus className="h-4 w-4" strokeWidth={2.4} />
                 </span>
-                <span className="text-[11px] font-semibold text-[#b7410e]">Add a component</span>
+                <span className="text-[11px] font-semibold text-[#b7410e]">{t("Add a component")}</span>
               </button>
 
               {/* Assigned Component Tiles */}
@@ -910,7 +911,7 @@ function SortableFieldRow({
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f4cab6]/80 text-[#b7410e]">
                     <Plus className="h-3 w-3" strokeWidth={2.6} />
                   </span>
-                  <span>Add another field to this component</span>
+                  <span>{t("Add another field to this component")}</span>
                 </button>
               </div>
             </div>
@@ -1051,7 +1052,7 @@ export function ContentTypeBuilderPage() {
     setUndoStack([]);
     setRedoStack([]);
     setDirtyComponents({});
-    pushToast({ title: "Discarded unsaved schema changes", tone: "default" });
+    pushToast({ title: t("Discarded unsaved schema changes"), tone: "default" });
   };
 
   const selectSchemaSafely = (uid: string) => {
@@ -1100,13 +1101,13 @@ export function ContentTypeBuilderPage() {
       setRedoStack([]);
       setDirtyComponents({});
       pushToast({
-        title: "Schema saved",
+        title: t("Schema saved"),
         description: "SQLite tables & API endpoints updated live.",
         tone: "success",
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Failed to save schema", description: e.message, tone: "error" }),
+      pushToast({ title: t("Failed to save schema"), description: e.message, tone: "error" }),
   });
 
   const deleteSchemaMut = useMutation({
@@ -1116,10 +1117,10 @@ export function ContentTypeBuilderPage() {
       setEditSchemaOpen(false);
       queryClient.invalidateQueries({ queryKey: ["schemas-catalog"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
-      pushToast({ title: "Deleted schema", tone: "success" });
+      pushToast({ title: t("Deleted schema"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Cannot delete schema", description: e.message, tone: "error" }),
+      pushToast({ title: t("Cannot delete schema"), description: e.message, tone: "error" }),
   });
 
   // ==========================================================================
@@ -1269,7 +1270,7 @@ export function ContentTypeBuilderPage() {
       }, 80);
     },
     onError: (e: Error) =>
-      pushToast({ title: "Creation failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Creation failed"), description: e.message, tone: "error" }),
   });
 
   // ==========================================================================
@@ -1376,7 +1377,7 @@ export function ContentTypeBuilderPage() {
     }
     setNewFolderName("");
     setFolderModalKind(null);
-    pushToast({ title: "Folder added", tone: "success" });
+    pushToast({ title: t("Folder added"), tone: "success" });
   };
 
   // ==========================================================================
@@ -1626,7 +1627,7 @@ export function ContentTypeBuilderPage() {
     let resolvedCompUid = fCompUid;
     if (fSubType === "component" && compMode === "create" && editingFieldIdx === null) {
       if (!newCompDisplayName.trim()) {
-        pushToast({ title: "Enter a component display name", tone: "error" });
+        pushToast({ title: t("Enter a component display name"), tone: "error" });
         return;
       }
       const sing = slugify(newCompDisplayName) || "block";
@@ -1656,8 +1657,8 @@ export function ContentTypeBuilderPage() {
         }
       } catch (err) {
         pushToast({
-          title: "Component creation failed",
-          description: err instanceof Error ? err.message : "Error",
+          title: t("Component creation failed"),
+          description: err instanceof Error ? err.message: t("Error"),
           tone: "error",
         });
         return;
@@ -1667,8 +1668,8 @@ export function ContentTypeBuilderPage() {
     const trimmedName = fName.trim();
     if (!/^[a-zA-Z][a-zA-Z0-9_]{0,63}$/.test(trimmedName)) {
       pushToast({
-        title: "Invalid attribute name",
-        description: "No space is allowed — start with a letter and use letters, numbers, or _.",
+        title: t("Invalid attribute name"),
+        description: t("No space is allowed — start with a letter and use letters, numbers, or _."),
         tone: "error",
       });
       return;
@@ -1891,7 +1892,7 @@ export function ContentTypeBuilderPage() {
     },
     onError: (e: Error) => {
       pushToast({
-        title: "Failed to delete field attribute",
+        title: t("Failed to delete field attribute"),
         description: e.message,
         tone: "error",
       });
@@ -2011,7 +2012,7 @@ export function ContentTypeBuilderPage() {
         {/* Title + Divider */}
         <div className="px-5 pt-5 pb-3.5">
           <h2 className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
-            Content-Type Builder
+            {t("Content-Type Builder")}
           </h2>
           <div className="mt-4 h-px w-full bg-[#eaeaef]" />
         </div>
@@ -2036,7 +2037,7 @@ export function ContentTypeBuilderPage() {
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
-                aria-label="Schema change history options"
+                aria-label={t("Schema change history options")}
                 className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -2054,7 +2055,7 @@ export function ContentTypeBuilderPage() {
                   className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9] data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-[#666687]" />
-                  <span>Undo last change</span>
+                  <span>{t("Undo last change")}</span>
                 </DropdownMenu.Item>
 
                 <DropdownMenu.Item
@@ -2063,7 +2064,7 @@ export function ContentTypeBuilderPage() {
                   className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9] data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
                 >
                   <RotateCw className="h-3.5 w-3.5 text-[#666687]" />
-                  <span>Redo last change</span>
+                  <span>{t("Redo last change")}</span>
                 </DropdownMenu.Item>
 
                 <div className="my-1 h-px bg-[#eaeaef]" />
@@ -2074,7 +2075,7 @@ export function ContentTypeBuilderPage() {
                   className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea] data-[disabled]:pointer-events-none data-[disabled]:opacity-45"
                 >
                   <X className="h-3.5 w-3.5" />
-                  <span>Discard last changes</span>
+                  <span>{t("Discard last changes")}</span>
                 </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
@@ -2089,8 +2090,8 @@ export function ContentTypeBuilderPage() {
               type="text"
               value={sidebarSearch}
               onChange={(e) => setSidebarSearch(e.target.value)}
-              placeholder="Search"
-              aria-label="Search schemas"
+              placeholder={t("Search")}
+              aria-label={t("Search schemas")}
               className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
             {sidebarSearch && (
@@ -2112,7 +2113,7 @@ export function ContentTypeBuilderPage() {
             <div className="mb-2 flex items-center justify-between px-2">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                  Collection Types
+                  {t("Collection Types")}
                 </span>
                 <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[4px] bg-[#eaeaef] px-1.5 text-[11px] font-semibold text-[#666687]">
                   {allCollectionTypes.length}
@@ -2124,7 +2125,7 @@ export function ContentTypeBuilderPage() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    aria-label="Create collection type or folder"
+                    aria-label={t("Create collection type or folder")}
                     className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -2141,14 +2142,14 @@ export function ContentTypeBuilderPage() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <FileIcon className="h-3.5 w-3.5 text-[#8e8ea9]" />
-                      <span>New Collection-Type</span>
+                      <span>{t("New Collection-Type")}</span>
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
                       onSelect={() => setFolderModalKind("collection")}
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <Folder className="h-3.5 w-3.5 text-[#8e8ea9]" />
-                      <span>New folder</span>
+                      <span>{t("New folder")}</span>
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>
@@ -2199,7 +2200,7 @@ export function ContentTypeBuilderPage() {
             <div className="mb-2 flex items-center justify-between px-2">
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                  Single Types
+                  {t("Single Types")}
                 </span>
                 <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[4px] bg-[#eaeaef] px-1.5 text-[11px] font-semibold text-[#666687]">
                   {allSingleTypes.length}
@@ -2211,7 +2212,7 @@ export function ContentTypeBuilderPage() {
                 <DropdownMenu.Trigger asChild>
                   <button
                     type="button"
-                    aria-label="Create single type or folder"
+                    aria-label={t("Create single type or folder")}
                     className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -2228,14 +2229,14 @@ export function ContentTypeBuilderPage() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <FileIcon className="h-3.5 w-3.5 text-[#8e8ea9]" />
-                      <span>New Single-Type</span>
+                      <span>{t("New Single-Type")}</span>
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
                       onSelect={() => setFolderModalKind("single")}
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <Folder className="h-3.5 w-3.5 text-[#8e8ea9]" />
-                      <span>New folder</span>
+                      <span>{t("New folder")}</span>
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>
@@ -2285,13 +2286,13 @@ export function ContentTypeBuilderPage() {
           <div>
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                Components
+                {t("Components")}
               </span>
 
               <button
                 type="button"
                 onClick={() => openCreateModal("component")}
-                aria-label="Create a component"
+                aria-label={t("Create a component")}
                 className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -2299,7 +2300,7 @@ export function ContentTypeBuilderPage() {
             </div>
 
             {componentsByCategory.length === 0 ? (
-              <p className="px-3 py-1 text-xs text-[#8e8ea9]">No components yet</p>
+              <p className="px-3 py-1 text-xs text-[#8e8ea9]">{t("No components yet")}</p>
             ) : (
               <div className="space-y-1">
                 {componentsByCategory.map(([cat, list]) => {
@@ -2374,9 +2375,9 @@ export function ContentTypeBuilderPage() {
               <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
                 <Layers className="h-6 w-6" />
               </div>
-              <h1 className="text-lg font-bold text-[#32324d]">No content types defined yet</h1>
+              <h1 className="text-lg font-bold text-[#32324d]">{t("No content types defined yet")}</h1>
               <p className="mt-1 max-w-md text-[13px] text-[#666687]">
-                Create your first Collection-Type, Single-Type, or reusable Component to begin modeling your API.
+                {t("Create your first Collection-Type, Single-Type, or reusable Component to begin modeling your API.")}
               </p>
               <button
                 type="button"
@@ -2384,7 +2385,7 @@ export function ContentTypeBuilderPage() {
                 className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                <span>Create new collection type</span>
+                <span>{t("Create new collection type")}</span>
               </button>
             </div>
           ) : (
@@ -2413,7 +2414,7 @@ export function ContentTypeBuilderPage() {
                       <button
                         type="button"
                         onClick={() => openEditSchemaModal("advanced")}
-                        aria-label="Internationalization settings"
+                        aria-label={t("Internationalization settings")}
                         className={cn(
                           "inline-flex h-9 w-9 items-center justify-center rounded-[4px] border bg-white transition-colors cursor-pointer",
                           draft.i18nEnabled
@@ -2438,7 +2439,7 @@ export function ContentTypeBuilderPage() {
                       className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5 text-[#666687]" />
-                      <span>Configure the view</span>
+                      <span>{t("Configure the view")}</span>
                     </button>
                   )}
 
@@ -2449,7 +2450,7 @@ export function ContentTypeBuilderPage() {
                     className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
                   >
                     <Pencil className="h-3.5 w-3.5 text-[#32324d]" />
-                    <span>Edit</span>
+                    <span>{t("Edit")}</span>
                   </button>
 
                   {/* "+ Add another field" Lavender Secondary Button */}
@@ -2466,7 +2467,7 @@ export function ContentTypeBuilderPage() {
                     className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                    <span>Add another field</span>
+                    <span>{t("Add another field")}</span>
                   </button>
                 </div>
               </div>
@@ -2479,7 +2480,7 @@ export function ContentTypeBuilderPage() {
                       Add your first field to this {kindFooterNoun}
                     </p>
                     <p className="mt-1 text-xs text-[#666687]">
-                      Choose from Text, Rich text (Blocks), Media, Relations, Components, or Dynamic Zones.
+                      {t("Choose from Text, Rich text (Blocks), Media, Relations, Components, or Dynamic Zones.")}
                     </p>
                   </div>
                 ) : (
@@ -2609,7 +2610,7 @@ export function ContentTypeBuilderPage() {
             <button
               type="button"
               onClick={requestCloseCreateModal}
-              aria-label="Close modal"
+              aria-label={t("Close modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -2626,8 +2627,8 @@ export function ContentTypeBuilderPage() {
               {/* Configurations Header + BASIC SETTINGS / ADVANCED SETTINGS Tabs */}
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eaeaef]">
                 <div className="pb-3.5">
-                  <h3 className="text-[18px] font-bold text-[#32324d]">Configurations</h3>
-                  <p className="mt-0.5 text-xs text-[#666687]">A type for modeling data</p>
+                  <h3 className="text-[18px] font-bold text-[#32324d]">{t("Configurations")}</h3>
+                  <p className="mt-0.5 text-xs text-[#666687]">{t("A type for modeling data")}</p>
                 </div>
 
                 <div className="flex items-center gap-6">
@@ -2672,7 +2673,7 @@ export function ContentTypeBuilderPage() {
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                            Display name
+                            {t("Display name")}
                           </label>
                           <input
                             type="text"
@@ -2687,7 +2688,7 @@ export function ContentTypeBuilderPage() {
                         {/* Category Creatable Combobox */}
                         <div className="relative">
                           <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                            Select a category or enter a name to create a new one
+                            {t("Select a category or enter a name to create a new one")}
                           </label>
                           <div className="relative">
                             <input
@@ -2699,7 +2700,7 @@ export function ContentTypeBuilderPage() {
                                 setCreateCategory(e.target.value);
                                 setCategoryMenuOpen(true);
                               }}
-                              placeholder="Select or enter a value"
+                              placeholder={t("Select or enter a value")}
                               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                             />
                             <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
@@ -2734,7 +2735,7 @@ export function ContentTypeBuilderPage() {
                       {/* Icon Grid */}
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                          Icon
+                          {t("Icon")}
                         </label>
                         <div className="grid max-h-40 grid-cols-12 gap-2 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-[#f6f6f9]/80 p-3 sm:grid-cols-16">
                           {COMPONENT_ICON_GALLERY.map(({ id, Icon }) => {
@@ -2765,7 +2766,7 @@ export function ContentTypeBuilderPage() {
                     <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                          Display name
+                          {t("Display name")}
                         </label>
                         <input
                           type="text"
@@ -2779,7 +2780,7 @@ export function ContentTypeBuilderPage() {
 
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                          API ID (Singular)
+                          {t("API ID (Singular)")}
                         </label>
                         <input
                           type="text"
@@ -2789,13 +2790,13 @@ export function ContentTypeBuilderPage() {
                           className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e]/25 focus:outline-none"
                         />
                         <p className="mt-1.5 text-[12px] leading-snug text-[#666687]">
-                          The UID is used to generate the API routes and databases tables/collections
+                          {t("The UID is used to generate the API routes and databases tables/collections")}
                         </p>
                       </div>
 
                       <div className="relative">
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                          Select a folder or enter a value to create a new one
+                          {t("Select a folder or enter a value to create a new one")}
                         </label>
                         <div className="relative">
                           <input
@@ -2807,7 +2808,7 @@ export function ContentTypeBuilderPage() {
                               setCreateFolder(e.target.value);
                               setFolderDropdownOpen(true);
                             }}
-                            placeholder="Select or enter a value"
+                            placeholder={t("Select or enter a value")}
                             className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                           />
                           <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
@@ -2841,7 +2842,7 @@ export function ContentTypeBuilderPage() {
 
                       <div>
                         <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                          API ID (Plural)
+                          {t("API ID (Plural)")}
                         </label>
                         <input
                           type="text"
@@ -2859,7 +2860,7 @@ export function ContentTypeBuilderPage() {
                 <div className="mt-6 py-2">
                   {createKind === "component" ? (
                     <p className="py-4 text-xs text-[#666687]">
-                      Components automatically inherit Draft &amp; Publish and localization behavior from the parent content-type.
+                      {t("Components automatically inherit Draft & Publish and localization behavior from the parent content-type.")}
                     </p>
                   ) : (
                     <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
@@ -2870,10 +2871,10 @@ export function ContentTypeBuilderPage() {
                             onCheckedChange={(v) => setCreateDraftPub(Boolean(v))}
                             className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
-                          <span>Draft &amp; publish</span>
+                          <span>{t("Draft & publish")}</span>
                         </label>
                         <p className="mt-2 text-xs leading-relaxed text-[#666687]">
-                          Allows writing a draft version of an entry, before it is published
+                          {t("Allows writing a draft version of an entry, before it is published")}
                         </p>
                       </div>
 
@@ -2884,10 +2885,10 @@ export function ContentTypeBuilderPage() {
                             onCheckedChange={(v) => setCreateI18n(Boolean(v))}
                             className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
-                          <span>Internationalization</span>
+                          <span>{t("Internationalization")}</span>
                         </label>
                         <p className="mt-2 text-xs leading-relaxed text-[#666687]">
-                          Allows translating an entry into different languages
+                          {t("Allows translating an entry into different languages")}
                         </p>
                       </div>
                     </div>
@@ -2903,7 +2904,7 @@ export function ContentTypeBuilderPage() {
                 onClick={requestCloseCreateModal}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -2948,7 +2949,7 @@ export function ContentTypeBuilderPage() {
                   onClick={() =>
                     wizardStep === "dz-pick" ? setWizardStep("config") : setWizardStep("palette")
                   }
-                  aria-label="Back to field types"
+                  aria-label={t("Back to field types")}
                   className="mr-1 inline-flex h-7 w-7 items-center justify-center rounded text-[#b7410e] hover:bg-[#fdf2ed] cursor-pointer"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -2975,7 +2976,7 @@ export function ContentTypeBuilderPage() {
                   setWizardOpen(false);
                 }
               }}
-              aria-label="Close modal"
+              aria-label={t("Close modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -3143,9 +3144,9 @@ export function ContentTypeBuilderPage() {
                     <rect x="37" y="44" width="11" height="2.2" rx="1.1" fill="#f4cab6" />
                   </svg>
 
-                  <h4 className="text-[14px] font-medium text-[#666687]">Nothing in here yet.</h4>
+                  <h4 className="text-[14px] font-medium text-[#666687]">{t("Nothing in here yet.")}</h4>
                   <p className="mt-1.5 text-[13px] text-[#666687]">
-                    Find what you are looking for through a wide range of extensions.
+                    {t("Find what you are looking for through a wide range of extensions.")}
                   </p>
                   <button
                     type="button"
@@ -3156,7 +3157,7 @@ export function ContentTypeBuilderPage() {
                     className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Add custom fields</span>
+                    <span>{t("Add custom fields")}</span>
                   </button>
                 </div>
               )}
@@ -3231,7 +3232,7 @@ export function ContentTypeBuilderPage() {
                     {chosenChoice === "component" && editingFieldIdx === null ? (
                       <>
                         <div>
-                          <div className="mb-2 text-xs font-bold text-[#32324d]">Type</div>
+                          <div className="mb-2 text-xs font-bold text-[#32324d]">{t("Type")}</div>
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             {/* Radio Card 1: Create a new component */}
                             <button
@@ -3263,7 +3264,7 @@ export function ContentTypeBuilderPage() {
                                     compMode === "create" ? "text-[#b7410e]" : "text-[#32324d]",
                                   )}
                                 >
-                                  Create a new component
+                                  {t("Create a new component")}
                                 </div>
                                 <p className="mt-1 text-[11px] leading-relaxed text-[#666687]">
                                   A component is shared across types and components, it will be
@@ -3302,7 +3303,7 @@ export function ContentTypeBuilderPage() {
                                     compMode === "existing" ? "text-[#b7410e]" : "text-[#32324d]",
                                   )}
                                 >
-                                  Use an existing component
+                                  {t("Use an existing component")}
                                 </div>
                                 <p className="mt-1 text-[11px] leading-relaxed text-[#666687]">
                                   Reuse a component already created to keep your data consistent
@@ -3318,7 +3319,7 @@ export function ContentTypeBuilderPage() {
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                               <div>
                                 <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                  Display name
+                                  {t("Display name")}
                                 </label>
                                 <input
                                   type="text"
@@ -3330,7 +3331,7 @@ export function ContentTypeBuilderPage() {
 
                               <div className="relative">
                                 <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                  Select a category or enter a name to create a new one
+                                  {t("Select a category or enter a name to create a new one")}
                                 </label>
                                 <div className="relative">
                                   <input
@@ -3344,7 +3345,7 @@ export function ContentTypeBuilderPage() {
                                       setNewCompCategory(e.target.value);
                                       setNewCompCategoryMenuOpen(true);
                                     }}
-                                    placeholder="Select or enter a value"
+                                    placeholder={t("Select or enter a value")}
                                     className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                                   />
                                   <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
@@ -3372,7 +3373,7 @@ export function ContentTypeBuilderPage() {
 
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Icon
+                                {t("Icon")}
                               </label>
                               <div className="grid max-h-36 grid-cols-12 gap-2 overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-[#f6f6f9]/80 p-3 sm:grid-cols-16">
                                 {COMPONENT_ICON_GALLERY.map(({ id, Icon }) => (
@@ -3397,7 +3398,7 @@ export function ContentTypeBuilderPage() {
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Name
+                                {t("Name")}
                               </label>
                               <input
                                 type="text"
@@ -3407,13 +3408,13 @@ export function ContentTypeBuilderPage() {
                                 className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                               />
                               <p className="mt-1 text-[11px] text-[#666687]">
-                                No space is allowed for the name of the attribute
+                                {t("No space is allowed for the name of the attribute")}
                               </p>
                             </div>
 
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Select a component
+                                {t("Select a component")}
                               </label>
                               <Select
                                 value={fCompUid}
@@ -3430,9 +3431,9 @@ export function ContentTypeBuilderPage() {
 
                             <label className="flex items-center justify-between rounded-[4px] border border-[#eaeaef] px-4 py-3 text-xs sm:col-span-2">
                               <div>
-                                <div className="font-bold text-[#32324d]">Repeatable component</div>
+                                <div className="font-bold text-[#32324d]">{t("Repeatable component")}</div>
                                 <div className="text-[#666687]">
-                                  Best for multiple instances (array of components)
+                                  {t("Best for multiple instances (array of components)")}
                                 </div>
                               </div>
                               <Switch checked={fCompRepeatable} onCheckedChange={setFCompRepeatable} />
@@ -3446,7 +3447,7 @@ export function ContentTypeBuilderPage() {
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                           <div>
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              Name
+                              {t("Name")}
                             </label>
                             <input
                               type="text"
@@ -3457,7 +3458,7 @@ export function ContentTypeBuilderPage() {
                               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                             />
                             <p className="mt-1.5 text-[12px] text-[#666687]">
-                              No space is allowed for the name of the attribute
+                              {t("No space is allowed for the name of the attribute")}
                             </p>
                           </div>
 
@@ -3465,13 +3466,13 @@ export function ContentTypeBuilderPage() {
                           {chosenChoice === "text" && (
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Type
+                                {t("Type")}
                               </label>
                               <div className="grid grid-cols-2 gap-2.5">
                                 {(
                                   [
-                                    { v: "string", label: "Short text" },
-                                    { v: "text", label: "Long text" },
+                                    { v: "string", label: t("Short text") },
+                                    { v: "text", label: t("Long text") },
                                   ] as const
                                 ).map((opt) => (
                                   <button
@@ -3495,17 +3496,17 @@ export function ContentTypeBuilderPage() {
                           {chosenChoice === "number" && (
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Number format
+                                {t("Number format")}
                               </label>
                               <Select
                                 value={fSubType}
                                 onValueChange={(v) => setFSubType(v as FieldType)}
                                 className="h-10"
                                 options={[
-                                  { value: "integer", label: "integer (ex: 10)" },
-                                  { value: "biginteger", label: "big integer (ex: 123456789)" },
-                                  { value: "decimal", label: "decimal (ex: 2.22)" },
-                                  { value: "float", label: "float (ex: 3.33333333)" },
+                                  { value: "integer", label: t("integer (ex: 10)") },
+                                  { value: "biginteger", label: t("big integer (ex: 123456789)") },
+                                  { value: "decimal", label: t("decimal (ex: 2.22)") },
+                                  { value: "float", label: t("float (ex: 3.33333333)") },
                                 ]}
                               />
                             </div>
@@ -3514,16 +3515,16 @@ export function ContentTypeBuilderPage() {
                           {chosenChoice === "date" && (
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Type
+                                {t("Type")}
                               </label>
                               <Select
                                 value={fSubType}
                                 onValueChange={(v) => setFSubType(v as FieldType)}
                                 className="h-10"
                                 options={[
-                                  { value: "date", label: "date (ex: 01/01/2026)" },
-                                  { value: "datetime", label: "datetime (ex: 01/01/2026 00:00)" },
-                                  { value: "time", label: "time (ex: 00:00)" },
+                                  { value: "date", label: t("date (ex: 01/01/2026)") },
+                                  { value: "datetime", label: t("datetime (ex: 01/01/2026 00:00)") },
+                                  { value: "time", label: t("time (ex: 00:00)") },
                                 ]}
                               />
                             </div>
@@ -3532,7 +3533,7 @@ export function ContentTypeBuilderPage() {
                           {chosenChoice === "media" && (
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Type
+                                {t("Type")}
                               </label>
                               <div className="grid grid-cols-2 gap-2.5">
                                 <button
@@ -3545,7 +3546,7 @@ export function ContentTypeBuilderPage() {
                                       : "border-[#dcdce4] bg-white text-[#32324d]",
                                   )}
                                 >
-                                  Multiple media
+                                  {t("Multiple media")}
                                 </button>
                                 <button
                                   type="button"
@@ -3557,7 +3558,7 @@ export function ContentTypeBuilderPage() {
                                       : "border-[#dcdce4] bg-white text-[#32324d]",
                                   )}
                                 >
-                                  Single media
+                                  {t("Single media")}
                                 </button>
                               </div>
                             </div>
@@ -3566,14 +3567,14 @@ export function ContentTypeBuilderPage() {
                           {chosenChoice === "uid" && (
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Attached field
+                                {t("Attached field")}
                               </label>
                               <Select
                                 value={fTargetField || "__none__"}
                                 onValueChange={(v) => setFTargetField(v === "__none__" ? "" : v)}
                                 className="h-10"
                                 options={[
-                                  { value: "__none__", label: "None" },
+                                  { value: "__none__", label: t("None") },
                                   ...(targetSchemaForWizard?.fields ?? [])
                                     .filter((f) => f.fieldType === "string")
                                     .map((f) => ({ value: f.name, label: f.name })),
@@ -3586,7 +3587,7 @@ export function ContentTypeBuilderPage() {
                         {chosenChoice === "enumeration" && (
                           <div>
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              Values (one line per value)
+                              {t("Values (one line per value)")}
                             </label>
                             <textarea
                               rows={4}
@@ -3603,7 +3604,7 @@ export function ContentTypeBuilderPage() {
                           <div className="grid grid-cols-1 gap-4 rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-4 sm:grid-cols-2">
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Relation nature
+                                {t("Relation nature")}
                               </label>
                               <Select
                                 value={fRelKind}
@@ -3615,7 +3616,7 @@ export function ContentTypeBuilderPage() {
                             {fRelKind !== "morphOne" && fRelKind !== "morphMany" && (
                               <div>
                                 <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                  Target collection-type
+                                  {t("Target collection-type")}
                                 </label>
                                 <Select
                                   value={fRelTarget}
@@ -3635,7 +3636,7 @@ export function ContentTypeBuilderPage() {
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                               <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                                Linked component
+                                {t("Linked component")}
                               </label>
                               <Select
                                 value={fCompUid}
@@ -3648,7 +3649,7 @@ export function ContentTypeBuilderPage() {
                               />
                             </div>
                             <label className="flex items-center justify-between rounded-[4px] border border-[#eaeaef] px-4 py-2 text-xs">
-                              <span className="font-bold text-[#32324d]">Repeatable</span>
+                              <span className="font-bold text-[#32324d]">{t("Repeatable")}</span>
                               <Switch
                                 checked={fCompRepeatable}
                                 onCheckedChange={setFCompRepeatable}
@@ -3663,7 +3664,7 @@ export function ContentTypeBuilderPage() {
                   /* ADVANCED SETTINGS Tab (Screenshot 10: Settings + Condition) */
                   <div className="mt-5 space-y-6">
                     <div>
-                      <h4 className="mb-3 text-[15px] font-bold text-[#32324d]">Settings</h4>
+                      <h4 className="mb-3 text-[15px] font-bold text-[#32324d]">{t("Settings")}</h4>
 
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
@@ -3673,10 +3674,10 @@ export function ContentTypeBuilderPage() {
                               onCheckedChange={(v) => setFRequired(Boolean(v))}
                               className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
-                            <span>Required field</span>
+                            <span>{t("Required field")}</span>
                           </label>
                           <p className="mt-1 pl-6 text-[11px] text-[#666687]">
-                            You won&apos;t be able to create an entry if this field is empty
+                            {t("You won't be able to create an entry if this field is empty")}
                           </p>
                         </div>
 
@@ -3728,7 +3729,7 @@ export function ContentTypeBuilderPage() {
                                 onCheckedChange={(v) => setFUnique(Boolean(v))}
                                 className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
-                              <span>Unique field</span>
+                              <span>{t("Unique field")}</span>
                             </label>
                           </div>
                         )}
@@ -3741,7 +3742,7 @@ export function ContentTypeBuilderPage() {
                                 onCheckedChange={(v) => setFPrivate(Boolean(v))}
                                 className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
-                              <span>Private field</span>
+                              <span>{t("Private field")}</span>
                             </label>
                           </div>
                         )}
@@ -3754,7 +3755,7 @@ export function ContentTypeBuilderPage() {
                                 onCheckedChange={(v) => setFLocalized(Boolean(v))}
                                 className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                               />
-                              <span>Enable localization for this field</span>
+                              <span>{t("Enable localization for this field")}</span>
                             </label>
                           </div>
                         )}
@@ -3763,7 +3764,7 @@ export function ContentTypeBuilderPage() {
 
                     {/* Condition Section (Screenshot 10) */}
                     <div>
-                      <h4 className="text-[15px] font-bold text-[#32324d]">Condition</h4>
+                      <h4 className="text-[15px] font-bold text-[#32324d]">{t("Condition")}</h4>
                       <p className="mt-1 text-xs text-[#666687]">
                         Toggle field settings depending on the value of another boolean or
                         enumeration field.
@@ -3787,13 +3788,13 @@ export function ContentTypeBuilderPage() {
                           )}
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          <span>Apply condition</span>
+                          <span>{t("Apply condition")}</span>
                         </button>
                       ) : (
                         <div className="mt-3 grid grid-cols-1 gap-3 rounded-[4px] border border-[#eaeaef] bg-[#fafafd] p-3.5 sm:grid-cols-3">
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#32324d]">
-                              Depends on
+                              {t("Depends on")}
                             </label>
                             <Select
                               value={condDependsOn}
@@ -3806,21 +3807,21 @@ export function ContentTypeBuilderPage() {
                           </div>
                           <div>
                             <label className="mb-1 block text-[11px] font-bold text-[#32324d]">
-                              Operator
+                              {t("Operator")}
                             </label>
                             <Select
                               value={condOperator}
                               onValueChange={(v) => setCondOperator(v as "is" | "isNot")}
                               options={[
-                                { value: "is", label: "is" },
-                                { value: "isNot", label: "is not" },
+                                { value: "is", label: t("is") },
+                                { value: "isNot", label: t("is not") },
                               ]}
                             />
                           </div>
                           <div className="flex items-end gap-2">
                             <div className="flex-1">
                               <label className="mb-1 block text-[11px] font-bold text-[#32324d]">
-                                Value
+                                {t("Value")}
                               </label>
                               <input
                                 type="text"
@@ -3857,7 +3858,7 @@ export function ContentTypeBuilderPage() {
                   }}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <button
@@ -3867,14 +3868,14 @@ export function ContentTypeBuilderPage() {
                   {chosenChoice === "dynamiczone" && editingFieldIdx === null ? (
                     <>
                       <Plus className="h-3.5 w-3.5" />
-                      <span>Add components to the zone</span>
+                      <span>{t("Add components to the zone")}</span>
                     </>
                   ) : chosenChoice === "component" &&
                     compMode === "create" &&
                     editingFieldIdx === null ? (
-                    <span>Configure the component</span>
+                    <span>{t("Configure the component")}</span>
                   ) : (
-                    <span>Finish</span>
+                    <span>{t("Finish")}</span>
                   )}
                 </button>
               </div>
@@ -3891,7 +3892,7 @@ export function ContentTypeBuilderPage() {
                       Select components for &ldquo;{fName}&rdquo;
                     </h3>
                     <p className="mt-0.5 text-xs text-[#666687]">
-                      Pick existing components or create a new component to attach to this dynamic zone.
+                      {t("Pick existing components or create a new component to attach to this dynamic zone.")}
                     </p>
                   </div>
 
@@ -3904,13 +3905,13 @@ export function ContentTypeBuilderPage() {
                     className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Create new component</span>
+                    <span>{t("Create new component")}</span>
                   </button>
                 </div>
 
                 {effectiveComponents.length === 0 ? (
                   <p className="py-10 text-center text-xs text-[#666687]">
-                    No components exist yet. Click &ldquo;+ Create new component&rdquo; above.
+                    {t("No components exist yet. Click “+ Create new component” above.")}
                   </p>
                 ) : (
                   <div className="mt-5 grid max-h-72 grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3">
@@ -3957,14 +3958,14 @@ export function ContentTypeBuilderPage() {
                   onClick={() => setWizardOpen(false)}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={applyFieldToTarget}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
                 >
-                  Finish
+                  {t("Finish")}
                 </button>
               </div>
             </div>
@@ -3999,7 +4000,7 @@ export function ContentTypeBuilderPage() {
               <button
                 type="button"
                 onClick={requestCloseEditModal}
-                aria-label="Close modal"
+                aria-label={t("Close modal")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#eaeaef] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -4016,8 +4017,8 @@ export function ContentTypeBuilderPage() {
                 {/* Configurations + BASIC SETTINGS / ADVANCED SETTINGS Tabs */}
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eaeaef]">
                   <div className="pb-3.5">
-                    <h3 className="text-[18px] font-bold text-[#32324d]">Configurations</h3>
-                    <p className="mt-0.5 text-xs text-[#666687]">A type for modeling data</p>
+                    <h3 className="text-[18px] font-bold text-[#32324d]">{t("Configurations")}</h3>
+                    <p className="mt-0.5 text-xs text-[#666687]">{t("A type for modeling data")}</p>
                   </div>
 
                   <div className="flex items-center gap-6">
@@ -4060,7 +4061,7 @@ export function ContentTypeBuilderPage() {
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                            Display name
+                            {t("Display name")}
                           </label>
                           <input
                             type="text"
@@ -4072,7 +4073,7 @@ export function ContentTypeBuilderPage() {
                         </div>
                         <div>
                           <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                            Category
+                            {t("Category")}
                           </label>
                           <input
                             type="text"
@@ -4088,7 +4089,7 @@ export function ContentTypeBuilderPage() {
                         <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 sm:grid-cols-2">
                           <div>
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              Display name
+                              {t("Display name")}
                             </label>
                             <input
                               type="text"
@@ -4101,7 +4102,7 @@ export function ContentTypeBuilderPage() {
 
                           <div>
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              API ID (Singular)
+                              {t("API ID (Singular)")}
                             </label>
                             <input
                               type="text"
@@ -4117,7 +4118,7 @@ export function ContentTypeBuilderPage() {
 
                           <div className="relative">
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              Select a folder or enter a value to create a new one
+                              {t("Select a folder or enter a value to create a new one")}
                             </label>
                             <div className="relative">
                               <input
@@ -4131,7 +4132,7 @@ export function ContentTypeBuilderPage() {
                                   setEditFolder(e.target.value);
                                   setEditFolderDropdownOpen(true);
                                 }}
-                                placeholder="Select or enter a value"
+                                placeholder={t("Select or enter a value")}
                                 className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] placeholder:text-[#666687] focus:border-[#b7410e] focus:ring-2 focus:ring-[#b7410e] focus:outline-none"
                               />
                               <ChevronDown className="pointer-events-none absolute top-3 right-3 h-4 w-4 text-[#666687]" />
@@ -4165,7 +4166,7 @@ export function ContentTypeBuilderPage() {
 
                           <div>
                             <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                              API ID (Plural)
+                              {t("API ID (Plural)")}
                             </label>
                             <input
                               type="text"
@@ -4173,13 +4174,13 @@ export function ContentTypeBuilderPage() {
                               value={draft.pluralName}
                               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-3.5 text-[13px] text-[#666687]"
                             />
-                            <p className="mt-1.5 text-[12px] text-[#666687]">Pluralized API ID</p>
+                            <p className="mt-1.5 text-[12px] text-[#666687]">{t("Pluralized API ID")}</p>
                           </div>
                         </div>
 
                         {/* Type Radio Cards (Collection Type vs Single Type) matching Screenshot 3 */}
                         <div>
-                          <div className="mb-2 text-xs font-bold text-[#32324d]">Type</div>
+                          <div className="mb-2 text-xs font-bold text-[#32324d]">{t("Type")}</div>
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <button
                               type="button"
@@ -4212,7 +4213,7 @@ export function ContentTypeBuilderPage() {
                                       : "text-[#32324d]",
                                   )}
                                 >
-                                  Collection Type
+                                  {t("Collection Type")}
                                 </div>
                                 <p className="mt-1 text-xs leading-relaxed text-[#666687]">
                                   Best for multiple instances like articles, products, comments,
@@ -4252,10 +4253,10 @@ export function ContentTypeBuilderPage() {
                                       : "text-[#32324d]",
                                   )}
                                 >
-                                  Single Type
+                                  {t("Single Type")}
                                 </div>
                                 <p className="mt-1 text-xs leading-relaxed text-[#666687]">
-                                  Best for single instance like about us, homepage, etc.
+                                  {t("Best for single instance like about us, homepage, etc.")}
                                 </p>
                               </div>
                             </button>
@@ -4269,7 +4270,7 @@ export function ContentTypeBuilderPage() {
                   <div className="mt-6 py-2">
                     {draft.kind === "component" ? (
                       <p className="py-4 text-xs text-[#666687]">
-                        Component UID: <code className="font-mono">{draft.uid}</code>
+                        {t("Component UID:")} <code className="font-mono">{draft.uid}</code>
                       </p>
                     ) : (
                       <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
@@ -4280,10 +4281,10 @@ export function ContentTypeBuilderPage() {
                               onCheckedChange={(v) => setEditDraftPub(Boolean(v))}
                               className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
-                            <span>Draft &amp; publish</span>
+                            <span>{t("Draft & publish")}</span>
                           </label>
                           <p className="mt-2 text-xs leading-relaxed text-[#666687]">
-                            Allows writing a draft version of an entry, before it is published
+                            {t("Allows writing a draft version of an entry, before it is published")}
                           </p>
                         </div>
 
@@ -4294,10 +4295,10 @@ export function ContentTypeBuilderPage() {
                               onCheckedChange={(v) => setEditI18n(Boolean(v))}
                               className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                             />
-                            <span>Internationalization</span>
+                            <span>{t("Internationalization")}</span>
                           </label>
                           <p className="mt-2 text-xs leading-relaxed text-[#666687]">
-                            Allows translating an entry into different languages
+                            {t("Allows translating an entry into different languages")}
                           </p>
                         </div>
                       </div>
@@ -4313,7 +4314,7 @@ export function ContentTypeBuilderPage() {
                   onClick={requestCloseEditModal}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <div className="flex items-center gap-2.5">
@@ -4323,14 +4324,14 @@ export function ContentTypeBuilderPage() {
                     onClick={() => setDeleteSchemaConfirmOpen(true)}
                     className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#d02b20] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#b72b1a] disabled:opacity-50 cursor-pointer"
                   >
-                    Delete
+                    {t("Delete")}
                   </button>
 
                   <button
                     type="submit"
                     className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
                   >
-                    Finish
+                    {t("Finish")}
                   </button>
                 </div>
               </div>
@@ -4351,13 +4352,13 @@ export function ContentTypeBuilderPage() {
       >
         <DialogContent
           hideHeader
-          title="Confirmation"
+          title={t("Confirmation")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[420px] p-0 overflow-hidden"
         >
           {/* Centered "Confirmation" Header */}
           <div className="border-b border-[#eaeaef] px-6 py-4 text-center">
-            <h3 className="text-[16px] font-bold text-[#32324d]">Confirmation</h3>
+            <h3 className="text-[16px] font-bold text-[#32324d]">{t("Confirmation")}</h3>
           </div>
 
           {/* Centered Red Warning Icon + Message */}
@@ -4378,7 +4379,7 @@ export function ContentTypeBuilderPage() {
               onClick={() => setDiscardCloseTarget(null)}
               className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               type="button"
@@ -4391,7 +4392,7 @@ export function ContentTypeBuilderPage() {
               }}
               className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#ee5e52] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#d02b20] cursor-pointer"
             >
-              Confirm
+              {t("Confirm")}
             </button>
           </div>
         </DialogContent>
@@ -4433,7 +4434,7 @@ export function ContentTypeBuilderPage() {
         open={deleteSchemaConfirmOpen}
         onOpenChange={setDeleteSchemaConfirmOpen}
         title={draft ? `Delete ${draft.displayName}?` : "Delete 1 item?"}
-        description="Are you sure you want to delete the selected item?"
+        description={t("Are you sure you want to delete the selected item?")}
         loading={deleteSchemaMut.isPending}
         onConfirm={async () => {
           if (!draft) return;
@@ -4449,17 +4450,17 @@ export function ContentTypeBuilderPage() {
         open={Boolean(folderModalKind)}
         onOpenChange={(o) => !o && setFolderModalKind(null)}
       >
-        <DialogContent title="New folder">
+        <DialogContent title={t("New folder")}>
           <form className="space-y-3.5" onSubmit={handleAddSidebarFolder}>
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Folder name</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Folder name")}</label>
               <input
                 type="text"
                 required
                 autoFocus
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
-                placeholder="e.g. Marketing"
+                placeholder={t("e.g. Marketing")}
                 className="h-9 w-full rounded-[4px] border border-[#dcdce4] px-3 text-xs text-[#32324d] focus:border-[#b7410e] focus:outline-none"
               />
             </div>
@@ -4469,13 +4470,13 @@ export function ContentTypeBuilderPage() {
                 onClick={() => setFolderModalKind(null)}
                 className="inline-flex h-8 items-center rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
                 className="inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
-                Create
+                {t("Create")}
               </button>
             </div>
           </form>

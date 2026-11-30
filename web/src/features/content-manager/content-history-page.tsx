@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -219,7 +220,7 @@ function ReadOnlySnapshotField({
           </div>
         ) : (
           <div className="flex h-[104px] items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-4 text-[12px] text-[#666687]">
-            No media attached
+            {t("No media attached")}
           </div>
         )}
       </div>
@@ -244,7 +245,7 @@ function ReadOnlySnapshotField({
               published: obj.publishedAt !== null && obj.publishedAt !== undefined,
             };
           }
-          return { label: "Related entry", published: true };
+          return { label: t("Related entry"), published: true };
         })
       : rawValue && typeof rawValue === "object"
         ? [
@@ -273,7 +274,7 @@ function ReadOnlySnapshotField({
 
         {items.length === 0 ? (
           <div className="flex h-10 items-center rounded-[4px] border border-[#dcdce4] bg-[#eaeaef] px-4 text-[13px] text-[#666687]">
-            No relations
+            {t("No relations")}
           </div>
         ) : (
           <div className="space-y-2">
@@ -487,8 +488,8 @@ export function ContentHistoryPage({
       queryClient.invalidateQueries({ queryKey: ["cm-entries"] });
       setRestoreConfirmOpen(false);
       pushToast({
-        title: "Version restored",
-        description: "The entry draft has been restored from this version.",
+        title: t("Version restored"),
+        description: t("The entry draft has been restored from this version."),
         tone: "success",
       });
       if (!settingsMode) {
@@ -499,7 +500,7 @@ export function ContentHistoryPage({
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to restore version",
+        title: t("Failed to restore version"),
         description: e.message,
         tone: "error",
       }),
@@ -520,14 +521,14 @@ export function ContentHistoryPage({
               className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
           ) : (
             /* Selector Toolbar when browsing Content History from Settings */
             <div className="mb-6 grid grid-cols-1 gap-3 rounded-[4px] border border-[#eaeaef] bg-white p-4 shadow-[0_1px_3px_rgba(33,33,52,0.04)] sm:grid-cols-3">
               <div>
                 <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  Content-Type
+                  {t("Content-Type")}
                 </label>
                 <select
                   value={effectiveUid}
@@ -547,7 +548,7 @@ export function ContentHistoryPage({
 
               <div>
                 <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  Entry
+                  {t("Entry")}
                 </label>
                 <select
                   value={effectiveDocId}
@@ -555,7 +556,7 @@ export function ContentHistoryPage({
                   className="h-9 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {(entriesListQuery.data ?? []).length === 0 ? (
-                    <option value="">No entries available</option>
+                    <option value="">{t("No entries available")}</option>
                   ) : (
                     (entriesListQuery.data ?? []).map((ent) => (
                       <option key={ent.documentId} value={ent.documentId}>
@@ -568,7 +569,7 @@ export function ContentHistoryPage({
 
               <div>
                 <label className="mb-1 block text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  Locale
+                  {t("Locale")}
                 </label>
                 <select
                   value={pickedLocale}
@@ -614,7 +615,7 @@ export function ContentHistoryPage({
               {restoreMut.isPending && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               )}
-              <span>Restore</span>
+              <span>{t("Restore")}</span>
             </button>
           </div>
 
@@ -622,7 +623,7 @@ export function ContentHistoryPage({
           <div className="mt-6 rounded-[4px] border border-[#eaeaef] bg-white p-7 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
             {versionsQuery.isLoading ? (
               <div className="py-16 text-center text-[13px] text-[#666687]">
-                Loading version snapshot...
+                {t("Loading version snapshot...")}
               </div>
             ) : !selectedVersion || !schema ? (
               <div className="py-16 text-center text-[13px] text-[#666687]">
@@ -631,7 +632,7 @@ export function ContentHistoryPage({
                   to="/content-manager"
                   className="font-semibold text-[#b7410e] hover:underline"
                 >
-                  Content Manager
+                  {t("Content Manager")}
                 </Link>{" "}
                 to capture versions automatically.
               </div>
@@ -656,14 +657,14 @@ export function ContentHistoryPage({
       <aside className="sticky top-0 flex h-screen w-[320px] shrink-0 flex-col border-l border-[#eaeaef] bg-white">
         <div className="border-b border-[#eaeaef] px-5 py-4">
           <h2 className="text-[15px] leading-6 font-bold text-[#32324d]">
-            Versions
+            {t("Versions")}
           </h2>
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {versions.length === 0 ? (
             <p className="py-8 text-center text-[12px] text-[#666687]">
-              No versions recorded.
+              {t("No versions recorded.")}
             </p>
           ) : (
             versions.map((ver, idx) => {
@@ -717,8 +718,8 @@ export function ContentHistoryPage({
       <ConfirmDialog
         open={restoreConfirmOpen}
         onOpenChange={setRestoreConfirmOpen}
-        title="Confirmation"
-        description="Restoring this version will replace the current draft content of your entry. Are you sure you want to continue?"
+        title={t("Confirmation")}
+        description={t("Restoring this version will replace the current draft content of your entry. Are you sure you want to continue?")}
         confirmLabel="Restore"
         loading={restoreMut.isPending}
         onConfirm={() => restoreMut.mutate()}

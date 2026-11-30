@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Compass } from "lucide-react";
 import { createBrowserRouter, Link, Navigate } from "react-router-dom";
 import { AppLayout } from "@/app/layout";
@@ -314,11 +315,11 @@ export const router = createBrowserRouter([
         element: (
           <EmptyState
             icon={Compass}
-            title="View not found"
-            description="The requested admin route does not exist in this workspace."
+            title={t("View not found")}
+            description={t("The requested admin route does not exist in this workspace.")}
             action={
               <Button size="sm" asChild>
-                <Link to="/">Return to home</Link>
+                <Link to="/">{t("Return to home")}</Link>
               </Button>
             }
           />

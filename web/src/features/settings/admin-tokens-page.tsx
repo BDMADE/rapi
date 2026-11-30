@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -45,10 +46,10 @@ interface DurationOption {
 }
 
 const DURATION_OPTIONS: DurationOption[] = [
-  { value: "7d", label: "7 days", ms: 7 * 86_400 * 1000 },
-  { value: "30d", label: "30 days", ms: 30 * 86_400 * 1000 },
-  { value: "90d", label: "90 days", ms: 90 * 86_400 * 1000 },
-  { value: "unlimited", label: "Unlimited", ms: null },
+  { value: "7d", label: t("7 days"), ms: 7 * 86_400 * 1000 },
+  { value: "30d", label: t("30 days"), ms: 30 * 86_400 * 1000 },
+  { value: "90d", label: t("90 days"), ms: 90 * 86_400 * 1000 },
+  { value: "unlimited", label: t("Unlimited"), ms: null },
 ];
 
 function formatRelativeTime(isoString?: string | null): string {
@@ -239,10 +240,10 @@ export function AdminTokensListPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tokens", "admin"] });
       setPendingDeleteToken(null);
-      pushToast({ title: "Admin Token deleted", tone: "success" });
+      pushToast({ title: t("Admin Token deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   return (
@@ -252,10 +253,10 @@ export function AdminTokensListPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Admin Tokens
+              {t("Admin Tokens")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              List of generated tokens to programmatically access the admin features
+              {t("List of generated tokens to programmatically access the admin features")}
             </p>
           </div>
 
@@ -265,7 +266,7 @@ export function AdminTokensListPage() {
             className="mt-1 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
           >
             <Plus className="h-4 w-4" strokeWidth={2.3} />
-            <span>Create new Admin Token</span>
+            <span>{t("Create new Admin Token")}</span>
           </button>
         </div>
 
@@ -273,14 +274,14 @@ export function AdminTokensListPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {tokensQuery.isLoading ? (
             <div className="px-6 py-16 text-center text-[13px] text-[#666687]">
-              Loading admin tokens...
+              {t("Loading admin tokens...")}
             </div>
           ) : sortedTokens.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <EmptyDocumentsIllustration />
 
               <p className="mt-4 text-[14px] font-medium text-[#666687]">
-                Create your first Admin Token
+                {t("Create your first Admin Token")}
               </p>
 
               <button
@@ -289,7 +290,7 @@ export function AdminTokensListPage() {
                 className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                <span>Create new Admin Token</span>
+                <span>{t("Create new Admin Token")}</span>
               </button>
             </div>
           ) : (
@@ -303,15 +304,15 @@ export function AdminTokensListPage() {
                         onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
                         className="inline-flex items-center gap-1.5 uppercase hover:text-[#32324d] cursor-pointer"
                       >
-                        <span>NAME</span>
+                        <span>{t("NAME")}</span>
                         <span className="text-[9px] leading-none text-[#666687]">
                           {sortDir === "asc" ? "▲" : "▼"}
                         </span>
                       </button>
                     </th>
-                    <th className="px-6 py-4">DESCRIPTION</th>
-                    <th className="w-[180px] px-6 py-4">CREATED AT</th>
-                    <th className="w-[180px] px-6 py-4">LAST USED</th>
+                    <th className="px-6 py-4">{t("DESCRIPTION")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("CREATED AT")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("LAST USED")}</th>
                     <th className="w-[100px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -373,7 +374,7 @@ export function AdminTokensListPage() {
           if (!open && !deleteMut.isPending) setPendingDeleteToken(null);
         }}
         title={pendingDeleteToken ? `Delete ${pendingDeleteToken.name}?` : "Delete Admin Token?"}
-        description="Are you sure you want to delete the selected Admin Token?"
+        description={t("Are you sure you want to delete the selected Admin Token?")}
         loading={deleteMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteToken) return;
@@ -645,8 +646,8 @@ export function AdminTokenEditorPage() {
       if (res.mode === "create") {
         setRevealedKey(res.created.accessKey);
         pushToast({
-          title: "Admin Token created",
-          description: "Make sure to copy your new token key now.",
+          title: t("Admin Token created"),
+          description: t("Make sure to copy your new token key now."),
           tone: "success",
         });
         navigate(`/settings/admin-tokens/${res.created.id}`, {
@@ -654,11 +655,11 @@ export function AdminTokenEditorPage() {
           state: { accessKey: res.created.accessKey },
         });
       } else {
-        pushToast({ title: "Admin Token saved", tone: "success" });
+        pushToast({ title: t("Admin Token saved"), tone: "success" });
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not save Admin Token", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not save Admin Token"), description: e.message, tone: "error" }),
   });
 
   const regenerateMut = useMutation({
@@ -668,23 +669,23 @@ export function AdminTokenEditorPage() {
       setRevealedKey(regenerated.accessKey);
       setRegenerateConfirmOpen(false);
       pushToast({
-        title: "Admin Token regenerated",
-        description: "Copy the new secret key above — the previous key has been revoked.",
+        title: t("Admin Token regenerated"),
+        description: t("Copy the new secret key above — the previous key has been revoked."),
         tone: "success",
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Regenerate failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Regenerate failed"), description: e.message, tone: "error" }),
   });
 
   const handleSave = () => {
     setSubmittedAttempt(true);
     if (!name.trim()) {
-      pushToast({ title: "Name is required", tone: "error" });
+      pushToast({ title: t("Name is required"), tone: "error" });
       return;
     }
     if (isCreateMode && !durationKey) {
-      pushToast({ title: "Token duration is required", tone: "error" });
+      pushToast({ title: t("Token duration is required"), tone: "error" });
       return;
     }
     saveMut.mutate();
@@ -818,7 +819,7 @@ export function AdminTokenEditorPage() {
                         )}
                       >
                         <Settings className="h-3.5 w-3.5 text-[#32324d]" />
-                        <span>Settings</span>
+                        <span>{t("Settings")}</span>
                       </button>
                     </div>
                   </div>
@@ -968,7 +969,7 @@ export function AdminTokenEditorPage() {
                             }}
                             className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
-                          <span>Select all</span>
+                          <span>{t("Select all")}</span>
                         </label>
                       </div>
 
@@ -1014,7 +1015,7 @@ export function AdminTokenEditorPage() {
                           className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                         >
                           <Settings className="h-3.5 w-3.5 text-[#32324d]" />
-                          <span>Settings</span>
+                          <span>{t("Settings")}</span>
                         </button>
                       </div>
                     </div>
@@ -1039,7 +1040,7 @@ export function AdminTokenEditorPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
             <span className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
               {pageTitle}
@@ -1054,7 +1055,7 @@ export function AdminTokenEditorPage() {
                 className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Regenerate</span>
+                <span>{t("Regenerate")}</span>
               </button>
             )}
 
@@ -1080,7 +1081,7 @@ export function AdminTokenEditorPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
 
           <div className="mt-2 flex items-center justify-between gap-4">
@@ -1096,7 +1097,7 @@ export function AdminTokenEditorPage() {
                   className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Regenerate</span>
+                  <span>{t("Regenerate")}</span>
                 </button>
               )}
 
@@ -1121,7 +1122,7 @@ export function AdminTokenEditorPage() {
                 <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[#be5d01]">
                   <KeyRound className="h-4 w-4 shrink-0" />
                   <span>
-                    Make sure to copy this token, you won&apos;t be able to see it again!
+                    {t("Make sure to copy this token, you won't be able to see it again!")}
                   </span>
                 </div>
 
@@ -1130,7 +1131,7 @@ export function AdminTokenEditorPage() {
                   onClick={() => {
                     navigator.clipboard.writeText(revealedKey);
                     setCopiedKey(true);
-                    pushToast({ title: "Token copied to clipboard", tone: "success" });
+                    pushToast({ title: t("Token copied to clipboard"), tone: "success" });
                     setTimeout(() => setCopiedKey(false), 2000);
                   }}
                   className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
@@ -1154,13 +1155,13 @@ export function AdminTokenEditorPage() {
           {/* Card 1: Details (Name*, Description, Token duration* ONLY)      */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Details</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Details")}</h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
               {/* Name* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Name<span className="text-[#d02b20]">*</span>
+                  {t("Name")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1172,14 +1173,14 @@ export function AdminTokenEditorPage() {
                   )}
                 />
                 {submittedAttempt && !name.trim() && (
-                  <p className="mt-1 text-[11px] text-[#d02b20]">Name is required</p>
+                  <p className="mt-1 text-[11px] text-[#d02b20]">{t("Name is required")}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Description
+                  {t("Description")}
                 </label>
                 <textarea
                   rows={3}
@@ -1192,7 +1193,7 @@ export function AdminTokenEditorPage() {
               {/* Token duration* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Token duration<span className="text-[#d02b20]">*</span>
+                  {t("Token duration")}<span className="text-[#d02b20]">*</span>
                 </label>
                 {isCreateMode ? (
                   <>
@@ -1207,7 +1208,7 @@ export function AdminTokenEditorPage() {
                     />
                     {submittedAttempt && !durationKey && (
                       <p className="mt-1 text-[11px] text-[#d02b20]">
-                        Token duration is required
+                        {t("Token duration is required")}
                       </p>
                     )}
                   </>
@@ -1235,10 +1236,10 @@ export function AdminTokenEditorPage() {
             <div className="grid grid-cols-2 divide-x divide-[#eaeaef] border-b border-[#eaeaef] sm:grid-cols-4">
               {(
                 [
-                  { id: "collectionTypes", label: "Collection Types" },
-                  { id: "singleTypes", label: "Single Types" },
-                  { id: "plugins", label: "Plugins" },
-                  { id: "settings", label: "Settings" },
+                  { id: "collectionTypes", label: t("Collection Types") },
+                  { id: "singleTypes", label: t("Single Types") },
+                  { id: "plugins", label: t("Plugins") },
+                  { id: "settings", label: t("Settings") },
                 ] as const
               ).map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -1300,7 +1301,7 @@ export function AdminTokenEditorPage() {
             <button
               type="button"
               onClick={() => setConditionsTarget(null)}
-              aria-label="Close conditions modal"
+              aria-label={t("Close conditions modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -1310,7 +1311,7 @@ export function AdminTokenEditorPage() {
           {/* Body (Matches Screenshot 9 when unchecked, Screenshot 10 when checked) */}
           <div className="space-y-4 bg-white px-8 py-7">
             <p className="text-[13px] text-[#666687]">
-              These conditions are inherited from your permissions and are read-only.
+              {t("These conditions are inherited from your permissions and are read-only.")}
             </p>
 
             {(conditionsTarget?.checkedActionLabels ?? []).length === 0 ? (
@@ -1326,14 +1327,14 @@ export function AdminTokenEditorPage() {
                     className="flex flex-wrap items-center gap-8 rounded-[4px] bg-[#f6f6f9] px-7 py-3.5"
                   >
                     <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.05em]">
-                      <span className="text-[#32324d]">CAN</span>
+                      <span className="text-[#32324d]">{t("CAN")}</span>
                       <span className="max-w-[140px] truncate text-[#b7410e]">
                         {lbl.toUpperCase()}
                       </span>
-                      <span className="text-[#32324d]">WHEN</span>
+                      <span className="text-[#32324d]">{t("WHEN")}</span>
                     </div>
 
-                    <span className="text-[13px] text-[#666687]">No conditions applied.</span>
+                    <span className="text-[13px] text-[#666687]">{t("No conditions applied.")}</span>
                   </div>
                 ))}
               </div>
@@ -1347,7 +1348,7 @@ export function AdminTokenEditorPage() {
               onClick={() => setConditionsTarget(null)}
               className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Close
+              {t("Close")}
             </button>
           </div>
         </DialogContent>
@@ -1357,8 +1358,8 @@ export function AdminTokenEditorPage() {
       <ConfirmDialog
         open={regenerateConfirmOpen}
         onOpenChange={setRegenerateConfirmOpen}
-        title="Regenerate Admin Token?"
-        description="Are you sure you want to regenerate this Admin Token? Integrations using the current secret key will lose access immediately."
+        title={t("Regenerate Admin Token?")}
+        description={t("Are you sure you want to regenerate this Admin Token? Integrations using the current secret key will lose access immediately.")}
         confirmLabel="Regenerate"
         loading={regenerateMut.isPending}
         onConfirm={() => regenerateMut.mutate()}

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
   Check,
@@ -105,26 +106,26 @@ function DiscordSupportIcon() {
 
 const SUPPORT_CARDS = [
   {
-    title: "Documentation",
-    description: "Guides and API reference",
+    title: t("Documentation"),
+    description: t("Guides and API reference"),
     href: "https://docs.strapi.io",
     icon: BookSupportIcon,
   },
   {
-    title: "GitHub issues",
-    description: "Report a bug",
+    title: t("GitHub issues"),
+    description: t("Report a bug"),
     href: "https://github.com/strapi/strapi/issues",
     icon: GithubSupportIcon,
   },
   {
-    title: "GitHub discussions",
-    description: "Ask a question or propose an idea",
+    title: t("GitHub discussions"),
+    description: t("Ask a question or propose an idea"),
     href: "https://github.com/strapi/strapi/discussions",
     icon: GithubSupportIcon,
   },
   {
-    title: "Discord",
-    description: "Talk to the community in real time",
+    title: t("Discord"),
+    description: t("Talk to the community in real time"),
     href: "https://discord.strapi.io",
     icon: DiscordSupportIcon,
   },
@@ -168,14 +169,14 @@ export function SettingsOverviewPage() {
       setSavedBranding(draftBranding);
       window.dispatchEvent(new Event(BRANDING_UPDATED_EVENT));
       pushToast({
-        title: "Saved administration branding",
-        description: "Navigation and authentication logos updated.",
+        title: t("Saved administration branding"),
+        description: t("Navigation and authentication logos updated."),
         tone: "success",
       });
     } catch (err) {
       pushToast({
-        title: "Could not save logo",
-        description: err instanceof Error ? err.message : "Storage quota exceeded",
+        title: t("Could not save logo"),
+        description: err instanceof Error ? err.message: t("Storage quota exceeded"),
         tone: "error",
       });
     }
@@ -185,8 +186,8 @@ export function SettingsOverviewPage() {
     if (!logoModalTarget) return;
     if (file.size > 100 * 1024) {
       pushToast({
-        title: "File exceeds 100KB limit",
-        description: "Max dimension: 750×750, Max file size: 100KB.",
+        title: t("File exceeds 100KB limit"),
+        description: t("Max dimension: 750×750, Max file size: 100KB."),
         tone: "error",
       });
       return;
@@ -200,7 +201,7 @@ export function SettingsOverviewPage() {
       img.onload = () => {
         if (img.width > 750 || img.height > 750) {
           pushToast({
-            title: "Image dimensions exceed 750×750",
+            title: t("Image dimensions exceed 750×750"),
             description: `Uploaded image is ${img.width}×${img.height}px.`,
             tone: "error",
           });
@@ -214,7 +215,7 @@ export function SettingsOverviewPage() {
         setLogoModalTarget(null);
       };
       img.onerror = () => {
-        pushToast({ title: "Invalid image file", tone: "error" });
+        pushToast({ title: t("Invalid image file"), tone: "error" });
       };
       img.src = dataUrl;
     };
@@ -304,8 +305,8 @@ export function SettingsOverviewPage() {
       setSnapshotJson(JSON.stringify(snapshot, null, 2));
     } catch (err) {
       pushToast({
-        title: "Failed to generate snapshot",
-        description: err instanceof Error ? err.message : "Unexpected error",
+        title: t("Failed to generate snapshot"),
+        description: err instanceof Error ? err.message: t("Unexpected error"),
         tone: "error",
       });
     } finally {
@@ -318,10 +319,10 @@ export function SettingsOverviewPage() {
     try {
       await navigator.clipboard.writeText(snapshotJson);
       setSnapshotCopied(true);
-      pushToast({ title: "Copied diagnostic snapshot to clipboard", tone: "success" });
+      pushToast({ title: t("Copied diagnostic snapshot to clipboard"), tone: "success" });
       setTimeout(() => setSnapshotCopied(false), 2000);
     } catch {
-      pushToast({ title: "Could not copy to clipboard", tone: "error" });
+      pushToast({ title: t("Could not copy to clipboard"), tone: "error" });
     }
   };
 
@@ -338,7 +339,7 @@ export function SettingsOverviewPage() {
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
-    pushToast({ title: "Diagnostic snapshot downloaded", tone: "success" });
+    pushToast({ title: t("Diagnostic snapshot downloaded"), tone: "success" });
   };
 
   const liveRuntimeSummary = overviewQuery.data
@@ -352,10 +353,10 @@ export function SettingsOverviewPage() {
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#eaeaef] bg-white px-10 py-3 shadow-[0_1px_2px_rgba(33,33,52,0.03)]">
           <div>
             <div className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
-              Overview
+              {t("Overview")}
             </div>
             <p className="text-[12px] leading-4 text-[#666687]">
-              Administration panel&apos;s global information
+              {t("Administration panel's global information")}
             </p>
           </div>
 
@@ -365,7 +366,7 @@ export function SettingsOverviewPage() {
                 href="https://docs.strapi.io"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Documentation help"
+                aria-label={t("Documentation help")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -384,7 +385,7 @@ export function SettingsOverviewPage() {
               )}
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
-              <span>Save</span>
+              <span>{t("Save")}</span>
             </button>
           </div>
         </div>
@@ -396,10 +397,10 @@ export function SettingsOverviewPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Overview
+              {t("Overview")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              Administration panel&apos;s global information
+              {t("Administration panel's global information")}
             </p>
           </div>
 
@@ -409,7 +410,7 @@ export function SettingsOverviewPage() {
                 href="https://docs.strapi.io"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Documentation help"
+                aria-label={t("Documentation help")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -428,7 +429,7 @@ export function SettingsOverviewPage() {
               )}
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.3} />
-              <span>Save</span>
+              <span>{t("Save")}</span>
             </button>
           </div>
         </div>
@@ -439,12 +440,12 @@ export function SettingsOverviewPage() {
           {/* Card 1: Details                                                 */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Details</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Details")}</h2>
 
             <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2">
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  RAPI VERSION
+                  {t("RAPI VERSION")}
                 </div>
                 <Tooltip content={liveRuntimeSummary}>
                   <div className="mt-1 inline-block text-[13px] text-[#32324d]">0.0.1</div>
@@ -453,7 +454,7 @@ export function SettingsOverviewPage() {
 
               <div>
                 <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  RUST VERSION
+                  {t("RUST VERSION")}
                 </div>
                 <div className="mt-1 text-[13px] text-[#32324d]">1.96.0</div>
               </div>
@@ -464,12 +465,12 @@ export function SettingsOverviewPage() {
           {/* Card 2: Plan                                                    */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Plan</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Plan")}</h2>
             <div className="mt-4">
               <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                CURRENT PLAN
+                {t("CURRENT PLAN")}
               </div>
-              <div className="mt-1 text-[13px] text-[#32324d]">Community</div>
+              <div className="mt-1 text-[13px] text-[#32324d]">{t("Community")}</div>
             </div>
           </section>
 
@@ -477,7 +478,7 @@ export function SettingsOverviewPage() {
           {/* Card 3: Customization (Menu logo & Auth logo)                   */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Customization</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Customization")}</h2>
             <p className="mt-0.5 text-[12px] text-[#666687]">
               Max dimension: 750×750, Max file size: 100KB
             </p>
@@ -486,14 +487,14 @@ export function SettingsOverviewPage() {
               {/* Menu logo */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Menu logo
+                  {t("Menu logo")}
                 </label>
 
                 <div className="flex h-[168px] flex-col items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] px-4">
                   {draftBranding.menuLogoDataUrl ? (
                     <img
                       src={draftBranding.menuLogoDataUrl}
-                      alt="Menu logo preview"
+                      alt={t("Menu logo preview")}
                       className="h-10 w-10 rounded-[8px] object-contain"
                     />
                   ) : (
@@ -503,7 +504,7 @@ export function SettingsOverviewPage() {
                   <button
                     type="button"
                     onClick={() => setLogoModalTarget("menu")}
-                    aria-label="Change menu logo"
+                    aria-label={t("Change menu logo")}
                     className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#b7410e] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -515,21 +516,21 @@ export function SettingsOverviewPage() {
                 </div>
 
                 <p className="mt-1.5 text-[12px] text-[#666687]">
-                  Replace the logo in the main navigation
+                  {t("Replace the logo in the main navigation")}
                 </p>
               </div>
 
               {/* Auth logo */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Auth logo
+                  {t("Auth logo")}
                 </label>
 
                 <div className="flex h-[168px] flex-col items-center justify-center rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] px-4">
                   {draftBranding.authLogoDataUrl ? (
                     <img
                       src={draftBranding.authLogoDataUrl}
-                      alt="Auth logo preview"
+                      alt={t("Auth logo preview")}
                       className="h-10 w-10 rounded-[8px] object-contain"
                     />
                   ) : (
@@ -539,7 +540,7 @@ export function SettingsOverviewPage() {
                   <button
                     type="button"
                     onClick={() => setLogoModalTarget("auth")}
-                    aria-label="Change auth logo"
+                    aria-label={t("Change auth logo")}
                     className="mt-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#b7410e] hover:text-[#b7410e] cursor-pointer"
                   >
                     <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
@@ -551,7 +552,7 @@ export function SettingsOverviewPage() {
                 </div>
 
                 <p className="mt-1.5 text-[12px] text-[#666687]">
-                  Replace the logo in the authentication pages
+                  {t("Replace the logo in the authentication pages")}
                 </p>
               </div>
             </div>
@@ -561,9 +562,9 @@ export function SettingsOverviewPage() {
           {/* Card 4: Support & Diagnostic Snapshot (Matches Screenshot 2)    */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Support</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Support")}</h2>
             <p className="mt-0.5 text-[12px] text-[#666687]">
-              Ask a question, report a bug, or contribute to the Strapi community.
+              {t("Ask a question, report a bug, or contribute to the Strapi community.")}
             </p>
 
             <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-stretch">
@@ -603,7 +604,7 @@ export function SettingsOverviewPage() {
               {/* Right Diagnostic Snapshot Column */}
               <div className="flex flex-col justify-center lg:w-[340px] lg:pl-2">
                 <div className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                  DIAGNOSTIC SNAPSHOT
+                  {t("DIAGNOSTIC SNAPSHOT")}
                 </div>
                 <p className="mt-2 text-[13px] leading-relaxed text-[#32324d]">
                   Reporting a bug? Generate a snapshot of your app&apos;s structure so the issue can
@@ -632,19 +633,19 @@ export function SettingsOverviewPage() {
       >
         <DialogContent
           hideHeader
-          title="Diagnostic snapshot"
+          title={t("Diagnostic snapshot")}
           overlayClassName="z-[60] bg-[#212134]/25"
           className="z-[70] max-w-[740px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.16)]"
         >
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#eaeaef] bg-white px-6 py-4">
             <h3 className="text-[15px] leading-6 font-bold text-[#32324d]">
-              Diagnostic snapshot
+              {t("Diagnostic snapshot")}
             </h3>
             <button
               type="button"
               onClick={() => setSnapshotJson(null)}
-              aria-label="Close diagnostic snapshot modal"
+              aria-label={t("Close diagnostic snapshot modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -659,7 +660,7 @@ export function SettingsOverviewPage() {
             </p>
 
             <div className="mt-4 mb-1.5 text-[10px] font-bold uppercase tracking-[0.05em] text-[#32324d]">
-              PAYLOAD
+              {t("PAYLOAD")}
             </div>
 
             <div className="max-h-[256px] overflow-auto rounded-[4px] bg-[#212134] px-5 py-4">
@@ -676,7 +677,7 @@ export function SettingsOverviewPage() {
               onClick={() => setSnapshotJson(null)}
               className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Cancel
+              {t("Cancel")}
             </button>
 
             <div className="flex items-center gap-2.5">
@@ -699,7 +700,7 @@ export function SettingsOverviewPage() {
                 className="inline-flex h-9 items-center justify-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>Download</span>
+                <span>{t("Download")}</span>
               </button>
             </div>
           </div>
@@ -740,7 +741,7 @@ export function SettingsOverviewPage() {
               <Upload className="h-5 w-5" />
             </div>
             <p className="text-[13px] font-semibold text-[#32324d]">
-              Drag &amp; drop your logo here or browse files
+              {t("Drag & drop your logo here or browse files")}
             </p>
             <p className="mt-1 text-[11px] text-[#666687]">
               PNG, SVG, JPG, or WebP · Max 750×750px · Max 100KB
@@ -750,7 +751,7 @@ export function SettingsOverviewPage() {
               onClick={() => fileInputRef.current?.click()}
               className="mt-4 inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
             >
-              Browse files
+              {t("Browse files")}
             </button>
           </div>
 
@@ -761,7 +762,7 @@ export function SettingsOverviewPage() {
               className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5 text-[#666687]" />
-              <span>Reset to default</span>
+              <span>{t("Reset to default")}</span>
             </button>
 
             <button
@@ -769,7 +770,7 @@ export function SettingsOverviewPage() {
               onClick={() => setLogoModalTarget(null)}
               className="inline-flex h-8 items-center rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </DialogContent>
@@ -789,36 +790,36 @@ export function MediaLibrarySettingsPage() {
       <div className="mb-7 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Media Library
+            {t("Media Library")}
           </h1>
           <p className="mt-1 text-[14px] text-[#666687]">
-            Configure the settings for the Media Library
+            {t("Configure the settings for the Media Library")}
           </p>
         </div>
 
         <button
           type="button"
           onClick={() =>
-            pushToast({ title: "Media Library settings saved", tone: "success" })
+            pushToast({ title: t("Media Library settings saved"), tone: "success" })
           }
           className="inline-flex h-8 items-center gap-1.5 rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
         >
           <Check className="h-3.5 w-3.5" />
-          <span>Save</span>
+          <span>{t("Save")}</span>
         </button>
       </div>
 
       <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-        <h2 className="text-[16px] font-semibold text-[#32324d]">Asset management</h2>
+        <h2 className="text-[16px] font-semibold text-[#32324d]">{t("Asset management")}</h2>
 
         <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="flex items-start justify-between gap-4 rounded-[4px] border border-[#eaeaef] p-4">
             <div>
               <div className="text-[13px] font-bold text-[#32324d]">
-                Responsive friendly upload
+                {t("Responsive friendly upload")}
               </div>
               <p className="mt-1 text-[12px] text-[#666687]">
-                Automatically generates multiple formats (large, medium, small, thumbnail) of an asset.
+                {t("Automatically generates multiple formats (large, medium, small, thumbnail) of an asset.")}
               </p>
             </div>
             <Switch
@@ -829,9 +830,9 @@ export function MediaLibrarySettingsPage() {
 
           <div className="flex items-start justify-between gap-4 rounded-[4px] border border-[#eaeaef] p-4">
             <div>
-              <div className="text-[13px] font-bold text-[#32324d]">Size optimization</div>
+              <div className="text-[13px] font-bold text-[#32324d]">{t("Size optimization")}</div>
               <p className="mt-1 text-[12px] text-[#666687]">
-                Enabling this option will reduce the image size and slightly reduce its quality.
+                {t("Enabling this option will reduce the image size and slightly reduce its quality.")}
               </p>
             </div>
             <Switch checked={sizeOptimization} onCheckedChange={setSizeOptimization} />
@@ -839,9 +840,9 @@ export function MediaLibrarySettingsPage() {
 
           <div className="flex items-start justify-between gap-4 rounded-[4px] border border-[#eaeaef] p-4">
             <div>
-              <div className="text-[13px] font-bold text-[#32324d]">Auto orientation</div>
+              <div className="text-[13px] font-bold text-[#32324d]">{t("Auto orientation")}</div>
               <p className="mt-1 text-[12px] text-[#666687]">
-                Enabling this option will automatically rotate the image according to EXIF orientation tag.
+                {t("Enabling this option will automatically rotate the image according to EXIF orientation tag.")}
               </p>
             </div>
             <Switch checked={autoOrientation} onCheckedChange={setAutoOrientation} />
@@ -856,23 +857,23 @@ export function InstalledPluginsSettingsPage() {
   const plugins = [
     {
       name: "Content-Type Builder",
-      description: "Modelize the data structure of your API. Create new fields and relations in just a minute.",
+      description: t("Modelize the data structure of your API. Create new fields and relations in just a minute."),
     },
     {
       name: "Media Library",
-      description: "Upload and manage images, videos, audio, and documents with responsive derivatives.",
+      description: t("Upload and manage images, videos, audio, and documents with responsive derivatives."),
     },
     {
       name: "Internationalization (i18n)",
-      description: "Create, read, update, and publish localized content across multiple languages.",
+      description: t("Create, read, update, and publish localized content across multiple languages."),
     },
     {
       name: "Users & Permissions",
-      description: "Protect your API with a full authentication process based on JWT and role-based permissions.",
+      description: t("Protect your API with a full authentication process based on JWT and role-based permissions."),
     },
     {
       name: "Email",
-      description: "Configure transactional email providers and test delivery directly from the admin panel.",
+      description: t("Configure transactional email providers and test delivery directly from the admin panel."),
     },
   ];
 
@@ -881,10 +882,10 @@ export function InstalledPluginsSettingsPage() {
       <div className="mb-7 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Plugins
+            {t("Plugins")}
           </h1>
           <p className="mt-1 text-[14px] text-[#666687]">
-            List of the installed plugins in the project.
+            {t("List of the installed plugins in the project.")}
           </p>
         </div>
 
@@ -892,7 +893,7 @@ export function InstalledPluginsSettingsPage() {
           to="/marketplace"
           className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da]"
         >
-          <span>Open Marketplace</span>
+          <span>{t("Open Marketplace")}</span>
         </Link>
       </div>
 
@@ -900,8 +901,8 @@ export function InstalledPluginsSettingsPage() {
         <table className="w-full text-left text-[13px]">
           <thead className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
             <tr>
-              <th className="px-6 py-3.5">Name</th>
-              <th className="px-6 py-3.5">Description</th>
+              <th className="px-6 py-3.5">{t("Name")}</th>
+              <th className="px-6 py-3.5">{t("Description")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#f0f0f5]">

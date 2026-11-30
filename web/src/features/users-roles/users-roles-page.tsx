@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Save, Shield, Trash2, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -70,7 +71,7 @@ export function UsersRolesPage() {
       pushToast({ title: "Content API & GraphQL role permissions saved", tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Save failed"), description: e.message, tone: "error" }),
   });
 
   // End-user create modal state
@@ -93,10 +94,10 @@ export function UsersRolesPage() {
       setEuUsername("");
       setEuEmail("");
       setEuPassword("");
-      pushToast({ title: "End-user registered", tone: "success" });
+      pushToast({ title: t("End-user registered"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Create failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Create failed"), description: e.message, tone: "error" }),
   });
 
   const toggleEndUserBlockedMut = useMutation({
@@ -104,7 +105,7 @@ export function UsersRolesPage() {
       api.updateEndUser(id, { blocked }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["end-users"] });
-      pushToast({ title: "Updated end-user block status", tone: "success" });
+      pushToast({ title: t("Updated end-user block status"), tone: "success" });
     },
   });
 
@@ -113,7 +114,7 @@ export function UsersRolesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["end-users"] });
       queryClient.invalidateQueries({ queryKey: ["user-roles"] });
-      pushToast({ title: "End-user deleted", tone: "success" });
+      pushToast({ title: t("End-user deleted"), tone: "success" });
     },
   });
 
@@ -155,9 +156,9 @@ export function UsersRolesPage() {
       setUFirst("");
       setULast("");
       setUPass("");
-      pushToast({ title: "Administrator created", tone: "success" });
+      pushToast({ title: t("Administrator created"), tone: "success" });
     },
-    onError: (e: Error) => pushToast({ title: "Failed to create user", description: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("Failed to create user"), description: e.message, tone: "error" }),
   });
 
   const toggleActiveMut = useMutation({
@@ -165,10 +166,10 @@ export function UsersRolesPage() {
       api.updateAdminUser(id, { isActive }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
-      pushToast({ title: "Administrator status updated", tone: "success" });
+      pushToast({ title: t("Administrator status updated"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Update failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Update failed"), description: e.message, tone: "error" }),
   });
 
   const deleteUserMut = useMutation({
@@ -176,9 +177,9 @@ export function UsersRolesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-users"] });
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
-      pushToast({ title: "Administrator deleted", tone: "success" });
+      pushToast({ title: t("Administrator deleted"), tone: "success" });
     },
-    onError: (e: Error) => pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   const createRoleMut = useMutation({
@@ -191,7 +192,7 @@ export function UsersRolesPage() {
       setRDesc("");
       pushToast({ title: `Role "${role.name}" created`, tone: "success" });
     },
-    onError: (e: Error) => pushToast({ title: "Failed to create role", description: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("Failed to create role"), description: e.message, tone: "error" }),
   });
 
   const deleteRoleMut = useMutation({
@@ -199,9 +200,9 @@ export function UsersRolesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
       setSelectedRoleId("role_editor");
-      pushToast({ title: "Role deleted", tone: "success" });
+      pushToast({ title: t("Role deleted"), tone: "success" });
     },
-    onError: (e: Error) => pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   const savePermsMut = useMutation({
@@ -212,9 +213,9 @@ export function UsersRolesPage() {
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["role-permissions", selectedRoleId] });
-      pushToast({ title: "Role permissions saved", tone: "success" });
+      pushToast({ title: t("Role permissions saved"), tone: "success" });
     },
-    onError: (e: Error) => pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+    onError: (e: Error) => pushToast({ title: t("Save failed"), description: e.message, tone: "error" }),
   });
 
   const groupedCatalog = useMemo(() => {
@@ -235,10 +236,10 @@ export function UsersRolesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-            Users, Roles &amp; RBAC
+            {t("Users, Roles & RBAC")}
           </h1>
           <p className="mt-0.5 text-xs text-zinc-600">
-            Manage administrator accounts and enforce granular role permissions across every endpoint.
+            {t("Manage administrator accounts and enforce granular role permissions across every endpoint.")}
           </p>
         </div>
       </div>
@@ -249,8 +250,8 @@ export function UsersRolesPage() {
           <TabsTrigger value="end-users">
             End-Users ({endUsersQuery.data?.length ?? 0})
           </TabsTrigger>
-          <TabsTrigger value="roles">Admin RBAC Matrix</TabsTrigger>
-          <TabsTrigger value="public">Content API &amp; GraphQL Roles</TabsTrigger>
+          <TabsTrigger value="roles">{t("Admin RBAC Matrix")}</TabsTrigger>
+          <TabsTrigger value="public">{t("Content API & GraphQL Roles")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="users" className="space-y-3">
@@ -259,12 +260,12 @@ export function UsersRolesPage() {
               <DialogTrigger asChild>
                 <Button size="sm">
                   <UserPlus className="h-3.5 w-3.5" />
-                  Add administrator
+                  {t("Add administrator")}
                 </Button>
               </DialogTrigger>
               <DialogContent
-                title="Create administrator"
-                description="Account credentials are hashed with Argon2id."
+                title={t("Create administrator")}
+                description={t("Account credentials are hashed with Argon2id.")}
               >
                 <form
                   className="space-y-3"
@@ -282,19 +283,19 @@ export function UsersRolesPage() {
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className="mb-1 block text-xs font-medium text-zinc-700">
-                        First name
+                        {t("First name")}
                       </label>
                       <Input required value={uFirst} onChange={(e) => setUFirst(e.target.value)} />
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-zinc-700">
-                        Last name
+                        {t("Last name")}
                       </label>
                       <Input value={uLast} onChange={(e) => setULast(e.target.value)} />
                     </div>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-700">Email</label>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">{t("Email")}</label>
                     <Input
                       required
                       type="email"
@@ -304,7 +305,7 @@ export function UsersRolesPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-zinc-700">
-                      Password (min 8 chars)
+                      {t("Password (min 8 chars)")}
                     </label>
                     <Input
                       required
@@ -315,7 +316,7 @@ export function UsersRolesPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-700">Role</label>
+                    <label className="mb-1 block text-xs font-medium text-zinc-700">{t("Role")}</label>
                     <Select
                       value={uRoleId}
                       onValueChange={setURoleId}
@@ -327,10 +328,10 @@ export function UsersRolesPage() {
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
                     <Button type="button" variant="secondary" onClick={() => setUserOpen(false)}>
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                     <Button type="submit" disabled={createUserMut.isPending}>
-                      Create user
+                      {t("Create user")}
                     </Button>
                   </div>
                 </form>
@@ -412,15 +413,15 @@ export function UsersRolesPage() {
             {/* Role list */}
             <Card className="lg:col-span-4">
               <CardHeader>
-                <CardTitle>Admin roles</CardTitle>
+                <CardTitle>{t("Admin roles")}</CardTitle>
                 <Dialog open={roleOpen} onOpenChange={setRoleOpen}>
                   <DialogTrigger asChild>
                     <Button size="sm" variant="secondary">
                       <Plus className="h-3.5 w-3.5" />
-                      New role
+                      {t("New role")}
                     </Button>
                   </DialogTrigger>
-                  <DialogContent title="Create admin role">
+                  <DialogContent title={t("Create admin role")}>
                     <form
                       className="space-y-3"
                       onSubmit={(e) => {
@@ -430,21 +431,21 @@ export function UsersRolesPage() {
                     >
                       <div>
                         <label className="mb-1 block text-xs font-medium text-zinc-700">
-                          Role name
+                          {t("Role name")}
                         </label>
                         <Input
                           required
-                          placeholder="Content Reviewer"
+                          placeholder={t("Content Reviewer")}
                           value={rName}
                           onChange={(e) => setRName(e.target.value)}
                         />
                       </div>
                       <div>
                         <label className="mb-1 block text-xs font-medium text-zinc-700">
-                          Description
+                          {t("Description")}
                         </label>
                         <Input
-                          placeholder="Can review drafts and publish content"
+                          placeholder={t("Can review drafts and publish content")}
                           value={rDesc}
                           onChange={(e) => setRDesc(e.target.value)}
                         />
@@ -455,10 +456,10 @@ export function UsersRolesPage() {
                           variant="secondary"
                           onClick={() => setRoleOpen(false)}
                         >
-                          Cancel
+                          {t("Cancel")}
                         </Button>
                         <Button type="submit" disabled={createRoleMut.isPending}>
-                          Create role
+                          {t("Create role")}
                         </Button>
                       </div>
                     </form>
@@ -516,7 +517,7 @@ export function UsersRolesPage() {
                     disabled={savePermsMut.isPending}
                   >
                     <Save className="h-3.5 w-3.5" />
-                    Save permissions
+                    {t("Save permissions")}
                   </Button>
                 )}
               </CardHeader>
@@ -577,31 +578,31 @@ export function UsersRolesPage() {
               <DialogTrigger asChild>
                 <Button size="sm">
                   <Plus className="h-3.5 w-3.5" />
-                  Register end-user
+                  {t("Register end-user")}
                 </Button>
               </DialogTrigger>
-              <DialogContent title="Create End-User (/api/auth/local)">
+              <DialogContent title={t("Create End-User (/api/auth/local)")}>
                 <div className="space-y-3 text-xs">
                   <div>
-                    <label className="mb-1 block font-medium text-zinc-700">Username</label>
+                    <label className="mb-1 block font-medium text-zinc-700">{t("Username")}</label>
                     <Input
                       value={euUsername}
                       onChange={(e) => setEuUsername(e.target.value)}
-                      placeholder="alice_dev"
+                      placeholder={t("alice_dev")}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block font-medium text-zinc-700">Email</label>
+                    <label className="mb-1 block font-medium text-zinc-700">{t("Email")}</label>
                     <Input
                       type="email"
                       value={euEmail}
                       onChange={(e) => setEuEmail(e.target.value)}
-                      placeholder="alice@example.com"
+                      placeholder={t("alice@example.com")}
                     />
                   </div>
                   <div>
                     <label className="mb-1 block font-medium text-zinc-700">
-                      Password (min 8 chars)
+                      {t("Password (min 8 chars)")}
                     </label>
                     <Input
                       type="password"
@@ -615,7 +616,7 @@ export function UsersRolesPage() {
                       variant="secondary"
                       onClick={() => setEndUserOpen(false)}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </Button>
                     <Button
                       size="sm"
@@ -627,7 +628,7 @@ export function UsersRolesPage() {
                       }
                       onClick={() => createEndUserMut.mutate()}
                     >
-                      Create end-user
+                      {t("Create end-user")}
                     </Button>
                   </div>
                 </div>
@@ -698,7 +699,7 @@ export function UsersRolesPage() {
           <Card>
             <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <CardTitle>REST &amp; GraphQL Role Permissions</CardTitle>
+                <CardTitle>{t("REST & GraphQL Role Permissions")}</CardTitle>
                 <div className="w-48">
                   <Select
                     value={selectedUserRoleId}
@@ -710,8 +711,8 @@ export function UsersRolesPage() {
                             label: `${r.name} (${r.roleType})`,
                           }))
                         : [
-                            { value: "urole_public", label: "Public (public)" },
-                            { value: "urole_authenticated", label: "Authenticated (authenticated)" },
+                            { value: "urole_public", label: t("Public (public)") },
+                            { value: "urole_authenticated", label: t("Authenticated (authenticated)") },
                           ]
                     }
                   />
@@ -723,13 +724,13 @@ export function UsersRolesPage() {
                 disabled={savePublicPermsMut.isPending}
               >
                 <Save className="h-3.5 w-3.5" />
-                Save role permissions
+                {t("Save role permissions")}
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
               {(schemasQuery.data?.contentTypes ?? []).length === 0 ? (
                 <p className="text-xs text-zinc-500">
-                  Create a content type first to configure Public REST API permissions.
+                  {t("Create a content type first to configure Public REST API permissions.")}
                 </p>
               ) : (
                 (schemasQuery.data?.contentTypes ?? []).map((ct) => {

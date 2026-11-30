@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -151,12 +152,12 @@ export function ReleasesListPage() {
       setName("");
       setScheduledLocal("");
       setScheduleEnabled(false);
-      pushToast({ title: "Release created", tone: "success" });
+      pushToast({ title: t("Release created"), tone: "success" });
       navigate(`${basePrefix}/${created.id}`);
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to create release",
+        title: t("Failed to create release"),
         description: e.message,
         tone: "error",
       }),
@@ -177,7 +178,7 @@ export function ReleasesListPage() {
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-4">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Releases
+            {t("Releases")}
           </h1>
 
           <button
@@ -186,7 +187,7 @@ export function ReleasesListPage() {
             className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
           >
             <Plus className="h-4 w-4" strokeWidth={2.3} />
-            <span>New release</span>
+            <span>{t("New release")}</span>
           </button>
         </div>
 
@@ -194,8 +195,8 @@ export function ReleasesListPage() {
         <div className="mb-5 flex items-center gap-6 border-b border-[#eaeaef]">
           {(
             [
-              { key: "pending", label: "Pending" },
-              { key: "done", label: "Done" },
+              { key: "pending", label: t("Pending") },
+              { key: "done", label: t("Done") },
             ] as const
           ).map((t) => {
             const active = tab === t.key;
@@ -224,7 +225,7 @@ export function ReleasesListPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {releasesQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading releases...
+              {t("Loading releases...")}
             </div>
           ) : filteredReleases.length === 0 ? (
             <div className="px-6 py-16 text-center">
@@ -232,7 +233,7 @@ export function ReleasesListPage() {
                 No {tab} releases
               </p>
               <p className="mt-1 text-[13px] text-[#666687]">
-                Group multiple entries together to publish or unpublish them at once.
+                {t("Group multiple entries together to publish or unpublish them at once.")}
               </p>
               {tab === "pending" && (
                 <button
@@ -241,7 +242,7 @@ export function ReleasesListPage() {
                   className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Create new release</span>
+                  <span>{t("Create new release")}</span>
                 </button>
               )}
             </div>
@@ -250,20 +251,20 @@ export function ReleasesListPage() {
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="px-6 py-4">NAME</th>
-                    <th className="px-6 py-4">SCHEDULED</th>
-                    <th className="w-[140px] px-6 py-4">ENTRIES</th>
-                    <th className="w-[140px] px-6 py-4">STATUS</th>
+                    <th className="px-6 py-4">{t("NAME")}</th>
+                    <th className="px-6 py-4">{t("SCHEDULED")}</th>
+                    <th className="w-[140px] px-6 py-4">{t("ENTRIES")}</th>
+                    <th className="w-[140px] px-6 py-4">{t("STATUS")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f0f0f5] text-[13px] text-[#32324d]">
                   {filteredReleases.map((rel) => {
                     const statusBadge =
                       rel.status === "done"
-                        ? { label: "DONE", cls: "bg-[#e0f2fe] text-[#006096]" }
+                        ? { label: t("DONE"), cls: "bg-[#e0f2fe] text-[#006096]" }
                         : rel.entryCount > 0
-                          ? { label: "READY", cls: "bg-[#eafbe7] text-[#2f6846]" }
-                          : { label: "EMPTY", cls: "bg-[#f6f6f9] text-[#666687]" };
+                          ? { label: t("READY"), cls: "bg-[#eafbe7] text-[#2f6846]" }
+                          : { label: t("EMPTY"), cls: "bg-[#f6f6f9] text-[#666687]" };
                     return (
                       <tr
                         key={rel.id}
@@ -307,7 +308,7 @@ export function ReleasesListPage() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent
           hideHeader
-          title="New release"
+          title={t("New release")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[560px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.18)]"
         >
@@ -320,7 +321,7 @@ export function ReleasesListPage() {
           >
             <div className="flex items-center justify-between border-b border-[#eaeaef] bg-white px-6 py-4">
               <h3 className="text-[15px] font-bold text-[#32324d]">
-                New release
+                {t("New release")}
               </h3>
               <button
                 type="button"
@@ -334,14 +335,14 @@ export function ReleasesListPage() {
             <div className="space-y-4 bg-white px-6 py-5">
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Name<span className="ml-0.5 text-[#d02b20]">*</span>
+                  {t("Name")}<span className="ml-0.5 text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. New restaurants"
+                  placeholder={t("e.g. New restaurants")}
                   className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
@@ -354,14 +355,14 @@ export function ReleasesListPage() {
                     onChange={(e) => setScheduleEnabled(e.target.checked)}
                     className="h-4 w-4 accent-[#b7410e]"
                   />
-                  <span>Schedule release</span>
+                  <span>{t("Schedule release")}</span>
                 </label>
               </div>
 
               {scheduleEnabled && (
                 <div>
                   <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Date &amp; time
+                    {t("Date & time")}
                   </label>
                   <input
                     type="datetime-local"
@@ -379,7 +380,7 @@ export function ReleasesListPage() {
                 onClick={() => setCreateOpen(false)}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
@@ -389,7 +390,7 @@ export function ReleasesListPage() {
                 {createMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
-                <span>Continue</span>
+                <span>{t("Continue")}</span>
               </button>
             </div>
           </form>
@@ -568,7 +569,7 @@ export function ReleaseDetailPage() {
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to update action",
+        title: t("Failed to update action"),
         description: e.message,
         tone: "error",
       }),
@@ -589,11 +590,11 @@ export function ReleaseDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
       queryClient.invalidateQueries({ queryKey: ["release-entry-titles"] });
       setAddEntryOpen(false);
-      pushToast({ title: "Entry added to release", tone: "success" });
+      pushToast({ title: t("Entry added to release"), tone: "success" });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to add entry",
+        title: t("Failed to add entry"),
         description: e.message,
         tone: "error",
       }),
@@ -604,7 +605,7 @@ export function ReleaseDetailPage() {
       api.removeReleaseEntry(release!.id, entryId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
-      pushToast({ title: "Entry removed from release", tone: "success" });
+      pushToast({ title: t("Entry removed from release"), tone: "success" });
     },
   });
 
@@ -614,14 +615,14 @@ export function ReleaseDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
       queryClient.invalidateQueries({ queryKey: ["cm-entries"] });
       pushToast({
-        title: "Release published",
+        title: t("Release published"),
         description: `Published "${published.name}".`,
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to publish release",
+        title: t("Failed to publish release"),
         description: e.message,
         tone: "error",
       }),
@@ -639,17 +640,17 @@ export function ReleaseDetailPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
       setEditReleaseOpen(false);
-      pushToast({ title: "Release updated", tone: "success" });
+      pushToast({ title: t("Release updated"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Update failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Update failed"), description: e.message, tone: "error" }),
   });
 
   const deleteReleaseMut = useMutation({
     mutationFn: () => api.deleteRelease(release!.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
-      pushToast({ title: "Release deleted", tone: "success" });
+      pushToast({ title: t("Release deleted"), tone: "success" });
       navigate(backToPath, { replace: true });
     },
   });
@@ -690,7 +691,7 @@ export function ReleaseDetailPage() {
   if (releasesQuery.isLoading) {
     return (
       <div className="min-h-screen bg-[#f6f6f9] px-10 py-14 text-center text-[13px] text-[#666687]">
-        Loading release...
+        {t("Loading release...")}
       </div>
     );
   }
@@ -698,13 +699,13 @@ export function ReleaseDetailPage() {
   if (!release) {
     return (
       <div className="min-h-screen bg-[#f6f6f9] px-10 py-14 text-center">
-        <p className="text-[14px] font-medium text-[#32324d]">Release not found</p>
+        <p className="text-[14px] font-medium text-[#32324d]">{t("Release not found")}</p>
         <Link
           to={backToPath}
           className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Releases</span>
+          <span>{t("Back to Releases")}</span>
         </Link>
       </div>
     );
@@ -712,10 +713,10 @@ export function ReleaseDetailPage() {
 
   const isDone = release.status === "done";
   const statusPill = isDone
-    ? { label: "DONE", cls: "bg-[#e0f2fe] text-[#006096]" }
+    ? { label: t("DONE"), cls: "bg-[#e0f2fe] text-[#006096]" }
     : release.entries.length > 0
-      ? { label: "READY", cls: "bg-[#eafbe7] text-[#2f6846]" }
-      : { label: "EMPTY", cls: "bg-[#eaeaef] text-[#666687]" };
+      ? { label: t("READY"), cls: "bg-[#eafbe7] text-[#2f6846]" }
+      : { label: t("EMPTY"), cls: "bg-[#eaeaef] text-[#666687]" };
 
   const groupLabelMap: Record<GroupByMode, string> = {
     "content-type": "Group by Content-Types",
@@ -732,7 +733,7 @@ export function ReleaseDetailPage() {
           className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back</span>
+          <span>{t("Back")}</span>
         </Link>
 
         {/* Top Header Row (Matches Screenshot 4 pixel-for-pixel!) */}
@@ -767,7 +768,7 @@ export function ReleaseDetailPage() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Add entry</span>
+                <span>{t("Add entry")}</span>
               </button>
             )}
 
@@ -775,7 +776,7 @@ export function ReleaseDetailPage() {
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  aria-label="More release actions"
+                  aria-label={t("More release actions")}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
                   <MoreHorizontal className="h-4 w-4" />
@@ -801,7 +802,7 @@ export function ReleaseDetailPage() {
                       className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <Pencil className="h-3.5 w-3.5" />
-                      <span>Edit release</span>
+                      <span>{t("Edit release")}</span>
                     </DropdownMenu.Item>
                   )}
                   <DropdownMenu.Item
@@ -809,7 +810,7 @@ export function ReleaseDetailPage() {
                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#d02b20] outline-none hover:bg-[#fcecea]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete release</span>
+                    <span>{t("Delete release")}</span>
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -823,7 +824,7 @@ export function ReleaseDetailPage() {
               }}
               className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Refresh
+              {t("Refresh")}
             </button>
 
             <button
@@ -835,7 +836,7 @@ export function ReleaseDetailPage() {
               {publishMut.isPending && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               )}
-              <span>Publish</span>
+              <span>{t("Publish")}</span>
             </button>
           </div>
         </div>
@@ -890,10 +891,10 @@ export function ReleaseDetailPage() {
         {groupedSections.length === 0 ? (
           <div className="rounded-[4px] border border-[#eaeaef] bg-white px-6 py-16 text-center shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
             <p className="text-[14px] font-medium text-[#32324d]">
-              This release is empty
+              {t("This release is empty")}
             </p>
             <p className="mt-1 text-[13px] text-[#666687]">
-              Add entries from Content Manager or click &ldquo;Add entry&rdquo; above.
+              {t("Add entries from Content Manager or click “Add entry” above.")}
             </p>
           </div>
         ) : (
@@ -911,11 +912,11 @@ export function ReleaseDetailPage() {
                     <table className="w-full border-collapse text-left">
                       <thead>
                         <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                          <th className="w-[24%] px-6 py-4">NAME</th>
-                          <th className="w-[18%] px-6 py-4">LOCALE</th>
-                          <th className="w-[18%] px-6 py-4">CONTENT-TYPE</th>
-                          <th className="w-[20%] px-6 py-4">ACTION</th>
-                          <th className="px-6 py-4">STATUS</th>
+                          <th className="w-[24%] px-6 py-4">{t("NAME")}</th>
+                          <th className="w-[18%] px-6 py-4">{t("LOCALE")}</th>
+                          <th className="w-[18%] px-6 py-4">{t("CONTENT-TYPE")}</th>
+                          <th className="w-[20%] px-6 py-4">{t("ACTION")}</th>
+                          <th className="px-6 py-4">{t("STATUS")}</th>
                           <th className="w-[64px] px-5 py-4 text-right" />
                         </tr>
                       </thead>
@@ -965,7 +966,7 @@ export function ReleaseDetailPage() {
                                         : "border-[#dcdce4] bg-white font-medium text-[#32324d] hover:bg-[#f6f6f9]",
                                     )}
                                   >
-                                    Publish
+                                    {t("Publish")}
                                   </button>
                                   <button
                                     type="button"
@@ -985,7 +986,7 @@ export function ReleaseDetailPage() {
                                         : "border-[#dcdce4] bg-white font-medium text-[#32324d] hover:bg-[#f6f6f9]",
                                     )}
                                   >
-                                    Unpublish
+                                    {t("Unpublish")}
                                   </button>
                                 </div>
                               </td>
@@ -1030,7 +1031,7 @@ export function ReleaseDetailPage() {
                                         className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                                       >
                                         <ExternalLink className="h-3.5 w-3.5" />
-                                        <span>Open in Content Manager</span>
+                                        <span>{t("Open in Content Manager")}</span>
                                       </DropdownMenu.Item>
                                       {!isDone && (
                                         <DropdownMenu.Item
@@ -1040,7 +1041,7 @@ export function ReleaseDetailPage() {
                                           className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#d02b20] outline-none hover:bg-[#fcecea]"
                                         >
                                           <Trash2 className="h-3.5 w-3.5" />
-                                          <span>Remove from release</span>
+                                          <span>{t("Remove from release")}</span>
                                         </DropdownMenu.Item>
                                       )}
                                     </DropdownMenu.Content>
@@ -1064,7 +1065,7 @@ export function ReleaseDetailPage() {
       <Dialog open={addEntryOpen} onOpenChange={setAddEntryOpen}>
         <DialogContent
           hideHeader
-          title="Add entry to release"
+          title={t("Add entry to release")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[540px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.18)]"
         >
@@ -1090,7 +1091,7 @@ export function ReleaseDetailPage() {
             <div className="space-y-4 bg-white px-6 py-5">
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Content-Type
+                  {t("Content-Type")}
                 </label>
                 <select
                   value={effectiveAddUid}
@@ -1111,7 +1112,7 @@ export function ReleaseDetailPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Locale
+                    {t("Locale")}
                   </label>
                   <select
                     value={addLocale}
@@ -1131,7 +1132,7 @@ export function ReleaseDetailPage() {
 
                 <div>
                   <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Action
+                    {t("Action")}
                   </label>
                   <select
                     value={addAction}
@@ -1140,15 +1141,15 @@ export function ReleaseDetailPage() {
                     }
                     className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                   >
-                    <option value="publish">Publish</option>
-                    <option value="unpublish">Unpublish</option>
+                    <option value="publish">{t("Publish")}</option>
+                    <option value="unpublish">{t("Unpublish")}</option>
                   </select>
                 </div>
               </div>
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Entry
+                  {t("Entry")}
                 </label>
                 <select
                   value={
@@ -1158,7 +1159,7 @@ export function ReleaseDetailPage() {
                   className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:outline-none"
                 >
                   {(candidateEntriesQuery.data ?? []).length === 0 ? (
-                    <option value="">No entries in this locale</option>
+                    <option value="">{t("No entries in this locale")}</option>
                   ) : (
                     (candidateEntriesQuery.data ?? []).map((doc) => (
                       <option key={doc.documentId} value={doc.documentId}>
@@ -1176,7 +1177,7 @@ export function ReleaseDetailPage() {
                 onClick={() => setAddEntryOpen(false)}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
@@ -1189,7 +1190,7 @@ export function ReleaseDetailPage() {
                 {addEntryMut.isPending && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 )}
-                <span>Add to release</span>
+                <span>{t("Add to release")}</span>
               </button>
             </div>
           </form>
@@ -1200,7 +1201,7 @@ export function ReleaseDetailPage() {
       <Dialog open={editReleaseOpen} onOpenChange={setEditReleaseOpen}>
         <DialogContent
           hideHeader
-          title="Edit release"
+          title={t("Edit release")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[520px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.18)]"
         >
@@ -1213,7 +1214,7 @@ export function ReleaseDetailPage() {
           >
             <div className="flex items-center justify-between border-b border-[#eaeaef] bg-white px-6 py-4">
               <h3 className="text-[15px] font-bold text-[#32324d]">
-                Edit release
+                {t("Edit release")}
               </h3>
               <button
                 type="button"
@@ -1227,7 +1228,7 @@ export function ReleaseDetailPage() {
             <div className="space-y-4 bg-white px-6 py-5">
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Name<span className="ml-0.5 text-[#d02b20]">*</span>
+                  {t("Name")}<span className="ml-0.5 text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1240,7 +1241,7 @@ export function ReleaseDetailPage() {
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Schedule (leave blank for unscheduled)
+                  {t("Schedule (leave blank for unscheduled)")}
                 </label>
                 <input
                   type="datetime-local"
@@ -1257,14 +1258,14 @@ export function ReleaseDetailPage() {
                 onClick={() => setEditReleaseOpen(false)}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
                 disabled={!editName.trim() || updateReleaseMut.isPending}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
               >
-                Save
+                {t("Save")}
               </button>
             </div>
           </form>
@@ -1274,7 +1275,7 @@ export function ReleaseDetailPage() {
       <ConfirmDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
-        title="Confirmation"
+        title={t("Confirmation")}
         description={`Are you sure you want to delete the "${release.name}" release?`}
         confirmLabel="Confirm"
         loading={deleteReleaseMut.isPending}

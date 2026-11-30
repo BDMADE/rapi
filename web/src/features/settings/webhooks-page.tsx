@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -49,11 +50,11 @@ type EntryEventVerb = "create" | "update" | "delete" | "publish" | "unpublish";
 type MediaEventVerb = "create" | "update" | "delete";
 
 const ENTRY_VERBS: { verb: EntryEventVerb; label: string }[] = [
-  { verb: "create", label: "CREATE" },
-  { verb: "update", label: "UPDATE" },
+  { verb: "create", label: t("CREATE") },
+  { verb: "update", label: t("UPDATE") },
   { verb: "delete", label: "DELETE" },
-  { verb: "publish", label: "PUBLISH" },
-  { verb: "unpublish", label: "UNPUBLISH" },
+  { verb: "publish", label: t("PUBLISH") },
+  { verb: "unpublish", label: t("UNPUBLISH") },
 ];
 
 const MEDIA_VERBS: MediaEventVerb[] = ["create", "update", "delete"];
@@ -209,7 +210,7 @@ function HeaderKeyCombobox({
           type="button"
           tabIndex={-1}
           onClick={() => setOpen((o) => !o)}
-          aria-label="Toggle header suggestions"
+          aria-label={t("Toggle header suggestions")}
           className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center text-[#666687] hover:text-[#32324d] cursor-pointer"
         >
           <ChevronDown className="h-4 w-4" />
@@ -268,7 +269,7 @@ export function WebhooksPage() {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not update webhook status", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not update webhook status"), description: e.message, tone: "error" }),
   });
 
   const deleteMut = useMutation({
@@ -284,10 +285,10 @@ export function WebhooksPage() {
       setPendingDeleteWebhook(null);
       setBulkDeleteConfirmOpen(false);
       setSelectedIds(new Set());
-      pushToast({ title: "Webhook deleted", tone: "success" });
+      pushToast({ title: t("Webhook deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   const allSelected = webhooks.length > 0 && webhooks.every((w) => selectedIds.has(w.id));
@@ -299,9 +300,9 @@ export function WebhooksPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Webhooks
+              {t("Webhooks")}
             </h1>
-            <p className="mt-1 text-[14px] text-[#666687]">Get POST changes notifications</p>
+            <p className="mt-1 text-[14px] text-[#666687]">{t("Get POST changes notifications")}</p>
           </div>
 
           <div className="flex items-center gap-2 pt-1">
@@ -309,7 +310,7 @@ export function WebhooksPage() {
               href="https://docs.strapi.io/user-docs/settings/webhooks"
               target="_blank"
               rel="noreferrer"
-              aria-label="Webhooks documentation"
+              aria-label={t("Webhooks documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -321,7 +322,7 @@ export function WebhooksPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
-              <span>Create new webhook</span>
+              <span>{t("Create new webhook")}</span>
             </button>
           </div>
         </div>
@@ -338,7 +339,7 @@ export function WebhooksPage() {
               className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] px-3 text-xs font-bold text-[#d02b20] hover:bg-[#f9d7d3] cursor-pointer"
             >
               <Trash2 className="h-3.5 w-3.5" />
-              <span>Delete</span>
+              <span>{t("Delete")}</span>
             </button>
           </div>
         )}
@@ -347,13 +348,13 @@ export function WebhooksPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {webhooksQuery.isLoading ? (
             <div className="px-6 py-16 text-center text-[13px] text-[#666687]">
-              Loading webhooks...
+              {t("Loading webhooks...")}
             </div>
           ) : webhooks.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
               <EmptyDocumentsIllustration />
 
-              <p className="mt-4 text-[14px] font-medium text-[#666687]">No webhooks found</p>
+              <p className="mt-4 text-[14px] font-medium text-[#666687]">{t("No webhooks found")}</p>
 
               <button
                 type="button"
@@ -361,7 +362,7 @@ export function WebhooksPage() {
                 className="mt-4 inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                <span>Create new webhook</span>
+                <span>{t("Create new webhook")}</span>
               </button>
             </div>
           ) : (
@@ -379,9 +380,9 @@ export function WebhooksPage() {
                         className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                       />
                     </th>
-                    <th className="w-[260px] px-4 py-4">NAME</th>
-                    <th className="px-4 py-4">URL</th>
-                    <th className="w-[150px] px-4 py-4">ENABLED</th>
+                    <th className="w-[260px] px-4 py-4">{t("NAME")}</th>
+                    <th className="px-4 py-4">{t("URL")}</th>
+                    <th className="w-[150px] px-4 py-4">{t("ENABLED")}</th>
                     <th className="w-[110px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -469,7 +470,7 @@ export function WebhooksPage() {
           if (!open && !deleteMut.isPending) setPendingDeleteWebhook(null);
         }}
         title={pendingDeleteWebhook ? `Delete ${pendingDeleteWebhook.name}?` : "Delete webhook?"}
-        description="Are you sure you want to delete the selected webhook?"
+        description={t("Are you sure you want to delete the selected webhook?")}
         loading={deleteMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteWebhook) return;
@@ -484,7 +485,7 @@ export function WebhooksPage() {
           if (!open && !deleteMut.isPending) setBulkDeleteConfirmOpen(false);
         }}
         title={`Delete ${selectedIds.size} ${selectedIds.size === 1 ? "item" : "items"}?`}
-        description="Are you sure you want to delete the selected webhooks?"
+        description={t("Are you sure you want to delete the selected webhooks?")}
         loading={deleteMut.isPending}
         onConfirm={() => deleteMut.mutate(Array.from(selectedIds))}
       />
@@ -729,7 +730,7 @@ export function WebhookEditorPage() {
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not save webhook", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not save webhook"), description: e.message, tone: "error" }),
   });
 
   const triggerMut = useMutation({
@@ -744,21 +745,21 @@ export function WebhookEditorPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Trigger failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Trigger failed"), description: e.message, tone: "error" }),
   });
 
   const handleSave = () => {
     setSubmittedAttempt(true);
     if (!name.trim()) {
-      pushToast({ title: "Webhook name is required", tone: "error" });
+      pushToast({ title: t("Webhook name is required"), tone: "error" });
       return;
     }
     if (!url.trim()) {
-      pushToast({ title: "Webhook URL is required", tone: "error" });
+      pushToast({ title: t("Webhook URL is required"), tone: "error" });
       return;
     }
     if (checkedCells.size === 0) {
-      pushToast({ title: "Select at least one event", tone: "error" });
+      pushToast({ title: t("Select at least one event"), tone: "error" });
       return;
     }
     saveMut.mutate();
@@ -786,7 +787,7 @@ export function WebhookEditorPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
             <span className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
               {pageTitle}
@@ -798,7 +799,7 @@ export function WebhookEditorPage() {
               href="https://docs.strapi.io/user-docs/settings/webhooks"
               target="_blank"
               rel="noreferrer"
-              aria-label="Webhooks documentation"
+              aria-label={t("Webhooks documentation")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -825,7 +826,7 @@ export function WebhookEditorPage() {
                   )}
                 />
               )}
-              <span>Trigger</span>
+              <span>{t("Trigger")}</span>
             </button>
 
             <button
@@ -855,7 +856,7 @@ export function WebhookEditorPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
 
           <div className="mt-2 flex items-center justify-between gap-4">
@@ -868,7 +869,7 @@ export function WebhookEditorPage() {
                 href="https://docs.strapi.io/user-docs/settings/webhooks"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Webhooks documentation"
+                aria-label={t("Webhooks documentation")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -897,7 +898,7 @@ export function WebhookEditorPage() {
                     )}
                   />
                 )}
-                <span>Trigger</span>
+                <span>{t("Trigger")}</span>
               </button>
 
               <button
@@ -957,7 +958,7 @@ export function WebhookEditorPage() {
           {/* Name* (Half-width on desktop, matching Screenshot 2) */}
           <div className="max-w-[560px]">
             <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-              Name<span className="text-[#d02b20]">*</span>
+              {t("Name")}<span className="text-[#d02b20]">*</span>
             </label>
             <input
               type="text"
@@ -969,14 +970,14 @@ export function WebhookEditorPage() {
               )}
             />
             {submittedAttempt && !name.trim() && (
-              <p className="mt-1 text-[11px] text-[#d02b20]">Name is required</p>
+              <p className="mt-1 text-[11px] text-[#d02b20]">{t("Name is required")}</p>
             )}
           </div>
 
           {/* Url* (Full-width, matching Screenshot 2) */}
           <div>
             <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-              Url<span className="text-[#d02b20]">*</span>
+              {t("Url")}<span className="text-[#d02b20]">*</span>
             </label>
             <input
               type="url"
@@ -988,13 +989,13 @@ export function WebhookEditorPage() {
               )}
             />
             {submittedAttempt && !url.trim() && (
-              <p className="mt-1 text-[11px] text-[#d02b20]">Url is required</p>
+              <p className="mt-1 text-[11px] text-[#d02b20]">{t("Url is required")}</p>
             )}
           </div>
 
           {/* Headers Panel (`#f6f6f9` box with Key combobox + Value + `-` + `+ Create new header`) */}
           <div>
-            <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">Headers</label>
+            <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">{t("Headers")}</label>
 
             <div className="rounded-[4px] bg-[#f6f6f9] p-6">
               <div className="space-y-3.5">
@@ -1006,7 +1007,7 @@ export function WebhookEditorPage() {
                     <div>
                       {idx === 0 && (
                         <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                          Key
+                          {t("Key")}
                         </label>
                       )}
                       <HeaderKeyCombobox
@@ -1022,7 +1023,7 @@ export function WebhookEditorPage() {
                     <div>
                       {idx === 0 && (
                         <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                          Value
+                          {t("Value")}
                         </label>
                       )}
                       <div className="flex items-center gap-2">
@@ -1048,7 +1049,7 @@ export function WebhookEditorPage() {
                               return prev.filter((r) => r.id !== row.id);
                             });
                           }}
-                          aria-label="Remove header"
+                          aria-label={t("Remove header")}
                           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#fcecea] hover:text-[#d02b20] cursor-pointer"
                         >
                           <Minus className="h-3.5 w-3.5" />
@@ -1070,14 +1071,14 @@ export function WebhookEditorPage() {
                 className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#b7410e] hover:underline cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                <span>Create new header</span>
+                <span>{t("Create new header")}</span>
               </button>
             </div>
           </div>
 
           {/* Events Matrix (`Entry` + Dynamic Content Types + `Media`, matching Screenshot 2) */}
           <div>
-            <label className="mb-2 block text-[12px] font-bold text-[#32324d]">Events</label>
+            <label className="mb-2 block text-[12px] font-bold text-[#32324d]">{t("Events")}</label>
 
             <div className="overflow-x-auto">
               <div className="min-w-[680px]">
@@ -1097,7 +1098,7 @@ export function WebhookEditorPage() {
                       onCheckedChange={(v) => toggleCellSet(allEntryCellKeys, Boolean(v))}
                       className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                     />
-                    <span>Entry</span>
+                    <span>{t("Entry")}</span>
                   </label>
 
                   {ENTRY_VERBS.map(({ verb }) => {
@@ -1182,7 +1183,7 @@ export function WebhookEditorPage() {
                       onCheckedChange={(v) => toggleCellSet(allMediaCellKeys, Boolean(v))}
                       className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                     />
-                    <span>Media</span>
+                    <span>{t("Media")}</span>
                   </label>
 
                   {MEDIA_VERBS.map((mv) => {
@@ -1207,7 +1208,7 @@ export function WebhookEditorPage() {
 
             {submittedAttempt && checkedCells.size === 0 && (
               <p className="mt-2 text-[11px] text-[#d02b20]">
-                Please select at least one webhook event
+                {t("Please select at least one webhook event")}
               </p>
             )}
           </div>

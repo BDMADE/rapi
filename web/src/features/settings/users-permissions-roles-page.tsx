@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -169,7 +170,7 @@ function buildUsersPermissionsSections(
   const pluginSections: PermissionAccordionSection[] = [
     {
       key: "plugin::content-type-builder",
-      title: "Content types builder",
+      title: t("Content types builder"),
       subtitle:
         "Define all allowed actions for the plugin::content-type-builder plugin.",
       controllers: [
@@ -211,7 +212,7 @@ function buildUsersPermissionsSections(
     },
     {
       key: "plugin::email",
-      title: "Email",
+      title: t("Email"),
       subtitle: "Define all allowed actions for the plugin::email plugin.",
       controllers: [
         {
@@ -247,7 +248,7 @@ function buildUsersPermissionsSections(
     },
     {
       key: "plugin::upload",
-      title: "Media Library",
+      title: t("Media Library"),
       subtitle: "Define all allowed actions for the plugin::upload plugin.",
       controllers: [
         {
@@ -306,7 +307,7 @@ function buildUsersPermissionsSections(
     },
     {
       key: "plugin::users-permissions",
-      title: "Users-permissions",
+      title: t("Users-permissions"),
       subtitle:
         "Define all allowed actions for the plugin::users-permissions plugin.",
       controllers: [
@@ -527,11 +528,11 @@ export function UsersPermissionsRolesListPage() {
       queryClient.invalidateQueries({ queryKey: ["user-roles"] });
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       setRoleToDelete(null);
-      pushToast({ title: "Role deleted", tone: "success" });
+      pushToast({ title: t("Role deleted"), tone: "success" });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Cannot delete role",
+        title: t("Cannot delete role"),
         description: e.message,
         tone: "error",
       }),
@@ -557,9 +558,9 @@ export function UsersPermissionsRolesListPage() {
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Roles
+              {t("Roles")}
             </h1>
-            <p className="mt-1 text-[14px] text-[#666687]">List of roles</p>
+            <p className="mt-1 text-[14px] text-[#666687]">{t("List of roles")}</p>
           </div>
 
           <div className="flex items-center gap-2 pt-1">
@@ -567,7 +568,7 @@ export function UsersPermissionsRolesListPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-end-users-roles"
               target="_blank"
               rel="noreferrer"
-              aria-label="Users & Permissions roles documentation"
+              aria-label={t("Users & Permissions roles documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -579,7 +580,7 @@ export function UsersPermissionsRolesListPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
-              <span>Add new role</span>
+              <span>{t("Add new role")}</span>
             </button>
           </div>
         </div>
@@ -590,7 +591,7 @@ export function UsersPermissionsRolesListPage() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search roles"
+              aria-label={t("Search roles")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <Search className="h-3.5 w-3.5" />
@@ -603,7 +604,7 @@ export function UsersPermissionsRolesListPage() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search for a role..."
+                placeholder={t("Search for a role...")}
                 className="w-full bg-transparent text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:outline-none"
               />
               <button
@@ -612,7 +613,7 @@ export function UsersPermissionsRolesListPage() {
                   setSearchQuery("");
                   setSearchOpen(false);
                 }}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="ml-1 text-[#666687] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
@@ -625,20 +626,20 @@ export function UsersPermissionsRolesListPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {rolesQuery.isLoading ? (
             <div className="px-6 py-12 text-center text-[13px] text-[#666687]">
-              Loading roles...
+              {t("Loading roles...")}
             </div>
           ) : filteredRoles.length === 0 ? (
             <div className="px-6 py-12 text-center text-[13px] text-[#666687]">
-              No roles found.
+              {t("No roles found.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[240px] px-6 py-4">NAME</th>
-                    <th className="px-6 py-4">DESCRIPTION</th>
-                    <th className="w-[180px] px-6 py-4">USERS</th>
+                    <th className="w-[240px] px-6 py-4">{t("NAME")}</th>
+                    <th className="px-6 py-4">{t("DESCRIPTION")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("USERS")}</th>
                     <th className="w-[100px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -706,7 +707,7 @@ export function UsersPermissionsRolesListPage() {
       <ConfirmDialog
         open={Boolean(roleToDelete)}
         onOpenChange={(open) => !open && setRoleToDelete(null)}
-        title="Confirmation"
+        title={t("Confirmation")}
         description={`Are you sure you want to delete the "${roleToDelete?.name ?? ""}" role?`}
         confirmLabel="Confirm"
         loading={deleteRoleMut.isPending}
@@ -853,7 +854,7 @@ export function UsersPermissionsRoleEditorPage() {
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save role",
+        title: t("Failed to save role"),
         description: e.message,
         tone: "error",
       }),
@@ -877,7 +878,7 @@ export function UsersPermissionsRoleEditorPage() {
             className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
 
           <div className="mt-2 flex items-start justify-between gap-4">
@@ -886,7 +887,7 @@ export function UsersPermissionsRoleEditorPage() {
                 {isCreateMode ? "Create a role" : existingRole?.name ?? "Edit a role"}
               </h1>
               <p className="mt-1 text-[14px] text-[#666687]">
-                Define the rights given to the role
+                {t("Define the rights given to the role")}
               </p>
             </div>
 
@@ -895,7 +896,7 @@ export function UsersPermissionsRoleEditorPage() {
                 href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-end-users-roles"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Users & Permissions roles documentation"
+                aria-label={t("Users & Permissions roles documentation")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -912,7 +913,7 @@ export function UsersPermissionsRoleEditorPage() {
                 ) : (
                   <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                 )}
-                <span>Save</span>
+                <span>{t("Save")}</span>
               </button>
             </div>
           </div>
@@ -923,7 +924,7 @@ export function UsersPermissionsRoleEditorPage() {
           {/* Section 1: Role details */}
           <section>
             <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-              Role details
+              {t("Role details")}
             </h2>
 
             <div className="mt-2 grid grid-cols-1 items-start gap-x-5 gap-y-4 md:grid-cols-2">
@@ -932,7 +933,7 @@ export function UsersPermissionsRoleEditorPage() {
                   htmlFor="up-role-name"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Name<span className="ml-0.5 text-[#d02b20]">*</span>
+                  {t("Name")}<span className="ml-0.5 text-[#d02b20]">*</span>
                 </label>
                 <input
                   id="up-role-name"
@@ -947,7 +948,7 @@ export function UsersPermissionsRoleEditorPage() {
                   )}
                 />
                 {submittedAttempt && !name.trim() && (
-                  <p className="mt-1 text-[11px] text-[#d02b20]">Name is required</p>
+                  <p className="mt-1 text-[11px] text-[#d02b20]">{t("Name is required")}</p>
                 )}
               </div>
 
@@ -956,7 +957,7 @@ export function UsersPermissionsRoleEditorPage() {
                   htmlFor="up-role-description"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Description<span className="ml-0.5 text-[#d02b20]">*</span>
+                  {t("Description")}<span className="ml-0.5 text-[#d02b20]">*</span>
                 </label>
                 <textarea
                   id="up-role-description"
@@ -972,7 +973,7 @@ export function UsersPermissionsRoleEditorPage() {
                 />
                 {submittedAttempt && !description.trim() && (
                   <p className="mt-1 text-[11px] text-[#d02b20]">
-                    Description is required
+                    {t("Description is required")}
                   </p>
                 )}
               </div>
@@ -984,10 +985,10 @@ export function UsersPermissionsRoleEditorPage() {
             {/* Left Column: Permissions Accordion */}
             <div className="bg-white p-6">
               <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-                Permissions
+                {t("Permissions")}
               </h2>
               <p className="mt-0.5 text-[12px] text-[#666687]">
-                Only actions bound by a route are listed below.
+                {t("Only actions bound by a route are listed below.")}
               </p>
 
               <div className="mt-5 space-y-1">
@@ -1079,7 +1080,7 @@ export function UsersPermissionsRoleEditorPage() {
                                       }
                                       className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                     />
-                                    <span>Select all</span>
+                                    <span>{t("Select all")}</span>
                                   </label>
                                 </div>
 
@@ -1143,7 +1144,7 @@ export function UsersPermissionsRoleEditorPage() {
             {/* Right Column: Advanced settings / Bound Route Panel */}
             <div className="border-t border-[#eaeaef] bg-[#eaeaef] px-7 py-6 lg:border-t-0 lg:border-l">
               <h3 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-                Advanced settings
+                {t("Advanced settings")}
               </h3>
 
               {!inspectedAction ? (

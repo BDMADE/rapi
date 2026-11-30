@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
@@ -157,10 +158,10 @@ export function LoginPage() {
         </div>
 
         <h1 className="mt-5 text-center text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-          Welcome back!
+          {t("Welcome back!")}
         </h1>
         <p className="mt-1.5 text-center text-[14px] text-[#666687]">
-          Login to your RAPI account
+          {t("Login to your RAPI account")}
         </p>
 
         {serverError && (
@@ -175,12 +176,12 @@ export function LoginPage() {
               htmlFor="email"
               className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
             >
-              Email<span className="ml-0.5 text-[#d02b20]">*</span>
+              {t("Email")}<span className="ml-0.5 text-[#d02b20]">*</span>
             </label>
             <input
               id="email"
               type="email"
-              placeholder="e.g kai@doe.com"
+              placeholder={t("e.g kai@doe.com")}
               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               {...register("email")}
             />
@@ -194,7 +195,7 @@ export function LoginPage() {
               htmlFor="password"
               className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
             >
-              Password<span className="ml-0.5 text-[#d02b20]">*</span>
+              {t("Password")}<span className="ml-0.5 text-[#d02b20]">*</span>
             </label>
             <div className="relative">
               <input
@@ -228,7 +229,7 @@ export function LoginPage() {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="h-4 w-4 rounded border-[#dcdce4] accent-[#b7410e]"
             />
-            <span>Remember me</span>
+            <span>{t("Remember me")}</span>
           </label>
 
           <button
@@ -255,7 +256,7 @@ export function LoginPage() {
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-[#eaeaef]" />
               <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                OR LOGIN WITH
+                {t("OR LOGIN WITH")}
               </span>
               <div className="h-px flex-1 bg-[#eaeaef]" />
             </div>
@@ -269,11 +270,11 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => handleSsoClick("google")}
-                  aria-label="Login with Google"
+                  aria-label={t("Login with Google")}
                   className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
                   <GoogleLogoIcon />
-                  <span>Google</span>
+                  <span>{t("Google")}</span>
                 </button>
               )}
 
@@ -281,11 +282,11 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => handleSsoClick("github")}
-                  aria-label="Login with GitHub"
+                  aria-label={t("Login with GitHub")}
                   className="flex h-10 items-center justify-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
                   <GitHubLogoIcon />
-                  <span>GitHub</span>
+                  <span>{t("GitHub")}</span>
                 </button>
               )}
             </div>
@@ -295,7 +296,7 @@ export function LoginPage() {
 
       <div className="mt-5 flex items-center gap-4 text-[13px]">
         <Link to="/forgot-password" className="text-[#b7410e] hover:underline">
-          Forgot password?
+          {t("Forgot password?")}
         </Link>
       </div>
     </div>
@@ -326,11 +327,11 @@ export function ForgotPasswordPage() {
       <div className="absolute top-6 right-6">
         <div className="relative">
           <select
-            aria-label="Interface language"
+            aria-label={t("Interface language")}
             defaultValue="en"
             className="h-9 appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-8 pl-3 text-xs font-medium text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] focus:border-[#b7410e] focus:outline-none cursor-pointer"
           >
-            <option value="en">English</option>
+            <option value="en">{t("English")}</option>
           </select>
           <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[10px] text-[#666687]">
             ▾
@@ -347,7 +348,7 @@ export function ForgotPasswordPage() {
             </svg>
           </div>
           <h1 className="mt-5 text-[26px] leading-8 font-bold tracking-[-0.02em] text-[#32324d]">
-            Password Recovery
+            {t("Password Recovery")}
           </h1>
         </div>
 
@@ -366,12 +367,12 @@ export function ForgotPasswordPage() {
         >
           <div>
             <label htmlFor="fp-email" className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-              Email<span className="text-[#d02b20]">*</span>
+              {t("Email")}<span className="text-[#d02b20]">*</span>
             </label>
             <input
               id="fp-email"
               type="email"
-              placeholder="e.g. kai@doe.com"
+              placeholder={t("e.g. kai@doe.com")}
               {...register("email")}
               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
@@ -384,14 +385,14 @@ export function ForgotPasswordPage() {
             type="submit"
             className="flex h-10 w-full items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
           >
-            Send Email
+            {t("Send Email")}
           </button>
         </form>
       </div>
 
       <div className="mt-5 text-[13px]">
         <Link to="/login" className="text-[#b7410e] hover:underline">
-          Ready to sign in?
+          {t("Ready to sign in?")}
         </Link>
       </div>
     </div>
@@ -412,7 +413,7 @@ const onboardingSchema = z
   })
   .refine((d) => d.password === d.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Passwords do not match",
+    message: t("Passwords do not match"),
   });
 
 type OnboardingValues = z.infer<typeof onboardingSchema>;
@@ -458,12 +459,12 @@ export function OnboardingPage() {
       <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-6">
         <div className="mb-4 flex items-center gap-2 text-indigo-700">
           <ShieldCheck className="h-4 w-4" />
-          <span className="text-xs font-semibold">Initial Super Admin Registration</span>
+          <span className="text-xs font-semibold">{t("Initial Super Admin Registration")}</span>
         </div>
 
-        <h1 className="text-base font-semibold text-zinc-900">Create your first administrator</h1>
+        <h1 className="text-base font-semibold text-zinc-900">{t("Create your first administrator")}</h1>
         <p className="mt-1 text-xs text-zinc-600">
-          This account receives the built-in <code className="font-mono">strapi-super-admin</code>{" "}
+          {t("This account receives the built-in")} <code className="font-mono">{t("strapi-super-admin")}</code>{" "}
           role seeded in SQLite.
         </p>
 
@@ -477,29 +478,29 @@ export function OnboardingPage() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="firstname" className="mb-1 block text-xs font-medium text-zinc-700">
-                First name
+                {t("First name")}
               </label>
-              <Input id="firstname" placeholder="Ada" {...register("firstname")} />
+              <Input id="firstname" placeholder={t("Ada")} {...register("firstname")} />
               {errors.firstname && (
                 <p className="mt-1 text-[11px] text-rose-600">{errors.firstname.message}</p>
               )}
             </div>
             <div>
               <label htmlFor="lastname" className="mb-1 block text-xs font-medium text-zinc-700">
-                Last name
+                {t("Last name")}
               </label>
-              <Input id="lastname" placeholder="Lovelace" {...register("lastname")} />
+              <Input id="lastname" placeholder={t("Lovelace")} {...register("lastname")} />
             </div>
           </div>
 
           <div>
             <label htmlFor="ob-email" className="mb-1 block text-xs font-medium text-zinc-700">
-              Email
+              {t("Email")}
             </label>
             <Input
               id="ob-email"
               type="email"
-              placeholder="ada@rapi.local"
+              placeholder={t("ada@rapi.local")}
               {...register("email")}
             />
             {errors.email && (
@@ -513,7 +514,7 @@ export function OnboardingPage() {
                 htmlFor="ob-password"
                 className="mb-1 block text-xs font-medium text-zinc-700"
               >
-                Password
+                {t("Password")}
               </label>
               <Input id="ob-password" type="password" {...register("password")} />
               {errors.password && (
@@ -525,7 +526,7 @@ export function OnboardingPage() {
                 htmlFor="confirmPassword"
                 className="mb-1 block text-xs font-medium text-zinc-700"
               >
-                Confirm password
+                {t("Confirm password")}
               </label>
               <Input id="confirmPassword" type="password" {...register("confirmPassword")} />
               {errors.confirmPassword && (
@@ -541,7 +542,7 @@ export function OnboardingPage() {
 
         <div className="mt-4 text-center text-xs text-zinc-500">
           <Link to="/login" className="hover:text-zinc-900">
-            Already have an account? Sign in
+            {t("Already have an account? Sign in")}
           </Link>
         </div>
       </div>

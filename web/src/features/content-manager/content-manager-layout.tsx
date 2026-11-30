@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -55,7 +56,7 @@ export function ContentManagerLayout() {
         {/* Sidebar Title + Divider */}
         <div className="px-5 pt-5 pb-4">
           <h2 className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
-            Content Manager
+            {t("Content Manager")}
           </h2>
           <div className="mt-4 h-px w-full bg-[#eaeaef]" />
         </div>
@@ -71,15 +72,15 @@ export function ContentManagerLayout() {
               type="text"
               value={sidebarSearch}
               onChange={(e) => setSidebarSearch(e.target.value)}
-              placeholder="Search"
-              aria-label="Search content types"
+              placeholder={t("Search")}
+              aria-label={t("Search content types")}
               className="h-8 w-full rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
             {sidebarSearch && (
               <button
                 type="button"
                 onClick={() => setSidebarSearch("")}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="absolute right-2 rounded p-0.5 text-[#8e8ea9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-3 w-3" />
@@ -94,7 +95,7 @@ export function ContentManagerLayout() {
           <div>
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                Collection Types
+                {t("Collection Types")}
               </span>
               <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[4px] bg-[#eaeaef] px-1.5 text-[11px] font-semibold text-[#666687]">
                 {sidebarSearch ? collectionTypes.length : totalCollectionCount}
@@ -102,7 +103,7 @@ export function ContentManagerLayout() {
             </div>
 
             {collectionTypes.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-[#8e8ea9]">No collection types</p>
+              <p className="px-2 py-1.5 text-xs text-[#8e8ea9]">{t("No collection types")}</p>
             ) : (
               <ul className="space-y-0.5">
                 {collectionTypes.map((ct) => {
@@ -137,7 +138,7 @@ export function ContentManagerLayout() {
           <div>
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                Single Types
+                {t("Single Types")}
               </span>
               <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-[4px] bg-[#eaeaef] px-1.5 text-[11px] font-semibold text-[#666687]">
                 {sidebarSearch ? singleTypes.length : totalSingleCount}
@@ -145,7 +146,7 @@ export function ContentManagerLayout() {
             </div>
 
             {singleTypes.length === 0 ? (
-              <p className="px-2 py-1.5 text-xs text-[#8e8ea9]">No single types</p>
+              <p className="px-2 py-1.5 text-xs text-[#8e8ea9]">{t("No single types")}</p>
             ) : (
               <ul className="space-y-0.5">
                 {singleTypes.map((st) => {

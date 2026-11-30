@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, HelpCircle, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -40,7 +41,7 @@ function StrapiBooleanToggle({
           onClick={onClear}
           className="text-[12px] font-normal text-[#b7410e] hover:underline cursor-pointer"
         >
-          Clear
+          {t("Clear")}
         </button>
       </div>
 
@@ -55,7 +56,7 @@ function StrapiBooleanToggle({
               : "border border-transparent text-[#666687] hover:text-[#32324d]",
           )}
         >
-          FALSE
+          {t("FALSE")}
         </button>
         <button
           type="button"
@@ -67,7 +68,7 @@ function StrapiBooleanToggle({
               : "border border-transparent text-[#666687] hover:text-[#32324d]",
           )}
         >
-          TRUE
+          {t("TRUE")}
         </button>
       </div>
 
@@ -183,7 +184,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
   const roleOptions = useMemo(() => {
     const list = rolesQuery.data ?? [];
     if (list.length === 0) {
-      return [{ value: "urole_authenticated", label: "Authenticated" }];
+      return [{ value: "urole_authenticated", label: t("Authenticated") }];
     }
     return list.map((r) => ({ value: r.id, label: r.name }));
   }, [rolesQuery.data]);
@@ -223,14 +224,14 @@ export function UsersPermissionsAdvancedSettingsPage() {
       queryClient.setQueryData(["up-advanced-settings"], saved);
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       pushToast({
-        title: "Saved",
-        description: "Advanced settings updated.",
+        title: t("Saved"),
+        description: t("Advanced settings updated."),
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save settings",
+        title: t("Failed to save settings"),
         description: e.message,
         tone: "error",
       }),
@@ -242,7 +243,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
         {/* Top Header (Matches Screenshot 1) */}
         <div className="mb-7 flex items-center justify-between gap-4">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Advanced settings
+            {t("Advanced settings")}
           </h1>
 
           <div className="flex items-center gap-2">
@@ -250,7 +251,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-users-permissions-plugin-settings#configuring-advanced-settings"
               target="_blank"
               rel="noreferrer"
-              aria-label="Advanced settings documentation"
+              aria-label={t("Advanced settings documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -272,7 +273,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
               ) : (
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               )}
-              <span>Save</span>
+              <span>{t("Save")}</span>
             </button>
           </div>
         </div>
@@ -280,14 +281,14 @@ export function UsersPermissionsAdvancedSettingsPage() {
         {/* Settings Card (Matches Screenshot 1 pixel-for-pixel) */}
         <section className="rounded-[4px] border border-[#eaeaef] bg-white px-8 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-            Settings
+            {t("Settings")}
           </h2>
 
           <div className="mt-5 space-y-6">
             {/* 1. Default role for authenticated users */}
             <div>
               <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                Default role for authenticated users
+                {t("Default role for authenticated users")}
               </label>
               <DefaultRoleSelect
                 value={defaultRoleId}
@@ -295,13 +296,13 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 onChange={setDefaultRoleId}
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                It will attach the new authenticated user to the selected role.
+                {t("It will attach the new authenticated user to the selected role.")}
               </p>
             </div>
 
             {/* 2. One account per email address */}
             <StrapiBooleanToggle
-              label="One account per email address"
+              label={t("One account per email address")}
               value={uniqueEmail}
               onChange={setUniqueEmail}
               onClear={() => setUniqueEmail(false)}
@@ -310,7 +311,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
 
             {/* 3. Enable sign-ups */}
             <StrapiBooleanToggle
-              label="Enable sign-ups"
+              label={t("Enable sign-ups")}
               value={allowRegister}
               onChange={setAllowRegister}
               onClear={() => setAllowRegister(false)}
@@ -323,24 +324,24 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 htmlFor="up-adv-reset-url"
                 className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
               >
-                Reset password page
+                {t("Reset password page")}
               </label>
               <input
                 id="up-adv-reset-url"
                 type="text"
                 value={resetPasswordUrl}
                 onChange={(e) => setResetPasswordUrl(e.target.value)}
-                placeholder="ex: https://yourfrontend.com/reset-password"
+                placeholder={t("ex: https://yourfrontend.com/reset-password")}
                 className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                URL of your application&apos;s reset password page
+                {t("URL of your application's reset password page")}
               </p>
             </div>
 
             {/* 5. Enable email confirmation */}
             <StrapiBooleanToggle
-              label="Enable email confirmation"
+              label={t("Enable email confirmation")}
               value={emailConfirmation}
               onChange={setEmailConfirmation}
               onClear={() => setEmailConfirmation(false)}
@@ -353,7 +354,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 htmlFor="up-adv-redirect-url"
                 className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
               >
-                Redirection url
+                {t("Redirection url")}
               </label>
               <input
                 id="up-adv-redirect-url"
@@ -361,7 +362,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 disabled={!emailConfirmation}
                 value={redirectionUrl}
                 onChange={(e) => setRedirectionUrl(e.target.value)}
-                placeholder="ex: https://yourfrontend.com/email-confirmation-redirection"
+                placeholder={t("ex: https://yourfrontend.com/email-confirmation-redirection")}
                 className={cn(
                   "h-10 w-full rounded-[4px] border px-4 text-[13px] transition-colors focus:outline-none",
                   !emailConfirmation
@@ -370,7 +371,7 @@ export function UsersPermissionsAdvancedSettingsPage() {
                 )}
               />
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                After you confirmed your email, choose where you will be redirected.
+                {t("After you confirmed your email, choose where you will be redirected.")}
               </p>
             </div>
           </div>

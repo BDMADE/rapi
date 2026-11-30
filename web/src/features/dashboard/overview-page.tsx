@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -31,32 +32,32 @@ interface WidgetDefinition {
 const WIDGET_DEFINITIONS: WidgetDefinition[] = [
   {
     id: "last-edited",
-    title: "Last edited entries",
-    description: "Quickly jump back into your most recently modified collection and single-type entries.",
+    title: t("Last edited entries"),
+    description: t("Quickly jump back into your most recently modified collection and single-type entries."),
     defaultVisible: true,
   },
   {
     id: "last-published",
-    title: "Last published entries",
-    description: "Monitor live content entries most recently published across your content types.",
+    title: t("Last published entries"),
+    description: t("Monitor live content entries most recently published across your content types."),
     defaultVisible: true,
   },
   {
     id: "profile",
-    title: "Profile",
-    description: "View your administrator identity, assigned RBAC roles, and profile shortcut.",
+    title: t("Profile"),
+    description: t("View your administrator identity, assigned RBAC roles, and profile shortcut."),
     defaultVisible: true,
   },
   {
     id: "entries",
     title: "Entries & assets summary",
-    description: "Overview of total content types, documents, media files, and active locales.",
+    description: t("Overview of total content types, documents, media files, and active locales."),
     defaultVisible: true,
   },
   {
     id: "runtime",
     title: "System & runtime status",
-    description: "Live Rust Axum uptime, SQLite WAL status, cache backend, and OpenAPI spec.",
+    description: t("Live Rust Axum uptime, SQLite WAL status, cache backend, and OpenAPI spec."),
     defaultVisible: false,
   },
 ];
@@ -376,7 +377,7 @@ export function OverviewPage() {
   const tasks = [
     {
       id: "schema",
-      label: "Create your schema",
+      label: t("Create your schema"),
       done: hasSchemas,
       cta: "Start",
       to: "/content-type-builder",
@@ -384,7 +385,7 @@ export function OverviewPage() {
     },
     {
       id: "content",
-      label: "Create and publish content",
+      label: t("Create and publish content"),
       done: hasPublishedContent,
       cta: "Start",
       to: "/content-manager",
@@ -392,7 +393,7 @@ export function OverviewPage() {
     },
     {
       id: "token",
-      label: "Copy an API token",
+      label: t("Copy an API token"),
       done: hasApiTokens,
       cta: "Start",
       to: "/settings/api-tokens",
@@ -400,7 +401,7 @@ export function OverviewPage() {
     },
     {
       id: "deploy",
-      label: "Deploy your application to Cloud",
+      label: t("Deploy your application to Cloud"),
       done: deployVisited,
       cta: "Read documentation",
       to: "/openapi.json",
@@ -438,7 +439,7 @@ export function OverviewPage() {
             Hello {displayName}
           </h1>
           <p className="mt-1.5 text-[15px] text-[#666687]">
-            Welcome to your administration panel
+            {t("Welcome to your administration panel")}
           </p>
         </div>
 
@@ -450,7 +451,7 @@ export function OverviewPage() {
               className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#666687] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              Show guided tour
+              {t("Show guided tour")}
             </button>
           )}
           <button
@@ -459,16 +460,16 @@ export function OverviewPage() {
             className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5 text-[#32324d]" strokeWidth={2.3} />
-            <span>Add Widget</span>
+            <span>{t("Add Widget")}</span>
           </button>
         </div>
       </div>
 
       {overviewQuery.isError && (
         <div className="rounded-[4px] border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
-          <p className="font-semibold">Backend API unreachable.</p>
+          <p className="font-semibold">{t("Backend API unreachable.")}</p>
           <p className="mt-0.5 text-amber-900/80">
-            Ensure the RAPI backend server is running so live entries and schema telemetry can load.
+            {t("Ensure the RAPI backend server is running so live entries and schema telemetry can load.")}
           </p>
         </div>
       )}
@@ -481,10 +482,10 @@ export function OverviewPage() {
             <div>
               <WavingHandBadge />
               <h2 className="text-[18px] font-bold tracking-[-0.01em] text-[#32324d]">
-                Discover your application!
+                {t("Discover your application!")}
               </h2>
               <p className="mt-1.5 text-[14px] text-[#666687]">
-                Follow the guided tour to get the most out of RAPI.
+                {t("Follow the guided tour to get the most out of RAPI.")}
               </p>
 
               <div className="mt-6">
@@ -506,14 +507,14 @@ export function OverviewPage() {
                 onClick={() => setTourClosed(true)}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Close guided tour
+                {t("Close guided tour")}
               </button>
             </div>
           </div>
 
           {/* Right column: Your tasks */}
           <div className="p-7 lg:p-8">
-            <h3 className="mb-4 text-[13px] font-bold text-[#32324d]">Your tasks</h3>
+            <h3 className="mb-4 text-[13px] font-bold text-[#32324d]">{t("Your tasks")}</h3>
 
             <div className="divide-y divide-[#eaeaef] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white">
               {tasks.map((task) => (
@@ -578,7 +579,7 @@ export function OverviewPage() {
             <div className="mb-4 flex items-center gap-2">
               <Pencil className="h-3.5 w-3.5 text-[#8e8ea9]" />
               <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                Last edited entries
+                {t("Last edited entries")}
               </h2>
             </div>
 
@@ -590,7 +591,7 @@ export function OverviewPage() {
               </div>
             ) : lastEditedEntries.length === 0 ? (
               <div className="flex-1 rounded-[4px] border border-transparent">
-                <EmptyEntriesIllustration message="No edited entries" />
+                <EmptyEntriesIllustration message={t("No edited entries")} />
               </div>
             ) : (
               <div className="divide-y divide-[#eaeaef] overflow-hidden rounded-[4px] border border-[#eaeaef]">
@@ -613,15 +614,15 @@ export function OverviewPage() {
                         <span className="text-[#8e8ea9]">-</span>
                       ) : entry.status === "published" ? (
                         <span className="inline-flex items-center rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-2 py-0.5 text-[11px] font-semibold text-[#2f6846]">
-                          Published
+                          {t("Published")}
                         </span>
                       ) : entry.status === "modified" ? (
                         <span className="inline-flex items-center rounded-[4px] border border-[#f5c0b8] bg-[#fdf4dc] px-2 py-0.5 text-[11px] font-semibold text-[#be5d01]">
-                          Modified
+                          {t("Modified")}
                         </span>
                       ) : (
                         <span className="inline-flex items-center rounded-[4px] border border-[#bae0ff] bg-[#eaf5ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#0c75af]">
-                          Draft
+                          {t("Draft")}
                         </span>
                       )}
                     </div>
@@ -651,7 +652,7 @@ export function OverviewPage() {
             <div className="mb-4 flex items-center gap-2">
               <CheckCircle2 className="h-3.5 w-3.5 text-[#8e8ea9]" />
               <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                Last published entries
+                {t("Last published entries")}
               </h2>
             </div>
 
@@ -663,7 +664,7 @@ export function OverviewPage() {
               </div>
             ) : lastPublishedEntries.length === 0 ? (
               <div className="flex flex-1 items-center justify-center">
-                <EmptyEntriesIllustration message="No published entries" />
+                <EmptyEntriesIllustration message={t("No published entries")} />
               </div>
             ) : (
               <div className="divide-y divide-[#eaeaef] overflow-hidden rounded-[4px] border border-[#eaeaef]">
@@ -683,7 +684,7 @@ export function OverviewPage() {
 
                     <div>
                       <span className="inline-flex items-center rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-2 py-0.5 text-[11px] font-semibold text-[#2f6846]">
-                        Published
+                        {t("Published")}
                       </span>
                     </div>
 
@@ -713,32 +714,32 @@ export function OverviewPage() {
               <div className="flex items-center gap-2">
                 <User className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                  Profile
+                  {t("Profile")}
                 </h2>
               </div>
               <Link
                 to="/account"
                 className="text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
               >
-                Profile settings
+                {t("Profile settings")}
               </Link>
             </div>
 
             <div className="divide-y divide-[#eaeaef] overflow-hidden rounded-[4px] border border-[#eaeaef]">
               <div className="flex items-center justify-between px-4 py-3 text-[13px]">
-                <span className="text-[#666687]">Name</span>
+                <span className="text-[#666687]">{t("Name")}</span>
                 <span className="font-medium text-[#32324d]">{fullName}</span>
               </div>
               <div className="flex items-center justify-between px-4 py-3 text-[13px]">
-                <span className="text-[#666687]">Email</span>
+                <span className="text-[#666687]">{t("Email")}</span>
                 <span className="font-mono text-xs text-[#32324d]">{user?.email ?? "—"}</span>
               </div>
               <div className="flex items-center justify-between px-4 py-3 text-[13px]">
-                <span className="text-[#666687]">Roles</span>
+                <span className="text-[#666687]">{t("Roles")}</span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {user?.isSuperAdmin ? (
                     <span className="inline-flex items-center rounded-[4px] bg-[#fdf2ed] px-2 py-0.5 text-[11px] font-semibold text-[#b7410e]">
-                      Super Admin
+                      {t("Super Admin")}
                     </span>
                   ) : user?.roles && user.roles.length > 0 ? (
                     user.roles.map((r) => (
@@ -751,7 +752,7 @@ export function OverviewPage() {
                     ))
                   ) : (
                     <span className="inline-flex items-center rounded-[4px] bg-[#f6f6f9] px-2 py-0.5 text-[11px] font-medium text-[#666687]">
-                      Editor
+                      {t("Editor")}
                     </span>
                   )}
                 </div>
@@ -767,14 +768,14 @@ export function OverviewPage() {
               <div className="flex items-center gap-2">
                 <Layers className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                  Entries
+                  {t("Entries")}
                 </h2>
               </div>
               <Link
                 to="/content-manager"
                 className="text-[13px] font-medium text-[#b7410e] hover:text-[#9a350a] hover:underline"
               >
-                Open Content Manager
+                {t("Open Content Manager")}
               </Link>
             </div>
 
@@ -786,7 +787,7 @@ export function OverviewPage() {
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.documents ?? 0}
                 </div>
-                <div className="mt-1 text-xs text-[#666687]">Documents</div>
+                <div className="mt-1 text-xs text-[#666687]">{t("Documents")}</div>
               </Link>
 
               <Link
@@ -796,7 +797,7 @@ export function OverviewPage() {
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.contentTypes ?? contentTypes.length}
                 </div>
-                <div className="mt-1 text-xs text-[#666687]">Content-Types</div>
+                <div className="mt-1 text-xs text-[#666687]">{t("Content-Types")}</div>
               </Link>
 
               <Link
@@ -806,7 +807,7 @@ export function OverviewPage() {
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.mediaFiles ?? 0}
                 </div>
-                <div className="mt-1 text-xs text-[#666687]">Media assets</div>
+                <div className="mt-1 text-xs text-[#666687]">{t("Media assets")}</div>
               </Link>
 
               <Link
@@ -816,7 +817,7 @@ export function OverviewPage() {
                 <div className="tabular text-xl font-bold text-[#32324d]">
                   {stats?.locales ?? 1}
                 </div>
-                <div className="mt-1 text-xs text-[#666687]">Locales</div>
+                <div className="mt-1 text-xs text-[#666687]">{t("Locales")}</div>
               </Link>
             </div>
           </section>
@@ -829,7 +830,7 @@ export function OverviewPage() {
               <div className="flex items-center gap-2">
                 <Server className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                  Runtime telemetry
+                  {t("Runtime telemetry")}
                 </h2>
               </div>
               <a
@@ -845,25 +846,25 @@ export function OverviewPage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-4 text-xs">
               <div className="rounded-[4px] border border-[#eaeaef] px-4 py-3">
-                <div className="text-[#666687]">Database</div>
+                <div className="text-[#666687]">{t("Database")}</div>
                 <div className="mt-1 font-semibold text-[#32324d]">
                   SQLite ({overviewQuery.data?.sqliteJournalMode ?? "WAL"})
                 </div>
               </div>
               <div className="rounded-[4px] border border-[#eaeaef] px-4 py-3">
-                <div className="text-[#666687]">Cache store</div>
+                <div className="text-[#666687]">{t("Cache store")}</div>
                 <div className="mt-1 font-semibold text-[#32324d]">
                   {overviewQuery.data?.cacheBackend === "redis" ? "Redis" : "Moka In-Memory"}
                 </div>
               </div>
               <div className="rounded-[4px] border border-[#eaeaef] px-4 py-3">
-                <div className="text-[#666687]">Queue worker</div>
+                <div className="text-[#666687]">{t("Queue worker")}</div>
                 <div className="mt-1 font-semibold text-[#32324d]">
                   {stats?.pendingJobs ?? 0} pending ({overviewQuery.data?.queueBackend ?? "local"})
                 </div>
               </div>
               <div className="rounded-[4px] border border-[#eaeaef] px-4 py-3">
-                <div className="text-[#666687]">Process uptime</div>
+                <div className="text-[#666687]">{t("Process uptime")}</div>
                 <div className="mt-1 font-mono font-semibold text-[#32324d]">
                   {overviewQuery.data ? formatUptime(overviewQuery.data.uptimeSeconds) : "—"}
                 </div>
@@ -876,8 +877,8 @@ export function OverviewPage() {
       {/* Add / Customize Widgets Modal */}
       <Dialog open={widgetModalOpen} onOpenChange={setWidgetModalOpen}>
         <DialogContent
-          title="Customize Home Widgets"
-          description="Choose which widgets appear on your administration home page."
+          title={t("Customize Home Widgets")}
+          description={t("Choose which widgets appear on your administration home page.")}
           className="max-w-lg"
         >
           <div className="divide-y divide-[#eaeaef] rounded-[4px] border border-[#eaeaef]">
@@ -917,14 +918,14 @@ export function OverviewPage() {
               }
               className="text-xs font-medium text-[#666687] hover:text-[#32324d] cursor-pointer"
             >
-              Reset to default
+              {t("Reset to default")}
             </button>
             <button
               type="button"
               onClick={() => setWidgetModalOpen(false)}
               className="inline-flex h-8 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
             >
-              Done
+              {t("Done")}
             </button>
           </div>
         </DialogContent>

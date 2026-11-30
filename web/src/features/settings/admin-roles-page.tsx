@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -85,19 +86,19 @@ export const CONTENT_PERM_COLUMNS: {
 }[] = [
   {
     col: "create",
-    label: "CREATE",
+    label: t("CREATE"),
     action: "plugin::content-manager.explorer.create",
     supportsFields: true,
   },
   {
     col: "read",
-    label: "READ",
+    label: t("READ"),
     action: "plugin::content-manager.explorer.read",
     supportsFields: true,
   },
   {
     col: "update",
-    label: "UPDATE",
+    label: t("UPDATE"),
     action: "plugin::content-manager.explorer.update",
     supportsFields: true,
   },
@@ -109,7 +110,7 @@ export const CONTENT_PERM_COLUMNS: {
   },
   {
     col: "publish",
-    label: "PUBLISH",
+    label: t("PUBLISH"),
     action: "plugin::content-manager.explorer.publish",
     supportsFields: false,
   },
@@ -136,7 +137,7 @@ export interface RolePermissionAccordionDef {
 export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
   {
     key: "plugin::content-manager",
-    title: "Content manager",
+    title: t("Content manager"),
     subtitle: "Permissions settings for the content-manager plugin",
     sections: [
       {
@@ -144,7 +145,7 @@ export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "plugin::content-manager.single-types.configure-view",
-            label: "Configure view",
+            label: t("Configure view"),
           },
         ],
       },
@@ -153,7 +154,7 @@ export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "plugin::content-manager.collection-types.configure-view",
-            label: "Configure view",
+            label: t("Configure view"),
           },
         ],
       },
@@ -162,7 +163,7 @@ export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "plugin::content-manager.components.configure-layout",
-            label: "Configure Layout",
+            label: t("Configure Layout"),
           },
         ],
       },
@@ -170,74 +171,74 @@ export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
   },
   {
     key: "plugin::content-type-builder",
-    title: "Content type builder",
+    title: t("Content type builder"),
     subtitle: "Permissions settings for the content-type-builder plugin",
     sections: [
       {
         heading: "GENERAL",
-        actions: [{ action: "plugin::content-type-builder.read", label: "Read" }],
+        actions: [{ action: "plugin::content-type-builder.read", label: t("Read") }],
       },
     ],
   },
   {
     key: "plugin::upload",
-    title: "Media Library",
+    title: t("Media Library"),
     subtitle: "Permissions settings for the upload plugin",
     sections: [
       {
         heading: "GENERAL",
         actions: [
-          { action: "plugin::upload.read", label: "Access the Media Library" },
-          { action: "plugin::upload.configure-view", label: "Configure view" },
+          { action: "plugin::upload.read", label: t("Access the Media Library") },
+          { action: "plugin::upload.configure-view", label: t("Configure view") },
         ],
       },
       {
         heading: "ASSETS",
         actions: [
-          { action: "plugin::upload.assets.create", label: "Create (upload)" },
+          { action: "plugin::upload.assets.create", label: t("Create (upload)") },
           {
             action: "plugin::upload.assets.update",
-            label: "Update (crop, details, replace) + delete",
+            label: t("Update (crop, details, replace) + delete"),
           },
-          { action: "plugin::upload.assets.download", label: "Download" },
-          { action: "plugin::upload.assets.copy-link", label: "Copy link" },
+          { action: "plugin::upload.assets.download", label: t("Download") },
+          { action: "plugin::upload.assets.copy-link", label: t("Copy link") },
         ],
       },
     ],
   },
   {
     key: "plugin::users-permissions",
-    title: "Users permissions",
+    title: t("Users permissions"),
     subtitle: "Permissions settings for the users-permissions plugin",
     sections: [
       {
         heading: "ROLES",
         actions: [
-          { action: "plugin::users-permissions.roles.create", label: "Create" },
-          { action: "plugin::users-permissions.roles.read", label: "Read" },
-          { action: "plugin::users-permissions.roles.update", label: "Update" },
-          { action: "plugin::users-permissions.roles.delete", label: "Delete" },
+          { action: "plugin::users-permissions.roles.create", label: t("Create") },
+          { action: "plugin::users-permissions.roles.read", label: t("Read") },
+          { action: "plugin::users-permissions.roles.update", label: t("Update") },
+          { action: "plugin::users-permissions.roles.delete", label: t("Delete") },
         ],
       },
       {
         heading: "PROVIDERS",
         actions: [
-          { action: "plugin::users-permissions.providers.read", label: "Read" },
-          { action: "plugin::users-permissions.providers.update", label: "Edit" },
+          { action: "plugin::users-permissions.providers.read", label: t("Read") },
+          { action: "plugin::users-permissions.providers.update", label: t("Edit") },
         ],
       },
       {
         heading: "EMAILTEMPLATES",
         actions: [
-          { action: "plugin::users-permissions.email-templates.read", label: "Read" },
-          { action: "plugin::users-permissions.email-templates.update", label: "Edit" },
+          { action: "plugin::users-permissions.email-templates.read", label: t("Read") },
+          { action: "plugin::users-permissions.email-templates.update", label: t("Edit") },
         ],
       },
       {
         heading: "ADVANCEDSETTINGS",
         actions: [
-          { action: "plugin::users-permissions.advanced-settings.read", label: "Read" },
-          { action: "plugin::users-permissions.advanced-settings.update", label: "Edit" },
+          { action: "plugin::users-permissions.advanced-settings.read", label: t("Read") },
+          { action: "plugin::users-permissions.advanced-settings.update", label: t("Edit") },
         ],
       },
     ],
@@ -248,7 +249,7 @@ export const PLUGINS_ACCORDIONS: RolePermissionAccordionDef[] = [
 export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
   {
     key: "settings::email",
-    title: "Email",
+    title: t("Email"),
     subtitle: "Permissions settings for the email settings",
     sections: [
       {
@@ -256,7 +257,7 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "plugin::email.settings.read",
-            label: "Access the Email Settings page",
+            label: t("Access the Email Settings page"),
           },
         ],
       },
@@ -264,7 +265,7 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
   },
   {
     key: "settings::media-library",
-    title: "Media library",
+    title: t("Media library"),
     subtitle: "Permissions settings for the media library settings",
     sections: [
       {
@@ -272,7 +273,7 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "plugin::upload.settings.read",
-            label: "Access the Media Library settings page",
+            label: t("Access the Media Library settings page"),
           },
         ],
       },
@@ -280,77 +281,77 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
   },
   {
     key: "settings::i18n",
-    title: "Internationalization",
+    title: t("Internationalization"),
     subtitle: "Permissions settings for the internationalization settings",
     sections: [
       {
         heading: "LOCALES",
         actions: [
-          { action: "plugin::i18n.locale.create", label: "Create" },
-          { action: "plugin::i18n.locale.read", label: "Read" },
-          { action: "plugin::i18n.locale.update", label: "Update" },
-          { action: "plugin::i18n.locale.delete", label: "Delete" },
+          { action: "plugin::i18n.locale.create", label: t("Create") },
+          { action: "plugin::i18n.locale.read", label: t("Read") },
+          { action: "plugin::i18n.locale.update", label: t("Update") },
+          { action: "plugin::i18n.locale.delete", label: t("Delete") },
         ],
       },
     ],
   },
   {
     key: "settings::marketplace",
-    title: "Plugins and marketplace",
+    title: t("Plugins and marketplace"),
     subtitle: "Permissions settings for the plugins and marketplace settings",
     sections: [
       {
         heading: "MARKETPLACE",
         actions: [
-          { action: "admin::marketplace.read", label: "Access the marketplace" },
+          { action: "admin::marketplace.read", label: t("Access the marketplace") },
         ],
       },
     ],
   },
   {
     key: "settings::webhooks",
-    title: "Webhooks",
+    title: t("Webhooks"),
     subtitle: "Permissions settings for the webhooks settings",
     sections: [
       {
         heading: "GENERAL",
         actions: [
-          { action: "admin::webhooks.create", label: "Create" },
-          { action: "admin::webhooks.read", label: "Read" },
-          { action: "admin::webhooks.update", label: "Update" },
-          { action: "admin::webhooks.delete", label: "Delete" },
+          { action: "admin::webhooks.create", label: t("Create") },
+          { action: "admin::webhooks.read", label: t("Read") },
+          { action: "admin::webhooks.update", label: t("Update") },
+          { action: "admin::webhooks.delete", label: t("Delete") },
         ],
       },
     ],
   },
   {
     key: "settings::users-roles",
-    title: "Users and roles",
+    title: t("Users and roles"),
     subtitle: "Permissions settings for the users and roles settings",
     sections: [
       {
         heading: "USERS",
         actions: [
-          { action: "admin::users.create", label: "Create (invite)" },
-          { action: "admin::users.read", label: "Read" },
-          { action: "admin::users.update", label: "Update" },
-          { action: "admin::users.delete", label: "Delete" },
+          { action: "admin::users.create", label: t("Create (invite)") },
+          { action: "admin::users.read", label: t("Read") },
+          { action: "admin::users.update", label: t("Update") },
+          { action: "admin::users.delete", label: t("Delete") },
         ],
       },
       {
         heading: "ROLES",
         actions: [
-          { action: "admin::roles.create", label: "Create" },
-          { action: "admin::roles.read", label: "Read" },
-          { action: "admin::roles.update", label: "Update" },
-          { action: "admin::roles.delete", label: "Delete" },
+          { action: "admin::roles.create", label: t("Create") },
+          { action: "admin::roles.read", label: t("Read") },
+          { action: "admin::roles.update", label: t("Update") },
+          { action: "admin::roles.delete", label: t("Delete") },
         ],
       },
     ],
   },
   {
     key: "settings::api-tokens",
-    title: "Api tokens",
+    title: t("Api tokens"),
     subtitle: "Permissions settings for the api tokens settings",
     sections: [
       {
@@ -358,25 +359,25 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "admin::api-tokens.access",
-            label: "Access the API tokens settings page",
+            label: t("Access the API tokens settings page"),
           },
         ],
       },
       {
         heading: "GENERAL",
         actions: [
-          { action: "admin::api-tokens.create", label: "Create (generate)" },
-          { action: "admin::api-tokens.read", label: "Read" },
-          { action: "admin::api-tokens.update", label: "Update" },
-          { action: "admin::api-tokens.regenerate", label: "Regenerate" },
-          { action: "admin::api-tokens.delete", label: "Delete (revoke)" },
+          { action: "admin::api-tokens.create", label: t("Create (generate)") },
+          { action: "admin::api-tokens.read", label: t("Read") },
+          { action: "admin::api-tokens.update", label: t("Update") },
+          { action: "admin::api-tokens.regenerate", label: t("Regenerate") },
+          { action: "admin::api-tokens.delete", label: t("Delete (revoke)") },
         ],
       },
     ],
   },
   {
     key: "settings::admin-tokens",
-    title: "Admin tokens",
+    title: t("Admin tokens"),
     subtitle: "Permissions settings for the admin tokens settings",
     sections: [
       {
@@ -384,39 +385,39 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "admin::transfer.tokens.access",
-            label: "Access the Admin tokens settings page",
+            label: t("Access the Admin tokens settings page"),
           },
         ],
       },
       {
         heading: "GENERAL",
         actions: [
-          { action: "admin::transfer.tokens.create", label: "Create (generate)" },
-          { action: "admin::transfer.tokens.read", label: "Read" },
-          { action: "admin::transfer.tokens.update", label: "Update" },
-          { action: "admin::transfer.tokens.regenerate", label: "Regenerate" },
-          { action: "admin::transfer.tokens.delete", label: "Delete (revoke)" },
+          { action: "admin::transfer.tokens.create", label: t("Create (generate)") },
+          { action: "admin::transfer.tokens.read", label: t("Read") },
+          { action: "admin::transfer.tokens.update", label: t("Update") },
+          { action: "admin::transfer.tokens.regenerate", label: t("Regenerate") },
+          { action: "admin::transfer.tokens.delete", label: t("Delete (revoke)") },
         ],
       },
     ],
   },
   {
     key: "settings::project",
-    title: "Project",
+    title: t("Project"),
     subtitle: "Permissions settings for the project settings",
     sections: [
       {
         heading: "PROJECT SETTINGS",
         actions: [
-          { action: "admin::project-settings.read", label: "Read project settings" },
-          { action: "admin::project-settings.update", label: "Update project settings" },
+          { action: "admin::project-settings.read", label: t("Read project settings") },
+          { action: "admin::project-settings.update", label: t("Update project settings") },
         ],
       },
     ],
   },
   {
     key: "settings::debug-support",
-    title: "Debug and support",
+    title: t("Debug and support"),
     subtitle: "Permissions settings for the debug and support settings",
     sections: [
       {
@@ -424,7 +425,7 @@ export const SETTINGS_ACCORDIONS: RolePermissionAccordionDef[] = [
         actions: [
           {
             action: "admin::project-settings.diagnostic",
-            label: "Generate diagnostic snapshot",
+            label: t("Generate diagnostic snapshot"),
           },
         ],
       },
@@ -442,8 +443,8 @@ interface ConditionsModalTarget {
 }
 
 const BUILTIN_ROLE_CONDITIONS = [
-  { id: "admin::is-creator", label: "Is creator" },
-  { id: "admin::has-same-role-as-creator", label: "Has same role as creator" },
+  { id: "admin::is-creator", label: t("Is creator") },
+  { id: "admin::has-same-role-as-creator", label: t("Has same role as creator") },
 ] as const;
 
 export function humanizeSubHeading(raw: string): string {
@@ -524,7 +525,7 @@ function ConditionTreeSelect({
               onCheckedChange={(v) => toggleAllDefault(Boolean(v))}
               className="h-[18px] w-[18px] border-[#c0c0cf] bg-white data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
             />
-            <span>Default</span>
+            <span>{t("Default")}</span>
           </label>
 
           {/* Indented Child Condition Checkboxes */}
@@ -588,10 +589,10 @@ export function AdminRolesListPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
       setPendingDeleteRole(null);
-      pushToast({ title: "Role deleted", tone: "success" });
+      pushToast({ title: t("Role deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Cannot delete role", description: e.message, tone: "error" }),
+      pushToast({ title: t("Cannot delete role"), description: e.message, tone: "error" }),
   });
 
   return (
@@ -601,9 +602,9 @@ export function AdminRolesListPage() {
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Roles
+              {t("Roles")}
             </h1>
-            <p className="mt-1 text-[14px] text-[#666687]">List of roles</p>
+            <p className="mt-1 text-[14px] text-[#666687]">{t("List of roles")}</p>
           </div>
 
           <div className="flex items-center gap-2 pt-1">
@@ -611,7 +612,7 @@ export function AdminRolesListPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-administrator-roles"
               target="_blank"
               rel="noreferrer"
-              aria-label="Administrator roles documentation"
+              aria-label={t("Administrator roles documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -623,7 +624,7 @@ export function AdminRolesListPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
-              <span>Add new role</span>
+              <span>{t("Add new role")}</span>
             </button>
           </div>
         </div>
@@ -634,7 +635,7 @@ export function AdminRolesListPage() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search roles"
+              aria-label={t("Search roles")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <Search className="h-4 w-4" />
@@ -647,7 +648,7 @@ export function AdminRolesListPage() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search roles..."
+                placeholder={t("Search roles...")}
                 className="w-full bg-transparent text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:outline-none"
               />
               <button
@@ -668,16 +669,16 @@ export function AdminRolesListPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {rolesQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading roles...
+              {t("Loading roles...")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[210px] px-6 py-4">NAME</th>
-                    <th className="px-6 py-4">DESCRIPTION</th>
-                    <th className="w-[180px] px-6 py-4">USERS</th>
+                    <th className="w-[210px] px-6 py-4">{t("NAME")}</th>
+                    <th className="px-6 py-4">{t("DESCRIPTION")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("USERS")}</th>
                     <th className="w-[140px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -704,7 +705,7 @@ export function AdminRolesListPage() {
                           onClick={(e) => e.stopPropagation()}
                         >
                           <div className="inline-flex items-center justify-end gap-1.5">
-                            <Tooltip content="Duplicate role">
+                            <Tooltip content={t("Duplicate role")}>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -719,7 +720,7 @@ export function AdminRolesListPage() {
                               </button>
                             </Tooltip>
 
-                            <Tooltip content="Edit role">
+                            <Tooltip content={t("Edit role")}>
                               <button
                                 type="button"
                                 onClick={() => navigate(`/settings/roles/${role.id}`)}
@@ -771,7 +772,7 @@ export function AdminRolesListPage() {
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#f4cab6] text-[#b7410e]">
               <Plus className="h-3 w-3" strokeWidth={2.6} />
             </span>
-            <span>Add new role</span>
+            <span>{t("Add new role")}</span>
           </button>
         </div>
       </div>
@@ -783,7 +784,7 @@ export function AdminRolesListPage() {
           if (!open && !deleteRoleMut.isPending) setPendingDeleteRole(null);
         }}
         title={pendingDeleteRole ? `Delete ${pendingDeleteRole.name}?` : "Delete role?"}
-        description="Are you sure you want to delete this role?"
+        description={t("Are you sure you want to delete this role?")}
         loading={deleteRoleMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteRole) return;
@@ -822,7 +823,7 @@ export function AdminRoleEditorPage() {
 
   // Content-type permissions:
   //   Key `${schemaUid}::${col}` -> enabled
-  //   Field map `${schemaUid}::${col}` -> Set<fieldName> (when empty/absent, applies to all fields)
+  //   Field map `${schemaUid}::${col}` -> {t("Set")}<fieldName> (when empty/absent, applies to all fields)
   const [checkedContentCells, setCheckedContentCells] = useState<Set<string>>(new Set());
   const [fieldGrantsByCell, setFieldGrantsByCell] = useState<Record<string, string[]>>({});
   const [expandedSchemaUid, setExpandedSchemaUid] = useState<string | null>(null);
@@ -1041,7 +1042,7 @@ export function AdminRoleEditorPage() {
       setCheckedContentCells(new Set(parsed.contentCells));
       setFieldGrantsByCell(parsed.fieldGrants);
       setCheckedGeneralActions(new Set(parsed.generalActions));
-      pushToast({ title: "Reset unsaved changes", tone: "default" });
+      pushToast({ title: t("Reset unsaved changes"), tone: "default" });
     } catch {
       // ignore
     }
@@ -1169,14 +1170,14 @@ export function AdminRoleEditorPage() {
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not save role", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not save role"), description: e.message, tone: "error" }),
   });
 
   const handleSave = () => {
     if (isSuperAdminEdit) return;
     setSubmittedAttempt(true);
     if (!name.trim()) {
-      pushToast({ title: "Role name is required", tone: "error" });
+      pushToast({ title: t("Role name is required"), tone: "error" });
       return;
     }
     saveRoleMut.mutate();
@@ -1324,7 +1325,7 @@ export function AdminRoleEditorPage() {
                         )}
                       >
                         <Settings className="h-3.5 w-3.5 text-[#32324d]" />
-                        <span>Settings</span>
+                        <span>{t("Settings")}</span>
                       </button>
                     </div>
                   </div>
@@ -1488,7 +1489,7 @@ export function AdminRoleEditorPage() {
                             }}
                             className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                           />
-                          <span>Select all</span>
+                          <span>{t("Select all")}</span>
                         </label>
                       </div>
 
@@ -1545,7 +1546,7 @@ export function AdminRoleEditorPage() {
                           className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                         >
                           <Settings className="h-3.5 w-3.5 text-[#32324d]" />
-                          <span>Settings</span>
+                          <span>{t("Settings")}</span>
                         </button>
                       </div>
                     </div>
@@ -1570,7 +1571,7 @@ export function AdminRoleEditorPage() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
 
             <div>
@@ -1578,7 +1579,7 @@ export function AdminRoleEditorPage() {
                 {pageTitle}
               </div>
               <div className="text-[11px] leading-4 text-[#666687]">
-                Define the rights given to the role
+                {t("Define the rights given to the role")}
               </div>
             </div>
           </div>
@@ -1588,7 +1589,7 @@ export function AdminRoleEditorPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-administrator-roles"
               target="_blank"
               rel="noreferrer"
-              aria-label="Administrator roles documentation"
+              aria-label={t("Administrator roles documentation")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -1600,7 +1601,7 @@ export function AdminRoleEditorPage() {
               onClick={handleReset}
               className="inline-flex h-8 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer"
             >
-              Reset
+              {t("Reset")}
             </button>
 
             <button
@@ -1625,7 +1626,7 @@ export function AdminRoleEditorPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
 
           <div className="mt-2 flex items-start justify-between gap-4">
@@ -1634,7 +1635,7 @@ export function AdminRoleEditorPage() {
                 {pageTitle}
               </h1>
               <p className="mt-1 text-[14px] text-[#666687]">
-                Define the rights given to the role
+                {t("Define the rights given to the role")}
               </p>
             </div>
 
@@ -1643,7 +1644,7 @@ export function AdminRoleEditorPage() {
                 href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-administrator-roles"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Administrator roles documentation"
+                aria-label={t("Administrator roles documentation")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -1655,7 +1656,7 @@ export function AdminRoleEditorPage() {
                 onClick={handleReset}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-4 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer"
               >
-                Reset
+                {t("Reset")}
               </button>
 
               <button
@@ -1678,8 +1679,8 @@ export function AdminRoleEditorPage() {
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Details</h2>
-                <p className="text-[12px] text-[#666687]">Name and description of the role</p>
+                <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Details")}</h2>
+                <p className="text-[12px] text-[#666687]">{t("Name and description of the role")}</p>
               </div>
 
               <div className="inline-flex h-9 items-center rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e]">
@@ -1691,7 +1692,7 @@ export function AdminRoleEditorPage() {
               {/* Name* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Name<span className="text-[#d02b20]">*</span>
+                  {t("Name")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1705,14 +1706,14 @@ export function AdminRoleEditorPage() {
                   )}
                 />
                 {submittedAttempt && !name.trim() && (
-                  <p className="mt-1 text-[11px] text-[#d02b20]">Name is required</p>
+                  <p className="mt-1 text-[11px] text-[#d02b20]">{t("Name is required")}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Description
+                  {t("Description")}
                 </label>
                 <textarea
                   rows={3}
@@ -1736,10 +1737,10 @@ export function AdminRoleEditorPage() {
             <div className="grid grid-cols-2 divide-x divide-[#eaeaef] border-b border-[#eaeaef] sm:grid-cols-4">
               {(
                 [
-                  { id: "collectionTypes", label: "Collection Types" },
-                  { id: "singleTypes", label: "Single Types" },
-                  { id: "plugins", label: "Plugins" },
-                  { id: "settings", label: "Settings" },
+                  { id: "collectionTypes", label: t("Collection Types") },
+                  { id: "singleTypes", label: t("Single Types") },
+                  { id: "plugins", label: t("Plugins") },
+                  { id: "settings", label: t("Settings") },
                 ] as const
               ).map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -1802,7 +1803,7 @@ export function AdminRoleEditorPage() {
             <button
               type="button"
               onClick={() => setConditionsModalTarget(null)}
-              aria-label="Close conditions modal"
+              aria-label={t("Close conditions modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -1823,9 +1824,9 @@ export function AdminRoleEditorPage() {
                   className="flex flex-col gap-3 rounded-[4px] bg-[#f6f6f9] px-7 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
                 >
                   <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.05em]">
-                    <span className="text-[#32324d]">CAN</span>
+                    <span className="text-[#32324d]">{t("CAN")}</span>
                     <span className="text-[#b7410e]">{act.label.toUpperCase()}</span>
-                    <span className="text-[#32324d]">WHEN</span>
+                    <span className="text-[#32324d]">{t("WHEN")}</span>
                   </div>
 
                   <ConditionTreeSelect
@@ -1850,7 +1851,7 @@ export function AdminRoleEditorPage() {
               onClick={() => setConditionsModalTarget(null)}
               className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
-              Cancel
+              {t("Cancel")}
             </button>
 
             <button
@@ -1865,7 +1866,7 @@ export function AdminRoleEditorPage() {
               }}
               className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] disabled:opacity-50 cursor-pointer"
             >
-              Apply
+              {t("Apply")}
             </button>
           </div>
         </DialogContent>

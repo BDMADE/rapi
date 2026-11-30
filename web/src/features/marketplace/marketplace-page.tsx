@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import {
   Blocks,
   Compass,
@@ -16,7 +17,7 @@ import { Button } from "@/components/ui/button";
 const BUILTIN_PLUGINS = [
   {
     name: "Content-Type Builder",
-    description: "Model Collection Types, Single Types, and reusable Components with live SQLite DDL.",
+    description: t("Model Collection Types, Single Types, and reusable Components with live SQLite DDL."),
     category: "Core",
     status: "Installed",
     icon: Blocks,
@@ -32,7 +33,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     name: "Users & Permissions",
-    description: "End-user JWT authentication, Public/Authenticated roles, and granular RBAC.",
+    description: t("End-user JWT authentication, Public/Authenticated roles, and granular RBAC."),
     category: "Plugin",
     status: "Installed",
     icon: ShieldCheck,
@@ -40,7 +41,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     name: "Email Delivery",
-    description: "Transactional email templates, SMTP delivery transport, and outbox inspection.",
+    description: t("Transactional email templates, SMTP delivery transport, and outbox inspection."),
     category: "Provider",
     status: "Installed",
     icon: Mail,
@@ -48,7 +49,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     name: "Webhooks & Event Bus",
-    description: "HMAC-SHA256 signed webhook deliveries on entry and media lifecycle events.",
+    description: t("HMAC-SHA256 signed webhook deliveries on entry and media lifecycle events."),
     category: "Integration",
     status: "Installed",
     icon: Webhook,
@@ -56,7 +57,7 @@ const BUILTIN_PLUGINS = [
   },
   {
     name: "API & Transfer Tokens",
-    description: "Scoped read-only, full-access, and custom permission API keys.",
+    description: t("Scoped read-only, full-access, and custom permission API keys."),
     category: "Security",
     status: "Installed",
     icon: KeyRound,
@@ -69,14 +70,14 @@ export function MarketplacePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#32324d]">Marketplace</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#32324d]">{t("Marketplace")}</h1>
           <p className="mt-1 text-xs text-[#666687]">
-            Built-in Rust plugins and Strapi v5-compatible capabilities compiled directly into RAPI.
+            {t("Built-in Rust plugins and Strapi v5-compatible capabilities compiled directly into RAPI.")}
           </p>
         </div>
         <Button variant="secondary" size="sm" asChild>
           <a href="/openapi.json" target="_blank" rel="noreferrer">
-            OpenAPI 3.1 Spec
+            {t("OpenAPI 3.1 Spec")}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </Button>
@@ -128,7 +129,7 @@ export function MarketplacePage() {
           </span>
         </div>
         <Link to="/" className="font-semibold text-[#b7410e] hover:underline">
-          Back to Home
+          {t("Back to Home")}
         </Link>
       </div>
     </div>

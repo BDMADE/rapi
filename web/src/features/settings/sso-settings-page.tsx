@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, HelpCircle, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -44,7 +45,7 @@ function SsoProviderCard({
       queryClient.invalidateQueries({ queryKey: ["public-sso-providers"] });
       setClientSecret("");
       pushToast({
-        title: "Saved",
+        title: t("Saved"),
         description: `${title} SSO settings updated.`,
         tone: "success",
       });
@@ -76,7 +77,7 @@ function SsoProviderCard({
           ) : (
             <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
           )}
-          <span>Save</span>
+          <span>{t("Save")}</span>
         </button>
       </div>
 
@@ -97,7 +98,7 @@ function SsoProviderCard({
                   : "border border-transparent text-[#666687] hover:text-[#32324d]",
               )}
             >
-              FALSE
+              {t("FALSE")}
             </button>
             <button
               type="button"
@@ -109,7 +110,7 @@ function SsoProviderCard({
                   : "border border-transparent text-[#666687] hover:text-[#32324d]",
               )}
             >
-              TRUE
+              {t("TRUE")}
             </button>
           </div>
         </div>
@@ -117,20 +118,20 @@ function SsoProviderCard({
         <div className="grid grid-cols-1 gap-x-5 gap-y-4 md:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-              Client ID
+              {t("Client ID")}
             </label>
             <input
               type="text"
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
-              placeholder="Enter OAuth Client ID"
+              placeholder={t("Enter OAuth Client ID")}
               className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
             />
           </div>
 
           <div>
             <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-              Client Secret
+              {t("Client Secret")}
             </label>
             <input
               type="password"
@@ -209,10 +210,10 @@ export function SsoSettingsPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Single Sign-On
+              {t("Single Sign-On")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              Configure Google and GitHub OAuth2 authentication for admin panel users
+              {t("Configure Google and GitHub OAuth2 authentication for admin panel users")}
             </p>
           </div>
 
@@ -220,7 +221,7 @@ export function SsoSettingsPage() {
             href="https://docs.strapi.io/user-docs/settings/single-sign-on"
             target="_blank"
             rel="noreferrer"
-            aria-label="Single Sign-On documentation"
+            aria-label={t("Single Sign-On documentation")}
             className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
           >
             <HelpCircle className="h-4 w-4" />
@@ -230,14 +231,14 @@ export function SsoSettingsPage() {
         <div className="space-y-6">
           <SsoProviderCard
             providerData={googleProvider}
-            title="Google"
-            description="Allow administrators whose email matches an existing account to sign in with Google."
+            title={t("Google")}
+            description={t("Allow administrators whose email matches an existing account to sign in with Google.")}
           />
 
           <SsoProviderCard
             providerData={githubProvider}
-            title="GitHub"
-            description="Allow administrators whose verified GitHub email matches an existing account to sign in with GitHub."
+            title={t("GitHub")}
+            description={t("Allow administrators whose verified GitHub email matches an existing account to sign in with GitHub.")}
           />
         </div>
       </div>

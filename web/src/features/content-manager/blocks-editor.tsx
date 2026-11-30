@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { EditorContent, type JSONContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Bold, Code, Heading2, Italic, List, ListOrdered, Quote } from "lucide-react";
@@ -206,7 +207,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           className={btn(editor.isActive("heading", { level: 2 }))}
-          title="Heading"
+          title={t("Heading")}
         >
           <Heading2 className="h-3.5 w-3.5" />
         </button>
@@ -214,7 +215,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={btn(editor.isActive("bold"))}
-          title="Bold"
+          title={t("Bold")}
         >
           <Bold className="h-3.5 w-3.5" />
         </button>
@@ -222,7 +223,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={btn(editor.isActive("italic"))}
-          title="Italic"
+          title={t("Italic")}
         >
           <Italic className="h-3.5 w-3.5" />
         </button>
@@ -230,7 +231,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleCode().run()}
           className={btn(editor.isActive("code"))}
-          title="Inline code"
+          title={t("Inline code")}
         >
           <Code className="h-3.5 w-3.5" />
         </button>
@@ -238,7 +239,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={btn(editor.isActive("bulletList"))}
-          title="Bullet list"
+          title={t("Bullet list")}
         >
           <List className="h-3.5 w-3.5" />
         </button>
@@ -246,7 +247,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={btn(editor.isActive("orderedList"))}
-          title="Ordered list"
+          title={t("Ordered list")}
         >
           <ListOrdered className="h-3.5 w-3.5" />
         </button>
@@ -254,7 +255,7 @@ export function BlocksEditor({
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
           className={btn(editor.isActive("blockquote"))}
-          title="Quote"
+          title={t("Quote")}
         >
           <Quote className="h-3.5 w-3.5" />
         </button>

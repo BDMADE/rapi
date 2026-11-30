@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Check,
@@ -20,132 +21,132 @@ interface IsoLocaleOption {
 
 // Comprehensive Strapi v5 ISO / BCP-47 locale catalog (alphabetical, matching Screenshot 2)
 const STRAPI_ISO_LOCALES: IsoLocaleOption[] = [
-  { code: "ab", label: "Abkhazian (Abkhazia)" },
-  { code: "ady", label: "Adyghe (West Circassian)" },
-  { code: "af", label: "Afrikaans (af)" },
-  { code: "af-NA", label: "Afrikaans (Namibia) (af-NA)" },
-  { code: "af-ZA", label: "Afrikaans (South Africa) (af-ZA)" },
-  { code: "agq", label: "Aghem (agq)" },
-  { code: "agq-CM", label: "Aghem (Cameroon) (agq-CM)" },
-  { code: "ak", label: "Akan (ak)" },
-  { code: "ak-GH", label: "Akan (Ghana) (ak-GH)" },
-  { code: "sq", label: "Albanian (sq)" },
-  { code: "sq-AL", label: "Albanian (Albania) (sq-AL)" },
-  { code: "am", label: "Amharic (am)" },
-  { code: "ar", label: "Arabic (ar)" },
-  { code: "ar-AE", label: "Arabic (United Arab Emirates) (ar-AE)" },
-  { code: "ar-EG", label: "Arabic (Egypt) (ar-EG)" },
-  { code: "ar-SA", label: "Arabic (Saudi Arabia) (ar-SA)" },
-  { code: "hy", label: "Armenian (hy)" },
-  { code: "as", label: "Assamese (as)" },
-  { code: "az", label: "Azerbaijani (az)" },
-  { code: "eu", label: "Basque (eu)" },
-  { code: "be", label: "Belarusian (be)" },
-  { code: "bn", label: "Bengali (bn)" },
-  { code: "bn-BD", label: "Bengali (Bangladesh) (bn-BD)" },
-  { code: "bn-IN", label: "Bengali (India) (bn-IN)" },
-  { code: "bs", label: "Bosnian (bs)" },
-  { code: "bg", label: "Bulgarian (bg)" },
-  { code: "my", label: "Burmese (my)" },
-  { code: "ca", label: "Catalan (ca)" },
-  { code: "zh", label: "Chinese (zh)" },
-  { code: "zh-Hans", label: "Chinese (Simplified) (zh-Hans)" },
-  { code: "zh-Hant", label: "Chinese (Traditional) (zh-Hant)" },
-  { code: "zh-CN", label: "Chinese (China) (zh-CN)" },
-  { code: "zh-HK", label: "Chinese (Hong Kong) (zh-HK)" },
-  { code: "zh-TW", label: "Chinese (Taiwan) (zh-TW)" },
-  { code: "hr", label: "Croatian (hr)" },
-  { code: "cs", label: "Czech (cs)" },
-  { code: "da", label: "Danish (da)" },
-  { code: "nl", label: "Dutch (nl)" },
-  { code: "nl-BE", label: "Dutch (Belgium) (nl-BE)" },
-  { code: "nl-NL", label: "Dutch (Netherlands) (nl-NL)" },
-  { code: "en", label: "English (en)" },
-  { code: "en-AU", label: "English (Australia) (en-AU)" },
-  { code: "en-CA", label: "English (Canada) (en-CA)" },
-  { code: "en-GB", label: "English (United Kingdom) (en-GB)" },
-  { code: "en-IN", label: "English (India) (en-IN)" },
-  { code: "en-US", label: "English (United States) (en-US)" },
-  { code: "et", label: "Estonian (et)" },
-  { code: "fil", label: "Filipino (fil)" },
-  { code: "fi", label: "Finnish (fi)" },
-  { code: "fr", label: "French (fr)" },
-  { code: "fr-BE", label: "French (Belgium) (fr-BE)" },
-  { code: "fr-CA", label: "French (Canada) (fr-CA)" },
-  { code: "fr-CH", label: "French (Switzerland) (fr-CH)" },
-  { code: "fr-FR", label: "French (France) (fr-FR)" },
-  { code: "gl", label: "Galician (gl)" },
-  { code: "ka", label: "Georgian (ka)" },
-  { code: "de", label: "German (de)" },
-  { code: "de-AT", label: "German (Austria) (de-AT)" },
-  { code: "de-CH", label: "German (Switzerland) (de-CH)" },
-  { code: "de-DE", label: "German (Germany) (de-DE)" },
-  { code: "el", label: "Greek (el)" },
-  { code: "gu", label: "Gujarati (gu)" },
-  { code: "ha", label: "Hausa (ha)" },
-  { code: "he", label: "Hebrew (he)" },
-  { code: "hi", label: "Hindi (hi)" },
-  { code: "hi-IN", label: "Hindi (India) (hi-IN)" },
-  { code: "hu", label: "Hungarian (hu)" },
-  { code: "is", label: "Icelandic (is)" },
-  { code: "ig", label: "Igbo (ig)" },
-  { code: "id", label: "Indonesian (id)" },
-  { code: "ga", label: "Irish (ga)" },
-  { code: "it", label: "Italian (it)" },
-  { code: "it-CH", label: "Italian (Switzerland) (it-CH)" },
-  { code: "it-IT", label: "Italian (Italy) (it-IT)" },
-  { code: "ja", label: "Japanese (ja)" },
-  { code: "kn", label: "Kannada (kn)" },
-  { code: "kk", label: "Kazakh (kk)" },
-  { code: "km", label: "Khmer (km)" },
-  { code: "ko", label: "Korean (ko)" },
-  { code: "ku", label: "Kurdish (ku)" },
-  { code: "ky", label: "Kyrgyz (ky)" },
-  { code: "lo", label: "Lao (lo)" },
-  { code: "lv", label: "Latvian (lv)" },
-  { code: "lt", label: "Lithuanian (lt)" },
-  { code: "lb", label: "Luxembourgish (lb)" },
-  { code: "mk", label: "Macedonian (mk)" },
-  { code: "ms", label: "Malay (ms)" },
-  { code: "ml", label: "Malayalam (ml)" },
-  { code: "mt", label: "Maltese (mt)" },
-  { code: "mr", label: "Marathi (mr)" },
-  { code: "mn", label: "Mongolian (mn)" },
-  { code: "ne", label: "Nepali (ne)" },
-  { code: "nb", label: "Norwegian Bokmål (nb)" },
-  { code: "nn", label: "Norwegian Nynorsk (nn)" },
-  { code: "ps", label: "Pashto (ps)" },
-  { code: "fa", label: "Persian (fa)" },
-  { code: "pl", label: "Polish (pl)" },
-  { code: "pt", label: "Portuguese (pt)" },
-  { code: "pt-BR", label: "Portuguese (Brazil) (pt-BR)" },
-  { code: "pt-PT", label: "Portuguese (Portugal) (pt-PT)" },
-  { code: "pa", label: "Punjabi (pa)" },
-  { code: "ro", label: "Romanian (ro)" },
-  { code: "ru", label: "Russian (ru)" },
-  { code: "sr", label: "Serbian (sr)" },
-  { code: "si", label: "Sinhala (si)" },
-  { code: "sk", label: "Slovak (sk)" },
-  { code: "sl", label: "Slovenian (sl)" },
-  { code: "so", label: "Somali (so)" },
-  { code: "es", label: "Spanish (es)" },
-  { code: "es-419", label: "Spanish (Latin America) (es-419)" },
-  { code: "es-AR", label: "Spanish (Argentina) (es-AR)" },
-  { code: "es-ES", label: "Spanish (Spain) (es-ES)" },
-  { code: "es-MX", label: "Spanish (Mexico) (es-MX)" },
-  { code: "sw", label: "Swahili (sw)" },
-  { code: "sv", label: "Swedish (sv)" },
-  { code: "ta", label: "Tamil (ta)" },
-  { code: "te", label: "Telugu (te)" },
-  { code: "th", label: "Thai (th)" },
-  { code: "tr", label: "Turkish (tr)" },
-  { code: "uk", label: "Ukrainian (uk)" },
-  { code: "ur", label: "Urdu (ur)" },
-  { code: "uz", label: "Uzbek (uz)" },
-  { code: "vi", label: "Vietnamese (vi)" },
-  { code: "cy", label: "Welsh (cy)" },
-  { code: "yo", label: "Yoruba (yo)" },
-  { code: "zu", label: "Zulu (zu)" },
+  { code: "ab", label: t("Abkhazian (Abkhazia)") },
+  { code: "ady", label: t("Adyghe (West Circassian)") },
+  { code: "af", label: t("Afrikaans (af)") },
+  { code: "af-NA", label: t("Afrikaans (Namibia) (af-NA)") },
+  { code: "af-ZA", label: t("Afrikaans (South Africa) (af-ZA)") },
+  { code: "agq", label: t("Aghem (agq)") },
+  { code: "agq-CM", label: t("Aghem (Cameroon) (agq-CM)") },
+  { code: "ak", label: t("Akan (ak)") },
+  { code: "ak-GH", label: t("Akan (Ghana) (ak-GH)") },
+  { code: "sq", label: t("Albanian (sq)") },
+  { code: "sq-AL", label: t("Albanian (Albania) (sq-AL)") },
+  { code: "am", label: t("Amharic (am)") },
+  { code: "ar", label: t("Arabic (ar)") },
+  { code: "ar-AE", label: t("Arabic (United Arab Emirates) (ar-AE)") },
+  { code: "ar-EG", label: t("Arabic (Egypt) (ar-EG)") },
+  { code: "ar-SA", label: t("Arabic (Saudi Arabia) (ar-SA)") },
+  { code: "hy", label: t("Armenian (hy)") },
+  { code: "as", label: t("Assamese (as)") },
+  { code: "az", label: t("Azerbaijani (az)") },
+  { code: "eu", label: t("Basque (eu)") },
+  { code: "be", label: t("Belarusian (be)") },
+  { code: "bn", label: t("Bengali (bn)") },
+  { code: "bn-BD", label: t("Bengali (Bangladesh) (bn-BD)") },
+  { code: "bn-IN", label: t("Bengali (India) (bn-IN)") },
+  { code: "bs", label: t("Bosnian (bs)") },
+  { code: "bg", label: t("Bulgarian (bg)") },
+  { code: "my", label: t("Burmese (my)") },
+  { code: "ca", label: t("Catalan (ca)") },
+  { code: "zh", label: t("Chinese (zh)") },
+  { code: "zh-Hans", label: t("Chinese (Simplified) (zh-Hans)") },
+  { code: "zh-Hant", label: t("Chinese (Traditional) (zh-Hant)") },
+  { code: "zh-CN", label: t("Chinese (China) (zh-CN)") },
+  { code: "zh-HK", label: t("Chinese (Hong Kong) (zh-HK)") },
+  { code: "zh-TW", label: t("Chinese (Taiwan) (zh-TW)") },
+  { code: "hr", label: t("Croatian (hr)") },
+  { code: "cs", label: t("Czech (cs)") },
+  { code: "da", label: t("Danish (da)") },
+  { code: "nl", label: t("Dutch (nl)") },
+  { code: "nl-BE", label: t("Dutch (Belgium) (nl-BE)") },
+  { code: "nl-NL", label: t("Dutch (Netherlands) (nl-NL)") },
+  { code: "en", label: t("English (en)") },
+  { code: "en-AU", label: t("English (Australia) (en-AU)") },
+  { code: "en-CA", label: t("English (Canada) (en-CA)") },
+  { code: "en-GB", label: t("English (United Kingdom) (en-GB)") },
+  { code: "en-IN", label: t("English (India) (en-IN)") },
+  { code: "en-US", label: t("English (United States) (en-US)") },
+  { code: "et", label: t("Estonian (et)") },
+  { code: "fil", label: t("Filipino (fil)") },
+  { code: "fi", label: t("Finnish (fi)") },
+  { code: "fr", label: t("French (fr)") },
+  { code: "fr-BE", label: t("French (Belgium) (fr-BE)") },
+  { code: "fr-CA", label: t("French (Canada) (fr-CA)") },
+  { code: "fr-CH", label: t("French (Switzerland) (fr-CH)") },
+  { code: "fr-FR", label: t("French (France) (fr-FR)") },
+  { code: "gl", label: t("Galician (gl)") },
+  { code: "ka", label: t("Georgian (ka)") },
+  { code: "de", label: t("German (de)") },
+  { code: "de-AT", label: t("German (Austria) (de-AT)") },
+  { code: "de-CH", label: t("German (Switzerland) (de-CH)") },
+  { code: "de-DE", label: t("German (Germany) (de-DE)") },
+  { code: "el", label: t("Greek (el)") },
+  { code: "gu", label: t("Gujarati (gu)") },
+  { code: "ha", label: t("Hausa (ha)") },
+  { code: "he", label: t("Hebrew (he)") },
+  { code: "hi", label: t("Hindi (hi)") },
+  { code: "hi-IN", label: t("Hindi (India) (hi-IN)") },
+  { code: "hu", label: t("Hungarian (hu)") },
+  { code: "is", label: t("Icelandic (is)") },
+  { code: "ig", label: t("Igbo (ig)") },
+  { code: "id", label: t("Indonesian (id)") },
+  { code: "ga", label: t("Irish (ga)") },
+  { code: "it", label: t("Italian (it)") },
+  { code: "it-CH", label: t("Italian (Switzerland) (it-CH)") },
+  { code: "it-IT", label: t("Italian (Italy) (it-IT)") },
+  { code: "ja", label: t("Japanese (ja)") },
+  { code: "kn", label: t("Kannada (kn)") },
+  { code: "kk", label: t("Kazakh (kk)") },
+  { code: "km", label: t("Khmer (km)") },
+  { code: "ko", label: t("Korean (ko)") },
+  { code: "ku", label: t("Kurdish (ku)") },
+  { code: "ky", label: t("Kyrgyz (ky)") },
+  { code: "lo", label: t("Lao (lo)") },
+  { code: "lv", label: t("Latvian (lv)") },
+  { code: "lt", label: t("Lithuanian (lt)") },
+  { code: "lb", label: t("Luxembourgish (lb)") },
+  { code: "mk", label: t("Macedonian (mk)") },
+  { code: "ms", label: t("Malay (ms)") },
+  { code: "ml", label: t("Malayalam (ml)") },
+  { code: "mt", label: t("Maltese (mt)") },
+  { code: "mr", label: t("Marathi (mr)") },
+  { code: "mn", label: t("Mongolian (mn)") },
+  { code: "ne", label: t("Nepali (ne)") },
+  { code: "nb", label: t("Norwegian Bokmål (nb)") },
+  { code: "nn", label: t("Norwegian Nynorsk (nn)") },
+  { code: "ps", label: t("Pashto (ps)") },
+  { code: "fa", label: t("Persian (fa)") },
+  { code: "pl", label: t("Polish (pl)") },
+  { code: "pt", label: t("Portuguese (pt)") },
+  { code: "pt-BR", label: t("Portuguese (Brazil) (pt-BR)") },
+  { code: "pt-PT", label: t("Portuguese (Portugal) (pt-PT)") },
+  { code: "pa", label: t("Punjabi (pa)") },
+  { code: "ro", label: t("Romanian (ro)") },
+  { code: "ru", label: t("Russian (ru)") },
+  { code: "sr", label: t("Serbian (sr)") },
+  { code: "si", label: t("Sinhala (si)") },
+  { code: "sk", label: t("Slovak (sk)") },
+  { code: "sl", label: t("Slovenian (sl)") },
+  { code: "so", label: t("Somali (so)") },
+  { code: "es", label: t("Spanish (es)") },
+  { code: "es-419", label: t("Spanish (Latin America) (es-419)") },
+  { code: "es-AR", label: t("Spanish (Argentina) (es-AR)") },
+  { code: "es-ES", label: t("Spanish (Spain) (es-ES)") },
+  { code: "es-MX", label: t("Spanish (Mexico) (es-MX)") },
+  { code: "sw", label: t("Swahili (sw)") },
+  { code: "sv", label: t("Swedish (sv)") },
+  { code: "ta", label: t("Tamil (ta)") },
+  { code: "te", label: t("Telugu (te)") },
+  { code: "th", label: t("Thai (th)") },
+  { code: "tr", label: t("Turkish (tr)") },
+  { code: "uk", label: t("Ukrainian (uk)") },
+  { code: "ur", label: t("Urdu (ur)") },
+  { code: "uz", label: t("Uzbek (uz)") },
+  { code: "vi", label: t("Vietnamese (vi)") },
+  { code: "cy", label: t("Welsh (cy)") },
+  { code: "yo", label: t("Yoruba (yo)") },
+  { code: "zu", label: t("Zulu (zu)") },
 ];
 
 function LocaleCombobox({
@@ -228,12 +229,12 @@ function LocaleCombobox({
             value={query}
             onClick={(e) => e.stopPropagation()}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={selectedOption ? selectedOption.label : "Select"}
+            placeholder={selectedOption ? selectedOption.label: t("Select")}
             className="w-full bg-transparent text-[13px] text-[#32324d] placeholder:text-[#666687] focus:outline-none"
           />
         ) : (
           <span className={cn("truncate", selectedOption ? "text-[#32324d]" : "text-[#666687]")}>
-            {selectedOption ? selectedOption.label : "Select"}
+            {selectedOption ? selectedOption.label: t("Select")}
           </span>
         )}
         <ChevronDown className="ml-2 h-4 w-4 shrink-0 text-[#666687]" />
@@ -242,7 +243,7 @@ function LocaleCombobox({
       {open && (
         <div className="absolute right-0 left-0 z-[80] mt-1 max-h-[280px] overflow-y-auto rounded-[4px] border border-[#eaeaef] bg-white py-1.5 shadow-[0_6px_24px_rgba(33,33,52,0.14)]">
           {filteredOptions.length === 0 ? (
-            <div className="px-4 py-3 text-[12px] text-[#666687]">No matching locales</div>
+            <div className="px-4 py-3 text-[12px] text-[#666687]">{t("No matching locales")}</div>
           ) : (
             filteredOptions.map((opt) => {
               const isSelected = opt.code === value;
@@ -357,11 +358,11 @@ export function LocalesPage() {
       queryClient.invalidateQueries({ queryKey: ["locales"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
       setPendingDeleteLocale(null);
-      pushToast({ title: "Locale deleted", tone: "success" });
+      pushToast({ title: t("Locale deleted"), tone: "success" });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Cannot delete locale",
+        title: t("Cannot delete locale"),
         description: e.message,
         tone: "error",
       }),
@@ -372,12 +373,12 @@ export function LocalesPage() {
     setSubmittedAttempt(true);
     if (!editingLocale && !selectedCode.trim()) {
       setActiveTab("basic");
-      pushToast({ title: "Please select a locale", tone: "error" });
+      pushToast({ title: t("Please select a locale"), tone: "error" });
       return;
     }
     if (!displayName.trim()) {
       setActiveTab("basic");
-      pushToast({ title: "Locale display name is required", tone: "error" });
+      pushToast({ title: t("Locale display name is required"), tone: "error" });
       return;
     }
     saveLocaleMut.mutate();
@@ -392,10 +393,10 @@ export function LocalesPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Internationalization
+              {t("Internationalization")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              Configure the settings for the Internationalization plugin
+              {t("Configure the settings for the Internationalization plugin")}
             </p>
           </div>
 
@@ -404,7 +405,7 @@ export function LocalesPage() {
               href="https://docs.strapi.io/user-docs/settings/internationalization"
               target="_blank"
               rel="noreferrer"
-              aria-label="Internationalization documentation"
+              aria-label={t("Internationalization documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -416,7 +417,7 @@ export function LocalesPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Plus className="h-4 w-4" strokeWidth={2.3} />
-              <span>Add new locale</span>
+              <span>{t("Add new locale")}</span>
             </button>
           </div>
         </div>
@@ -425,20 +426,20 @@ export function LocalesPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {localesQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading locales...
+              {t("Loading locales...")}
             </div>
           ) : locales.length === 0 ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              No locales configured.
+              {t("No locales configured.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[100px] px-6 py-4">ID</th>
-                    <th className="px-6 py-4">DISPLAY NAME</th>
-                    <th className="w-[360px] px-6 py-4">DEFAULT LOCALE</th>
+                    <th className="w-[100px] px-6 py-4">{t("ID")}</th>
+                    <th className="px-6 py-4">{t("DISPLAY NAME")}</th>
+                    <th className="w-[360px] px-6 py-4">{t("DEFAULT LOCALE")}</th>
                     <th className="w-[110px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -508,7 +509,7 @@ export function LocalesPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                aria-label="Close locale modal"
+                aria-label={t("Close locale modal")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-4 w-4" />
@@ -520,7 +521,7 @@ export function LocalesPage() {
               {/* Configuration + Tabs Row */}
               <div className="flex items-end justify-between border-b border-[#eaeaef]">
                 <h4 className="pb-3 text-[18px] leading-6 font-bold text-[#32324d]">
-                  Configuration
+                  {t("Configuration")}
                 </h4>
 
                 <div className="flex items-center">
@@ -534,7 +535,7 @@ export function LocalesPage() {
                         : "border-transparent text-[#666687] hover:text-[#32324d]",
                     )}
                   >
-                    BASIC SETTINGS
+                    {t("BASIC SETTINGS")}
                   </button>
 
                   <button
@@ -547,7 +548,7 @@ export function LocalesPage() {
                         : "border-transparent text-[#666687] hover:text-[#32324d]",
                     )}
                   >
-                    ADVANCED SETTINGS
+                    {t("ADVANCED SETTINGS")}
                   </button>
                 </div>
               </div>
@@ -558,7 +559,7 @@ export function LocalesPage() {
                   {/* Locales* */}
                   <div>
                     <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                      Locales<span className="text-[#d02b20]">*</span>
+                      {t("Locales")}<span className="text-[#d02b20]">*</span>
                     </label>
                     <LocaleCombobox
                       value={selectedCode}
@@ -578,14 +579,14 @@ export function LocalesPage() {
                       }}
                     />
                     {submittedAttempt && !editingLocale && !selectedCode && (
-                      <p className="mt-1 text-[11px] text-[#d02b20]">Please select a locale</p>
+                      <p className="mt-1 text-[11px] text-[#d02b20]">{t("Please select a locale")}</p>
                     )}
                   </div>
 
                   {/* Locale display name* */}
                   <div>
                     <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                      Locale display name<span className="text-[#d02b20]">*</span>
+                      {t("Locale display name")}<span className="text-[#d02b20]">*</span>
                     </label>
                     <input
                       type="text"
@@ -600,7 +601,7 @@ export function LocalesPage() {
                       )}
                     />
                     <p className="mt-1.5 text-[12px] leading-[1.45] text-[#666687]">
-                      Locale will be displayed under that name in the administration panel
+                      {t("Locale will be displayed under that name in the administration panel")}
                     </p>
                   </div>
                 </div>
@@ -609,7 +610,7 @@ export function LocalesPage() {
                 <div className="mt-6 max-w-[310px]">
                   <div className="mb-1.5 flex items-center justify-between">
                     <label className="text-[12px] font-bold text-[#32324d]">
-                      Set as default locale
+                      {t("Set as default locale")}
                     </label>
                     <button
                       type="button"
@@ -624,7 +625,7 @@ export function LocalesPage() {
                           : "text-[#b7410e] hover:underline cursor-pointer",
                       )}
                     >
-                      Clear
+                      {t("Clear")}
                     </button>
                   </div>
 
@@ -643,7 +644,7 @@ export function LocalesPage() {
                             : "font-semibold text-[#666687] hover:text-[#32324d] cursor-pointer",
                       )}
                     >
-                      FALSE
+                      {t("FALSE")}
                     </button>
 
                     <button
@@ -656,12 +657,12 @@ export function LocalesPage() {
                           : "font-semibold text-[#666687] hover:text-[#32324d]",
                       )}
                     >
-                      TRUE
+                      {t("TRUE")}
                     </button>
                   </div>
 
                   <p className="mt-1.5 text-[12px] leading-[1.45] text-[#666687]">
-                    One default locale is required, change it by selecting another one
+                    {t("One default locale is required, change it by selecting another one")}
                   </p>
                 </div>
               )}
@@ -674,7 +675,7 @@ export function LocalesPage() {
                 onClick={() => setModalOpen(false)}
                 className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
 
               <button
@@ -697,7 +698,7 @@ export function LocalesPage() {
           if (!open && !deleteLocaleMut.isPending) setPendingDeleteLocale(null);
         }}
         title={pendingDeleteLocale ? `Delete ${pendingDeleteLocale.name}?` : "Delete locale?"}
-        description="Are you sure you want to delete this locale? Deleting a locale will permanently delete all associated localized entries."
+        description={t("Are you sure you want to delete this locale? Deleting a locale will permanently delete all associated localized entries.")}
         loading={deleteLocaleMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteLocale) return;

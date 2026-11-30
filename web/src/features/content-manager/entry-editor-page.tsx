@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -127,7 +128,7 @@ function JsonFieldEditor({
             setParseError(null);
             onChange(parsed);
           } catch (err) {
-            setParseError(err instanceof Error ? err.message : "Invalid JSON");
+            setParseError(err instanceof Error ? err.message: t("Invalid JSON"));
           }
         }}
         className="w-full rounded-[4px] border border-[#dcdce4] bg-[#212134] p-3 font-mono text-xs text-[#f6f6f9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none disabled:opacity-70"
@@ -355,7 +356,7 @@ export function EntryEditorPage() {
       invalidateAll();
       setInitialSnapshot(JSON.stringify(formValues));
       setPreviewTick((t) => t + 1);
-      pushToast({ title: "Saved", tone: "success" });
+      pushToast({ title: t("Saved"), tone: "success" });
       if (isCreate && saved.documentId) {
         navigate(
           `/content-manager/${encodeURIComponent(uid!)}/${encodeURIComponent(saved.documentId)}`,
@@ -364,7 +365,7 @@ export function EntryEditorPage() {
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Save failed"), description: e.message, tone: "error" }),
   });
 
   // Save + Publish in a single step (works on Create or Dirty edits just like Strapi v5)
@@ -388,7 +389,7 @@ export function EntryEditorPage() {
     onSuccess: ({ wasCreate, targetDocId }) => {
       invalidateAll();
       setInitialSnapshot(JSON.stringify(formValues));
-      pushToast({ title: "Published entry", tone: "success" });
+      pushToast({ title: t("Published entry"), tone: "success" });
       if (wasCreate && targetDocId) {
         navigate(
           `/content-manager/${encodeURIComponent(uid!)}/${encodeURIComponent(targetDocId)}`,
@@ -397,7 +398,7 @@ export function EntryEditorPage() {
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Publish failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Publish failed"), description: e.message, tone: "error" }),
   });
 
   const unpublishMut = useMutation({
@@ -405,21 +406,21 @@ export function EntryEditorPage() {
     onSuccess: () => {
       invalidateAll();
       setActiveTab("draft");
-      pushToast({ title: "Unpublished entry", tone: "success" });
+      pushToast({ title: t("Unpublished entry"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Unpublish failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Unpublish failed"), description: e.message, tone: "error" }),
   });
 
   const deleteMut = useMutation({
     mutationFn: () => api.deleteEntry(uid!, resolvedDocId!),
     onSuccess: () => {
       invalidateAll();
-      pushToast({ title: "Entry deleted", tone: "success" });
+      pushToast({ title: t("Entry deleted"), tone: "success" });
       navigate(`/content-manager/${encodeURIComponent(uid!)}`);
     },
     onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   const restoreMut = useMutation({
@@ -430,10 +431,10 @@ export function EntryEditorPage() {
       setDiffVersion(null);
       setHistoryOpen(false);
       setPreviewTick((t) => t + 1);
-      pushToast({ title: "Snapshot restored to draft", tone: "success" });
+      pushToast({ title: t("Snapshot restored to draft"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Restore failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Restore failed"), description: e.message, tone: "error" }),
   });
 
   const fillLocaleMut = useMutation({
@@ -445,7 +446,7 @@ export function EntryEditorPage() {
       setFillSourceLocale("");
     },
     onError: (e: Error) =>
-      pushToast({ title: "Fill locale failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Fill locale failed"), description: e.message, tone: "error" }),
   });
 
   const workflowMut = useMutation({
@@ -457,10 +458,10 @@ export function EntryEditorPage() {
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflow-entry"] });
-      pushToast({ title: "Updated review workflow", tone: "success" });
+      pushToast({ title: t("Updated review workflow"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Workflow restricted", description: e.message, tone: "error" }),
+      pushToast({ title: t("Workflow restricted"), description: e.message, tone: "error" }),
   });
 
   const addToReleaseMut = useMutation({
@@ -475,10 +476,10 @@ export function EntryEditorPage() {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
       setSelectedReleaseId("");
       setReleaseModalOpen(false);
-      pushToast({ title: "Added entry to release", tone: "success" });
+      pushToast({ title: t("Added entry to release"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Release error", description: e.message, tone: "error" }),
+      pushToast({ title: t("Release error"), description: e.message, tone: "error" }),
   });
 
   const handleTogglePreview = async () => {
@@ -506,8 +507,8 @@ export function EntryEditorPage() {
       }
     } catch (e) {
       pushToast({
-        title: "Preview unavailable",
-        description: e instanceof Error ? e.message : "Save document first",
+        title: t("Preview unavailable"),
+        description: e instanceof Error ? e.message: t("Save document first"),
         tone: "error",
       });
     }
@@ -571,7 +572,7 @@ export function EntryEditorPage() {
   const discardChanges = () => {
     try {
       setFormValues(JSON.parse(initialSnapshot) as Record<string, unknown>);
-      pushToast({ title: "Discarded unsaved changes", tone: "default" });
+      pushToast({ title: t("Discarded unsaved changes"), tone: "default" });
     } catch {
       // ignore
     }
@@ -588,7 +589,7 @@ export function EntryEditorPage() {
         className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
-        <span>Back</span>
+        <span>{t("Back")}</span>
       </button>
 
       {/* Top Title + Top-Right "..." Menu */}
@@ -603,15 +604,15 @@ export function EntryEditorPage() {
             <div className="mt-2.5 flex items-center gap-2">
               {pubState === "published" ? (
                 <span className="inline-flex items-center rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-2.5 py-1 text-xs font-semibold text-[#2f6846]">
-                  Published
+                  {t("Published")}
                 </span>
               ) : pubState === "modified" ? (
                 <span className="inline-flex items-center rounded-[4px] border border-[#f5c0b8] bg-[#fdf4dc] px-2.5 py-1 text-xs font-semibold text-[#be5d01]">
-                  Modified
+                  {t("Modified")}
                 </span>
               ) : (
                 <span className="inline-flex items-center rounded-[4px] border border-[#bae0ff] bg-[#eaf5ff] px-2.5 py-1 text-xs font-semibold text-[#0c75af]">
-                  Draft
+                  {t("Draft")}
                 </span>
               )}
             </div>
@@ -623,7 +624,7 @@ export function EntryEditorPage() {
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              aria-label="More model options"
+              aria-label={t("More model options")}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -642,7 +643,7 @@ export function EntryEditorPage() {
                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
               >
                 <Blocks className="h-3.5 w-3.5" />
-                <span>Configure the view</span>
+                <span>{t("Configure the view")}</span>
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() =>
@@ -651,7 +652,7 @@ export function EntryEditorPage() {
                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
               >
                 <Blocks className="h-3.5 w-3.5" />
-                <span>Edit the model</span>
+                <span>{t("Edit the model")}</span>
               </DropdownMenu.Item>
 
               {resolvedDocId && (
@@ -682,7 +683,7 @@ export function EntryEditorPage() {
                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete entry</span>
+                    <span>{t("Delete entry")}</span>
                   </DropdownMenu.Item>
                 </>
               )}
@@ -751,15 +752,15 @@ export function EntryEditorPage() {
           {isViewingPublishedTab && (
             <div className="flex items-center justify-between rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-4 py-2.5 text-xs text-[#2f6846]">
               <span>
-                Viewing read-only <strong>Published</strong> version. Switch to the{" "}
-                <strong>Draft</strong> tab to edit fields.
+                {t("Viewing read-only")} <strong>{t("Published")}</strong> version. Switch to the{" "}
+                <strong>{t("Draft")}</strong> {t("tab to edit fields.")}
               </span>
               <button
                 type="button"
                 onClick={() => setActiveTab("draft")}
                 className="font-semibold underline cursor-pointer"
               >
-                Edit draft
+                {t("Edit draft")}
               </button>
             </div>
           )}
@@ -769,7 +770,7 @@ export function EntryEditorPage() {
             {cardFields.length === 0 && dynamicZoneFields.length === 0 ? (
               <div className="py-8 text-center">
                 <p className="text-sm font-medium text-[#32324d]">
-                  This content type has no fields yet.
+                  {t("This content type has no fields yet.")}
                 </p>
                 <Link
                   to="/content-type-builder"
@@ -780,7 +781,7 @@ export function EntryEditorPage() {
               </div>
             ) : cardFields.length === 0 ? (
               <p className="text-xs text-[#666687]">
-                Configure dynamic zone blocks below.
+                {t("Configure dynamic zone blocks below.")}
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2">
@@ -830,7 +831,7 @@ export function EntryEditorPage() {
             <div className="flex items-center justify-between border-b border-[#eaeaef] px-4 py-3">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#32324d]">
                 <Eye className="h-3.5 w-3.5 text-[#b7410e]" />
-                <span>Live Preview</span>
+                <span>{t("Live Preview")}</span>
               </div>
               <a
                 href={previewUrl}
@@ -838,7 +839,7 @@ export function EntryEditorPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#b7410e] hover:underline"
               >
-                Open
+                {t("Open")}
                 <ExternalLink className="h-3 w-3" />
               </a>
             </div>
@@ -846,7 +847,7 @@ export function EntryEditorPage() {
               <iframe
                 key={`${previewUrl}-${previewTick}`}
                 src={previewUrl}
-                title="Live Document Preview"
+                title={t("Live Document Preview")}
                 className="h-full w-full border-0"
               />
             </div>
@@ -858,7 +859,7 @@ export function EntryEditorPage() {
           {/* Primary ENTRY Card (matches screenshot pixel-for-pixel) */}
           <div className="rounded-[4px] border border-[#eaeaef] bg-white p-5 shadow-[0_1px_4px_rgba(33,33,52,0.06)]">
             <h2 className="mb-3.5 text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-              Entry
+              {t("Entry")}
             </h2>
 
             <div className="space-y-2.5">
@@ -883,7 +884,7 @@ export function EntryEditorPage() {
                     <DropdownMenu.Trigger asChild>
                       <button
                         type="button"
-                        aria-label="More entry actions"
+                        aria-label={t("More entry actions")}
                         className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                       >
                         <MoreHorizontal className="h-4 w-4" />
@@ -901,7 +902,7 @@ export function EntryEditorPage() {
                             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                           >
                             <XCircle className="h-3.5 w-3.5 text-[#be5d01]" />
-                            <span>Unpublish</span>
+                            <span>{t("Unpublish")}</span>
                           </DropdownMenu.Item>
                         )}
 
@@ -911,7 +912,7 @@ export function EntryEditorPage() {
                             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                           >
                             <RotateCcw className="h-3.5 w-3.5" />
-                            <span>Discard changes</span>
+                            <span>{t("Discard changes")}</span>
                           </DropdownMenu.Item>
                         )}
 
@@ -922,7 +923,7 @@ export function EntryEditorPage() {
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                             >
                               <Rocket className="h-3.5 w-3.5" />
-                              <span>Add to release</span>
+                              <span>{t("Add to release")}</span>
                             </DropdownMenu.Item>
 
                             <DropdownMenu.Item
@@ -942,7 +943,7 @@ export function EntryEditorPage() {
                                 navigator.clipboard.writeText(resolvedDocId);
                                 setCopiedId(true);
                                 setTimeout(() => setCopiedId(false), 1500);
-                                pushToast({ title: "Copied Document ID", tone: "default" });
+                                pushToast({ title: t("Copied Document ID"), tone: "default" });
                               }}
                               className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                             >
@@ -951,19 +952,19 @@ export function EntryEditorPage() {
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
-                              <span>Copy Document ID</span>
+                              <span>{t("Copy Document ID")}</span>
                             </DropdownMenu.Item>
                           </>
                         )}
 
                         {!isCreate && !resolvedDocId && !isDirty && (
                           <div className="px-2.5 py-1.5 text-xs text-[#8e8ea9]">
-                            No additional actions
+                            {t("No additional actions")}
                           </div>
                         )}
                         {isCreate && !isDirty && (
                           <div className="px-2.5 py-1.5 text-xs text-[#8e8ea9]">
-                            Save entry for more options
+                            {t("Save entry for more options")}
                           </div>
                         )}
                       </DropdownMenu.Content>
@@ -997,14 +998,14 @@ export function EntryEditorPage() {
               <div className="mb-3 flex items-center gap-1.5">
                 <Globe className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                  Internationalization
+                  {t("Internationalization")}
                 </h2>
               </div>
 
               <div className="space-y-2.5 text-xs">
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-[#666687]">
-                    Locales
+                    {t("Locales")}
                   </label>
                   <Select
                     value={activeLocale}
@@ -1024,7 +1025,7 @@ export function EntryEditorPage() {
                           value={fillSourceLocale}
                           onValueChange={setFillSourceLocale}
                           options={[
-                            { value: "", label: "Fill from another locale..." },
+                            { value: "", label: t("Fill from another locale...") },
                             ...(docLocalesQuery.data ?? [])
                               .filter((d) => d.locale !== activeLocale)
                               .map((d) => ({ value: d.locale, label: `Copy from ${d.locale}` })),
@@ -1038,7 +1039,7 @@ export function EntryEditorPage() {
                         disabled={!fillSourceLocale || fillLocaleMut.isPending}
                         onClick={() => fillLocaleMut.mutate(fillSourceLocale)}
                       >
-                        Fill
+                        {t("Fill")}
                       </Button>
                     </div>
                   )}
@@ -1052,14 +1053,14 @@ export function EntryEditorPage() {
               <div className="mb-3 flex items-center gap-1.5">
                 <GitPullRequest className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <h2 className="text-[11px] font-bold tracking-[0.06em] text-[#666687] uppercase">
-                  Review workflow
+                  {t("Review workflow")}
                 </h2>
               </div>
 
               <div className="space-y-2.5 text-xs">
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-[#666687]">
-                    Stage
+                    {t("Stage")}
                   </label>
                   <Select
                     value={workflowEntryQuery.data?.stageId ?? ""}
@@ -1077,7 +1078,7 @@ export function EntryEditorPage() {
                 </div>
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-[#666687]">
-                    Assignee
+                    {t("Assignee")}
                   </label>
                   <Select
                     value={workflowEntryQuery.data?.assigneeId ?? "__none__"}
@@ -1092,7 +1093,7 @@ export function EntryEditorPage() {
                       });
                     }}
                     options={[
-                      { value: "__none__", label: "Unassigned" },
+                      { value: "__none__", label: t("Unassigned") },
                       ...(adminUsersQuery.data ?? []).map((u) => ({
                         value: u.id,
                         label: `${u.firstname || u.email} (${u.email})`,
@@ -1108,13 +1109,13 @@ export function EntryEditorPage() {
 
       {/* Add to Release Dialog */}
       <Dialog open={releaseModalOpen} onOpenChange={setReleaseModalOpen}>
-        <DialogContent title="Add entry to a release">
+        <DialogContent title={t("Add entry to a release")}>
           <div className="space-y-3 text-xs">
             {(releasesQuery.data ?? []).filter((r) => r.status !== "done").length === 0 ? (
               <p className="text-[#666687]">
                 No pending releases available.{" "}
                 <Link to="/settings/releases" className="font-semibold text-[#b7410e] underline">
-                  Create a release
+                  {t("Create a release")}
                 </Link>
               </p>
             ) : (
@@ -1123,7 +1124,7 @@ export function EntryEditorPage() {
                   value={selectedReleaseId}
                   onValueChange={setSelectedReleaseId}
                   options={[
-                    { value: "", label: "Select pending release..." },
+                    { value: "", label: t("Select pending release...") },
                     ...(releasesQuery.data ?? [])
                       .filter((r) => r.status !== "done")
                       .map((r) => ({ value: r.id, label: r.name })),
@@ -1136,7 +1137,7 @@ export function EntryEditorPage() {
                     variant="secondary"
                     onClick={() => setReleaseModalOpen(false)}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </Button>
                   <Button
                     type="button"
@@ -1145,7 +1146,7 @@ export function EntryEditorPage() {
                     onClick={() => addToReleaseMut.mutate(selectedReleaseId)}
                     className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                   >
-                    Add to release
+                    {t("Add to release")}
                   </Button>
                 </div>
               </>
@@ -1159,7 +1160,7 @@ export function EntryEditorPage() {
         <DialogContent title={`Content History (${versionsQuery.data?.length ?? 0})`} className="max-w-lg">
           <div className="max-h-80 divide-y divide-[#eaeaef] overflow-y-auto rounded-[4px] border border-[#eaeaef] text-xs">
             {(versionsQuery.data ?? []).length === 0 ? (
-              <p className="p-6 text-center text-[#666687]">No snapshots recorded yet.</p>
+              <p className="p-6 text-center text-[#666687]">{t("No snapshots recorded yet.")}</p>
             ) : (
               (versionsQuery.data ?? []).map((ver) => (
                 <div
@@ -1182,7 +1183,7 @@ export function EntryEditorPage() {
                       type="button"
                       size="sm"
                       variant="ghost"
-                      title="Inspect diff against current form"
+                      title={t("Inspect diff against current form")}
                       onClick={() => {
                         setHistoryOpen(false);
                         setDiffVersion(ver);
@@ -1194,7 +1195,7 @@ export function EntryEditorPage() {
                       type="button"
                       size="sm"
                       variant="ghost"
-                      title="Restore this snapshot"
+                      title={t("Restore this snapshot")}
                       disabled={restoreMut.isPending}
                       onClick={() => restoreMut.mutate(ver.id)}
                     >
@@ -1212,8 +1213,8 @@ export function EntryEditorPage() {
       <ConfirmDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
-        title="Delete 1 item?"
-        description="Are you sure you want to delete this entry?"
+        title={t("Delete 1 item?")}
+        description={t("Are you sure you want to delete this entry?")}
         loading={deleteMut.isPending}
         onConfirm={async () => {
           await deleteMut.mutateAsync();
@@ -1254,7 +1255,7 @@ export function EntryEditorPage() {
                             </div>
                             <div className="rounded border border-emerald-200 bg-emerald-50 p-2 text-emerald-950 break-all">
                               <div className="mb-0.5 text-[10px] font-semibold uppercase text-emerald-700">
-                                Current Editor
+                                {t("Current Editor")}
                               </div>
                               {curStr}
                             </div>
@@ -1266,7 +1267,7 @@ export function EntryEditorPage() {
               </div>
               <div className="flex justify-end gap-2">
                 <Button size="sm" variant="secondary" onClick={() => setDiffVersion(null)}>
-                  Close
+                  {t("Close")}
                 </Button>
                 <Button
                   size="sm"
@@ -1390,7 +1391,7 @@ function FieldRenderer({
           <Select
             value={typeof value === "string" ? value : ""}
             onValueChange={onChange}
-            placeholder="Choose here"
+            placeholder={t("Choose here")}
             className="h-10 rounded-[4px] border-[#dcdce4] px-3.5 text-[13px]"
             options={(field.validation?.enumValues ?? []).map((ev) => ({
               value: ev,
@@ -1426,11 +1427,11 @@ function FieldRenderer({
               className={cn(INPUT_BASE_CLASS, "pr-9")}
             />
             {!disabled && (
-              <Tooltip content="Regenerate UID">
+              <Tooltip content={t("Regenerate UID")}>
                 <button
                   type="button"
                   onClick={regenerateSlug}
-                  aria-label="Regenerate slug"
+                  aria-label={t("Regenerate slug")}
                   className="absolute right-2.5 inline-flex h-6 w-6 items-center justify-center rounded text-[#8e8ea9] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -1529,7 +1530,7 @@ function FieldRenderer({
               onChange={onChange}
             />
           ) : (
-            <p className="text-xs text-[#666687]">Polymorphic relation configured.</p>
+            <p className="text-xs text-[#666687]">{t("Polymorphic relation configured.")}</p>
           )}
         </div>
       );

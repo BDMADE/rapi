@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -61,21 +62,21 @@ type DatePreset =
 const BANNER_DISMISSED_KEY = "rapi_media_revamped_banner_dismissed";
 
 const SORT_OPTIONS: { value: SortKind; label: string }[] = [
-  { value: "updatedAt:desc", label: "Most recent updates" },
-  { value: "createdAt:desc", label: "Most recent uploads" },
-  { value: "createdAt:asc", label: "Oldest uploads" },
-  { value: "name:asc", label: "Alphabetical order (A to Z)" },
-  { value: "name:desc", label: "Reverse alphabetical order (Z to A)" },
+  { value: "updatedAt:desc", label: t("Most recent updates") },
+  { value: "createdAt:desc", label: t("Most recent uploads") },
+  { value: "createdAt:asc", label: t("Oldest uploads") },
+  { value: "name:asc", label: t("Alphabetical order (A to Z)") },
+  { value: "name:desc", label: t("Reverse alphabetical order (Z to A)") },
 ];
 
 const DATE_PRESETS: { value: Exclude<DatePreset, "custom">; label: string; days: number }[] = [
-  { value: "1d", label: "1 day ago", days: 1 },
-  { value: "3d", label: "3 days ago", days: 3 },
-  { value: "1w", label: "1 week ago", days: 7 },
-  { value: "1m", label: "1 month ago", days: 30 },
-  { value: "3m", label: "3 months ago", days: 90 },
-  { value: "6m", label: "6 months ago", days: 180 },
-  { value: "1y", label: "1 year ago", days: 365 },
+  { value: "1d", label: t("1 day ago"), days: 1 },
+  { value: "3d", label: t("3 days ago"), days: 3 },
+  { value: "1w", label: t("1 week ago"), days: 7 },
+  { value: "1m", label: t("1 month ago"), days: 30 },
+  { value: "3m", label: t("3 months ago"), days: 90 },
+  { value: "6m", label: t("6 months ago"), days: 180 },
+  { value: "1y", label: t("1 year ago"), days: 365 },
 ];
 
 function stripExt(filename: string, ext?: string): string {
@@ -235,7 +236,7 @@ function EmptyMediaIllustration({
           onClick={onClearFilters}
           className="mt-5 inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
         >
-          Clear filters
+          {t("Clear filters")}
         </button>
       ) : (
         <button
@@ -243,7 +244,7 @@ function EmptyMediaIllustration({
           onClick={onAddAssets}
           className="mt-5 inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#9a350a] cursor-pointer"
         >
-          Add assets
+          {t("Add assets")}
         </button>
       )}
     </div>
@@ -644,10 +645,10 @@ export function MediaLibraryPage() {
       }
       setFolderCreateOpen(false);
       setFolderName("");
-      pushToast({ title: "Folder created", tone: "success" });
+      pushToast({ title: t("Folder created"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Folder error", description: e.message, tone: "error" }),
+      pushToast({ title: t("Folder error"), description: e.message, tone: "error" }),
   });
 
   const renameFolderMut = useMutation({
@@ -656,10 +657,10 @@ export function MediaLibraryPage() {
       invalidateMedia();
       setRenameFolderTarget(null);
       setRenameFolderValue("");
-      pushToast({ title: "Folder renamed", tone: "success" });
+      pushToast({ title: t("Folder renamed"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Rename failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Rename failed"), description: e.message, tone: "error" }),
   });
 
   const deleteFolderMut = useMutation({
@@ -675,11 +676,11 @@ export function MediaLibraryPage() {
       return optimisticallyRemoveFromCache([], [id]);
     },
     onSuccess: () => {
-      pushToast({ title: "Folder deleted", tone: "success" });
+      pushToast({ title: t("Folder deleted"), tone: "success" });
     },
     onError: (e: Error, _id, context) => {
       restoreMediaCacheSnapshot(context);
-      pushToast({ title: "Cannot delete folder", description: e.message, tone: "error" });
+      pushToast({ title: t("Cannot delete folder"), description: e.message, tone: "error" });
     },
     onSettled: () => {
       invalidateMedia();
@@ -697,7 +698,7 @@ export function MediaLibraryPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Upload failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Upload failed"), description: e.message, tone: "error" }),
   });
 
   // Upload from URL handler
@@ -742,11 +743,10 @@ export function MediaLibraryPage() {
       }
     } catch (err) {
       pushToast({
-        title: "URL upload failed",
+        title: t("URL upload failed"),
         description:
           err instanceof Error
-            ? err.message
-            : "Ensure the remote URL allows browser CORS access.",
+            ? err.message: t("Ensure the remote URL allows browser CORS access."),
         tone: "error",
       });
     } finally {
@@ -804,10 +804,10 @@ export function MediaLibraryPage() {
     onSuccess: (updated) => {
       openAssetInspector(updated);
       invalidateMedia();
-      pushToast({ title: "Asset details saved", tone: "success" });
+      pushToast({ title: t("Asset details saved"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Update failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Update failed"), description: e.message, tone: "error" }),
   });
 
   const replaceMediaMut = useMutation({
@@ -821,10 +821,10 @@ export function MediaLibraryPage() {
         openAssetInspector(uploaded);
       }
       invalidateMedia();
-      pushToast({ title: "Uploaded replacement asset", tone: "success" });
+      pushToast({ title: t("Uploaded replacement asset"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Replace failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Replace failed"), description: e.message, tone: "error" }),
   });
 
   const cropMut = useMutation({
@@ -844,7 +844,7 @@ export function MediaLibraryPage() {
       pushToast({ title: "Image cropped & thumbnail regenerated", tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Crop failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Crop failed"), description: e.message, tone: "error" }),
   });
 
   const deleteSingleFileMut = useMutation({
@@ -862,11 +862,11 @@ export function MediaLibraryPage() {
       return optimisticallyRemoveFromCache([id], []);
     },
     onSuccess: () => {
-      pushToast({ title: "Asset deleted", tone: "success" });
+      pushToast({ title: t("Asset deleted"), tone: "success" });
     },
     onError: (e: Error, _vars, context) => {
       restoreMediaCacheSnapshot(context);
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" });
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" });
     },
     onSettled: () => {
       invalidateMedia();
@@ -900,7 +900,7 @@ export function MediaLibraryPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Move failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Move failed"), description: e.message, tone: "error" }),
   });
 
   const bulkDeleteMut = useMutation({
@@ -924,11 +924,11 @@ export function MediaLibraryPage() {
       return optimisticallyRemoveFromCache(fileIds, folderIds);
     },
     onSuccess: () => {
-      pushToast({ title: "Selected items deleted", tone: "success" });
+      pushToast({ title: t("Selected items deleted"), tone: "success" });
     },
     onError: (e: Error, _vars, context) => {
       restoreMediaCacheSnapshot(context);
-      pushToast({ title: "Bulk delete error", description: e.message, tone: "error" });
+      pushToast({ title: t("Bulk delete error"), description: e.message, tone: "error" });
     },
     onSettled: () => {
       invalidateMedia();
@@ -1046,20 +1046,20 @@ export function MediaLibraryPage() {
       {!bannerDismissed && (
         <div className="relative flex min-h-[48px] items-center justify-center gap-3.5 bg-gradient-to-r from-[#b7410e] via-[#6147ff] to-[#7b4bff] px-12 py-2 text-white">
           <p className="text-center text-[13px]">
-            <strong className="font-bold">Introducing the new Media Library</strong>{" "}
-            <span className="text-white/95">You&apos;re now using the revamped version.</span>
+            <strong className="font-bold">{t("Introducing the new Media Library")}</strong>{" "}
+            <span className="text-white/95">{t("You're now using the revamped version.")}</span>
           </p>
           <button
             type="button"
             onClick={() => setInfoDialogOpen(true)}
             className="inline-flex h-8 shrink-0 items-center justify-center rounded-[4px] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-xs transition-colors hover:bg-[#f6f6f9] cursor-pointer"
           >
-            Read blog post
+            {t("Read blog post")}
           </button>
           <button
             type="button"
             onClick={dismissBanner}
-            aria-label="Dismiss announcement"
+            aria-label={t("Dismiss announcement")}
             className="absolute right-3.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] bg-white text-[#666687] shadow-xs transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
           >
             <X className="h-3.5 w-3.5" strokeWidth={2.3} />
@@ -1073,7 +1073,7 @@ export function MediaLibraryPage() {
         <aside className="sticky top-0 flex min-h-[calc(100vh-48px)] w-[232px] shrink-0 flex-col border-r border-[#eaeaef] bg-white select-none">
           <div className="px-5 pt-5 pb-4">
             <h2 className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
-              Media library
+              {t("Media library")}
             </h2>
           </div>
 
@@ -1096,7 +1096,7 @@ export function MediaLibraryPage() {
                     activeFolderId === null ? "text-[#b7410e]" : "text-[#32324d]",
                   )}
                 />
-                <span>Home</span>
+                <span>{t("Home")}</span>
               </button>
             </div>
 
@@ -1105,12 +1105,12 @@ export function MediaLibraryPage() {
               <div className="mb-1.5 flex items-center gap-2 px-3">
                 <Folder className="h-3.5 w-3.5 text-[#8e8ea9]" />
                 <span className="text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                  Folders
+                  {t("Folders")}
                 </span>
               </div>
 
               {allFolders.length === 0 ? (
-                <p className="px-3 py-1 text-xs text-[#8e8ea9]">No folders yet</p>
+                <p className="px-3 py-1 text-xs text-[#8e8ea9]">{t("No folders yet")}</p>
               ) : (
                 <FolderTreeNodes
                   folders={allFolders}
@@ -1145,7 +1145,7 @@ export function MediaLibraryPage() {
                 </h1>
                 {uploadMut.isPending && (
                   <span className="ml-2 rounded-full bg-[#fdf2ed] px-2.5 py-0.5 text-xs font-semibold text-[#b7410e]">
-                    Uploading...
+                    {t("Uploading...")}
                   </span>
                 )}
               </div>
@@ -1157,7 +1157,7 @@ export function MediaLibraryPage() {
                     type="button"
                     className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#9a350a] cursor-pointer"
                   >
-                    <span>New</span>
+                    <span>{t("New")}</span>
                     <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />
                   </button>
                 </DropdownMenu.Trigger>
@@ -1172,7 +1172,7 @@ export function MediaLibraryPage() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <FolderPlus className="h-4 w-4 text-[#8e8ea9]" />
-                      <span>New folder</span>
+                      <span>{t("New folder")}</span>
                     </DropdownMenu.Item>
 
                     <DropdownMenu.Item
@@ -1180,7 +1180,7 @@ export function MediaLibraryPage() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <FileUp className="h-4 w-4 text-[#8e8ea9]" />
-                      <span>File upload</span>
+                      <span>{t("File upload")}</span>
                     </DropdownMenu.Item>
 
                     <DropdownMenu.Item
@@ -1188,7 +1188,7 @@ export function MediaLibraryPage() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-[4px] px-3 py-2 text-[13px] text-[#32324d] outline-none hover:bg-[#f6f6f9]"
                     >
                       <Link2 className="h-4 w-4 text-[#8e8ea9]" />
-                      <span>File upload from URL</span>
+                      <span>{t("File upload from URL")}</span>
                     </DropdownMenu.Item>
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>
@@ -1211,7 +1211,7 @@ export function MediaLibraryPage() {
                     )}
                   >
                     <ListFilter className="h-3.5 w-3.5" strokeWidth={2} />
-                    <span>Filter</span>
+                    <span>{t("Filter")}</span>
                     {activeFilterBadgeCount > 0 && (
                       <span className="rounded-full bg-[#b7410e] px-1.5 text-[10px] text-white">
                         {activeFilterBadgeCount}
@@ -1226,9 +1226,9 @@ export function MediaLibraryPage() {
                       <div className="w-44 rounded-[4px] border border-[#eaeaef] bg-white p-1.5 shadow-[0_4px_16px_rgba(33,33,52,0.1)]">
                         {(
                           [
-                            { id: "type", label: "Type" },
-                            { id: "created", label: "Creation date" },
-                            { id: "modified", label: "Last modified" },
+                            { id: "type", label: t("Type") },
+                            { id: "created", label: t("Creation date") },
+                            { id: "modified", label: t("Last modified") },
                           ] as const
                         ).map((cat) => {
                           const isCurrent = activeFilterSubmenu === cat.id;
@@ -1260,11 +1260,11 @@ export function MediaLibraryPage() {
                         <div className="w-44 rounded-[4px] border border-[#eaeaef] bg-white p-2 shadow-[0_4px_16px_rgba(33,33,52,0.1)]">
                           {(
                             [
-                              { id: "folder", label: "Folder" },
-                              { id: "picture", label: "Picture" },
-                              { id: "audio", label: "Audio" },
-                              { id: "video", label: "Video" },
-                              { id: "document", label: "Document" },
+                              { id: "folder", label: t("Folder") },
+                              { id: "picture", label: t("Picture") },
+                              { id: "audio", label: t("Audio") },
+                              { id: "video", label: t("Video") },
+                              { id: "document", label: t("Document") },
                             ] as const
                           ).map((item) => {
                             const checked = typeFilters.has(item.id);
@@ -1322,7 +1322,7 @@ export function MediaLibraryPage() {
                                 : "text-[#32324d] hover:bg-[#f6f6f9]",
                             )}
                           >
-                            <span>Select date range</span>
+                            <span>{t("Select date range")}</span>
                             <ChevronRight className="h-3.5 w-3.5 text-[#8e8ea9]" />
                           </button>
 
@@ -1330,7 +1330,7 @@ export function MediaLibraryPage() {
                             <div className="mt-1 space-y-2 border-t border-[#eaeaef] p-2">
                               <div>
                                 <label className="mb-0.5 block text-[10px] font-semibold text-[#666687] uppercase">
-                                  From
+                                  {t("From")}
                                 </label>
                                 <input
                                   type="date"
@@ -1344,7 +1344,7 @@ export function MediaLibraryPage() {
                               </div>
                               <div>
                                 <label className="mb-0.5 block text-[10px] font-semibold text-[#666687] uppercase">
-                                  To
+                                  {t("To")}
                                 </label>
                                 <input
                                   type="date"
@@ -1395,15 +1395,15 @@ export function MediaLibraryPage() {
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search"
-                    aria-label="Search media"
+                    placeholder={t("Search")}
+                    aria-label={t("Search media")}
                     className="h-8 w-52 rounded-[4px] border border-[#dcdce4] bg-white pr-7 pl-8 text-xs text-[#32324d] placeholder:text-[#8e8ea9] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                   {search && (
                     <button
                       type="button"
                       onClick={() => setSearch("")}
-                      aria-label="Clear search"
+                      aria-label={t("Clear search")}
                       className="absolute right-2 text-[#8e8ea9] hover:text-[#32324d] cursor-pointer"
                     >
                       <X className="h-3 w-3" />
@@ -1418,7 +1418,7 @@ export function MediaLibraryPage() {
                     onClick={clearAllFilters}
                     className="inline-flex h-8 items-center gap-1 rounded-[4px] bg-[#fdf2ed] px-2.5 text-xs font-medium text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                   >
-                    <span>Reset filters</span>
+                    <span>{t("Reset filters")}</span>
                     <X className="h-3 w-3" />
                   </button>
                 )}
@@ -1476,7 +1476,7 @@ export function MediaLibraryPage() {
                     )}
                   >
                     <ListIcon className="h-3.5 w-3.5" />
-                    <span>Table view</span>
+                    <span>{t("Table view")}</span>
                   </button>
                   <button
                     type="button"
@@ -1489,7 +1489,7 @@ export function MediaLibraryPage() {
                     )}
                   >
                     <LayoutGrid className="h-3.5 w-3.5" />
-                    <span>Grid view</span>
+                    <span>{t("Grid view")}</span>
                   </button>
                 </div>
               </div>
@@ -1566,7 +1566,7 @@ export function MediaLibraryPage() {
                                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                   >
                                     <Folder className="h-3.5 w-3.5" />
-                                    <span>Open folder</span>
+                                    <span>{t("Open folder")}</span>
                                   </DropdownMenu.Item>
                                   <DropdownMenu.Item
                                     onSelect={() => {
@@ -1576,7 +1576,7 @@ export function MediaLibraryPage() {
                                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                   >
                                     <Pencil className="h-3.5 w-3.5" />
-                                    <span>Rename</span>
+                                    <span>{t("Rename")}</span>
                                   </DropdownMenu.Item>
                                   <DropdownMenu.Item
                                     onSelect={() =>
@@ -1585,7 +1585,7 @@ export function MediaLibraryPage() {
                                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
-                                    <span>Delete</span>
+                                    <span>{t("Delete")}</span>
                                   </DropdownMenu.Item>
                                 </DropdownMenu.Content>
                               </DropdownMenu.Portal>
@@ -1675,7 +1675,7 @@ export function MediaLibraryPage() {
                                 onEdit={() => openAssetInspector(file)}
                                 onCopyLink={() => {
                                   navigator.clipboard.writeText(window.location.origin + file.url);
-                                  pushToast({ title: "Copied asset link", tone: "default" });
+                                  pushToast({ title: t("Copied asset link"), tone: "default" });
                                 }}
                                 onMove={() => {
                                   setSelectedFileIds(new Set([file.id]));
@@ -1708,7 +1708,7 @@ export function MediaLibraryPage() {
                           <button
                             type="button"
                             onClick={toggleMasterSelect}
-                            aria-label="Select all items"
+                            aria-label={t("Select all items")}
                             className={cn(
                               "flex h-[18px] w-[18px] items-center justify-center rounded-[4px] border transition-colors cursor-pointer",
                               isAllSelected || isPartiallySelected
@@ -1724,19 +1724,19 @@ export function MediaLibraryPage() {
                           </button>
                         </th>
                         <th className="px-3 py-3.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                          Name
+                          {t("Name")}
                         </th>
                         <th className="w-48 px-4 py-3.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                          Creation date
+                          {t("Creation date")}
                         </th>
                         <th className="w-48 px-4 py-3.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                          Last modified
+                          {t("Last modified")}
                         </th>
                         <th className="w-28 px-4 py-3.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                          Size
+                          {t("Size")}
                         </th>
                         <th className="w-14 py-3.5 pr-5 pl-2 text-right">
-                          <span className="sr-only">Actions</span>
+                          <span className="sr-only">{t("Actions")}</span>
                         </th>
                       </tr>
                     </thead>
@@ -1805,7 +1805,7 @@ export function MediaLibraryPage() {
                                       className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                     >
                                       <Folder className="h-3.5 w-3.5" />
-                                      <span>Open</span>
+                                      <span>{t("Open")}</span>
                                     </DropdownMenu.Item>
                                     <DropdownMenu.Item
                                       onSelect={() => {
@@ -1815,7 +1815,7 @@ export function MediaLibraryPage() {
                                       className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                                     >
                                       <Pencil className="h-3.5 w-3.5" />
-                                      <span>Rename</span>
+                                      <span>{t("Rename")}</span>
                                     </DropdownMenu.Item>
                                     <DropdownMenu.Item
                                       onSelect={() =>
@@ -1824,7 +1824,7 @@ export function MediaLibraryPage() {
                                       className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                                     >
                                       <Trash2 className="h-3.5 w-3.5" />
-                                      <span>Delete</span>
+                                      <span>{t("Delete")}</span>
                                     </DropdownMenu.Item>
                                   </DropdownMenu.Content>
                                 </DropdownMenu.Portal>
@@ -1885,7 +1885,7 @@ export function MediaLibraryPage() {
                                 onEdit={() => openAssetInspector(file)}
                                 onCopyLink={() => {
                                   navigator.clipboard.writeText(window.location.origin + file.url);
-                                  pushToast({ title: "Copied asset link", tone: "default" });
+                                  pushToast({ title: t("Copied asset link"), tone: "default" });
                                 }}
                                 onMove={() => {
                                   setSelectedFileIds(new Set([file.id]));
@@ -1935,8 +1935,8 @@ export function MediaLibraryPage() {
                       setMoveDestinationFolder(activeFolderId ? String(activeFolderId) : "root");
                       setMoveModalOpen(true);
                     }}
-                    title="Move to folder"
-                    aria-label="Move selected items"
+                    title={t("Move to folder")}
+                    aria-label={t("Move selected items")}
                     className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] transition-colors hover:bg-[#f6f6f9] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                   >
                     <ArrowRight className="h-3.5 w-3.5" />
@@ -1947,8 +1947,8 @@ export function MediaLibraryPage() {
                     type="button"
                     disabled={bulkDeleteMut.isPending}
                     onClick={() => setDeleteDialogState({ kind: "bulk" })}
-                    title="Delete selected"
-                    aria-label="Delete selected items"
+                    title={t("Delete selected")}
+                    aria-label={t("Delete selected items")}
                     className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1960,7 +1960,7 @@ export function MediaLibraryPage() {
                 <button
                   type="button"
                   onClick={clearSelection}
-                  aria-label="Clear selection"
+                  aria-label={t("Clear selection")}
                   className="inline-flex h-6 w-6 items-center justify-center rounded text-[#666687] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -1978,8 +1978,8 @@ export function MediaLibraryPage() {
       {/* Read Blog Post / Revamped Media Library Info Modal */}
       <Dialog open={infoDialogOpen} onOpenChange={setInfoDialogOpen}>
         <DialogContent
-          title="Revamped Media Library"
-          description="What's new in the RAPI Media Library experience"
+          title={t("Revamped Media Library")}
+          description={t("What's new in the RAPI Media Library experience")}
         >
           <div className="space-y-2.5 text-xs leading-relaxed text-[#666687]">
             <p>
@@ -1994,7 +1994,7 @@ export function MediaLibraryPage() {
                 onClick={() => setInfoDialogOpen(false)}
                 className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
-                Got it
+                {t("Got it")}
               </Button>
             </div>
           </div>
@@ -2003,7 +2003,7 @@ export function MediaLibraryPage() {
 
       {/* Create Folder Modal */}
       <Dialog open={folderCreateOpen} onOpenChange={setFolderCreateOpen}>
-        <DialogContent title="Add new folder">
+        <DialogContent title={t("Add new folder")}>
           <form
             className="space-y-3.5"
             onSubmit={(e) => {
@@ -2012,11 +2012,11 @@ export function MediaLibraryPage() {
             }}
           >
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Name</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Name")}</label>
               <Input
                 required
                 autoFocus
-                placeholder="e.g. demo"
+                placeholder={t("e.g. demo")}
                 value={folderName}
                 onChange={(e) => setFolderName(e.target.value)}
                 className="h-9"
@@ -2024,14 +2024,14 @@ export function MediaLibraryPage() {
             </div>
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="secondary" onClick={() => setFolderCreateOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={!folderName.trim() || createFolderMut.isPending}
                 className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
-                Create
+                {t("Create")}
               </Button>
             </div>
           </form>
@@ -2043,7 +2043,7 @@ export function MediaLibraryPage() {
         open={Boolean(renameFolderTarget)}
         onOpenChange={(o) => !o && setRenameFolderTarget(null)}
       >
-        <DialogContent title="Rename folder">
+        <DialogContent title={t("Rename folder")}>
           <form
             className="space-y-3.5"
             onSubmit={(e) => {
@@ -2052,7 +2052,7 @@ export function MediaLibraryPage() {
             }}
           >
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Folder name</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Folder name")}</label>
               <Input
                 required
                 autoFocus
@@ -2067,14 +2067,14 @@ export function MediaLibraryPage() {
                 variant="secondary"
                 onClick={() => setRenameFolderTarget(null)}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={!renameFolderValue.trim() || renameFolderMut.isPending}
                 className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
-                Save
+                {t("Save")}
               </Button>
             </div>
           </form>
@@ -2084,16 +2084,16 @@ export function MediaLibraryPage() {
       {/* File Upload from URL Modal */}
       <Dialog open={urlUploadOpen} onOpenChange={setUrlUploadOpen}>
         <DialogContent
-          title="File upload from URL"
-          description="Enter one URL per line to fetch and upload directly into the current folder."
+          title={t("File upload from URL")}
+          description={t("Enter one URL per line to fetch and upload directly into the current folder.")}
         >
           <form className="space-y-3.5" onSubmit={handleUploadFromUrl}>
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">URL</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("URL")}</label>
               <textarea
                 rows={4}
                 required
-                placeholder="https://images.example.com/banner.png"
+                placeholder={t("https://images.example.com/banner.png")}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3 py-2 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
@@ -2101,7 +2101,7 @@ export function MediaLibraryPage() {
             </div>
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="secondary" onClick={() => setUrlUploadOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
@@ -2117,22 +2117,22 @@ export function MediaLibraryPage() {
 
       {/* Move Elements to Folder Modal */}
       <Dialog open={moveModalOpen} onOpenChange={setMoveModalOpen}>
-        <DialogContent title="Move elements to">
+        <DialogContent title={t("Move elements to")}>
           <div className="space-y-3.5">
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Location</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Location")}</label>
               <Select
                 value={moveDestinationFolder}
                 onValueChange={setMoveDestinationFolder}
                 options={[
-                  { value: "root", label: "Home (Media Library Root)" },
+                  { value: "root", label: t("Home (Media Library Root)") },
                   ...allFolders.map((f) => ({ value: String(f.id), label: f.name })),
                 ]}
               />
             </div>
             <div className="flex justify-end gap-2 pt-1">
               <Button type="button" variant="secondary" onClick={() => setMoveModalOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="button"
@@ -2150,7 +2150,7 @@ export function MediaLibraryPage() {
       {/* Right-Hand Strapi Asset Details Inspector Drawer (matches screenshot pixel-for-pixel) */}
       {selectedAsset && (
         <aside
-          aria-label="Asset details"
+          aria-label={t("Asset details")}
           className="fixed top-0 right-0 bottom-0 z-30 flex w-full max-w-[392px] flex-col border-l border-[#eaeaef] bg-white shadow-[-4px_0_24px_rgba(33,33,52,0.08)]"
         >
           {/* Hidden single-file input for Replace Media button */}
@@ -2177,8 +2177,8 @@ export function MediaLibraryPage() {
             <button
               type="button"
               onClick={() => setSelectedAsset(null)}
-              title="Close details"
-              aria-label="Close asset details"
+              title={t("Close details")}
+              aria-label={t("Close asset details")}
               className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <ArrowRight className="h-4 w-4" />
@@ -2224,8 +2224,8 @@ export function MediaLibraryPage() {
                   <button
                     type="button"
                     onClick={() => openCropDialog(selectedAsset)}
-                    title="Crop image"
-                    aria-label="Crop image"
+                    title={t("Crop image")}
+                    aria-label={t("Crop image")}
                     className="absolute top-2.5 right-2.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] shadow-xs transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                   >
                     <Crop className="h-3.5 w-3.5" />
@@ -2235,12 +2235,12 @@ export function MediaLibraryPage() {
 
               {/* File info Section */}
               <div>
-                <h3 className="mb-2.5 text-[15px] font-bold text-[#32324d]">File info</h3>
+                <h3 className="mb-2.5 text-[15px] font-bold text-[#32324d]">{t("File info")}</h3>
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-3.5 rounded-[4px] bg-[#f6f6f9] p-4">
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Creation date
+                      {t("Creation date")}
                     </div>
                     <div className="mt-0.5 text-[12px] leading-snug text-[#666687]">
                       {formatDetailedDateTime(selectedAsset.createdAt)}
@@ -2249,7 +2249,7 @@ export function MediaLibraryPage() {
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Last updated
+                      {t("Last updated")}
                     </div>
                     <div className="mt-0.5 text-[12px] leading-snug text-[#666687]">
                       {formatDetailedDateTime(selectedAsset.updatedAt)}
@@ -2258,14 +2258,14 @@ export function MediaLibraryPage() {
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Created by
+                      {t("Created by")}
                     </div>
                     <div className="mt-0.5 text-[12px] text-[#666687]">-</div>
                   </div>
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Size
+                      {t("Size")}
                     </div>
                     <div className="tabular mt-0.5 text-[12px] text-[#666687]">
                       {formatFileSize(selectedAsset.size)}
@@ -2274,7 +2274,7 @@ export function MediaLibraryPage() {
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Dimensions
+                      {t("Dimensions")}
                     </div>
                     <div className="tabular mt-0.5 text-[12px] text-[#666687]">
                       {selectedAsset.width && selectedAsset.height
@@ -2285,7 +2285,7 @@ export function MediaLibraryPage() {
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Extension
+                      {t("Extension")}
                     </div>
                     <div className="mt-0.5 text-[12px] text-[#666687]">
                       {selectedAsset.ext ? selectedAsset.ext.replace(".", "").toLowerCase() : "-"}
@@ -2294,7 +2294,7 @@ export function MediaLibraryPage() {
 
                   <div>
                     <div className="text-[10px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                      Asset ID
+                      {t("Asset ID")}
                     </div>
                     <div className="tabular mt-0.5 text-[12px] text-[#666687]">
                       {selectedAsset.id}
@@ -2307,7 +2307,7 @@ export function MediaLibraryPage() {
               <div className="space-y-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                    File name<span className="text-[#d02b20]">*</span>
+                    {t("File name")}<span className="text-[#d02b20]">*</span>
                   </label>
                   <input
                     type="text"
@@ -2320,21 +2320,21 @@ export function MediaLibraryPage() {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                    Location<span className="text-[#d02b20]">*</span>
+                    {t("Location")}<span className="text-[#d02b20]">*</span>
                   </label>
                   <Select
                     value={editFolder}
                     onValueChange={setEditFolder}
                     className="h-10 rounded-[4px] border-[#dcdce4] px-3.5 text-[13px]"
                     options={[
-                      { value: "root", label: "Home" },
+                      { value: "root", label: t("Home") },
                       ...allFolders.map((f) => ({ value: String(f.id), label: f.name })),
                     ]}
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Caption</label>
+                  <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Caption")}</label>
                   <input
                     type="text"
                     value={editCaption}
@@ -2345,7 +2345,7 @@ export function MediaLibraryPage() {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-[#32324d]">
-                    Alternative text
+                    {t("Alternative text")}
                   </label>
                   <textarea
                     rows={2}
@@ -2354,7 +2354,7 @@ export function MediaLibraryPage() {
                     className="w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 py-2 text-[13px] text-[#32324d] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                   <p className="mt-1 text-[11px] text-[#666687]">
-                    This text will be displayed if the asset can&apos;t be shown.
+                    {t("This text will be displayed if the asset can't be shown.")}
                   </p>
                 </div>
               </div>
@@ -2366,8 +2366,8 @@ export function MediaLibraryPage() {
                 {/* 1. Delete Button */}
                 <button
                   type="button"
-                  title="Delete"
-                  aria-label="Delete asset"
+                  title={t("Delete")}
+                  aria-label={t("Delete asset")}
                   disabled={deleteSingleFileMut.isPending}
                   onClick={() => setDeleteDialogState({ kind: "file", id: selectedAsset.id })}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
@@ -2378,13 +2378,13 @@ export function MediaLibraryPage() {
                 {/* 2. Copy Link Button */}
                 <button
                   type="button"
-                  title="Copy link"
-                  aria-label="Copy link"
+                  title={t("Copy link")}
+                  aria-label={t("Copy link")}
                   onClick={() => {
                     navigator.clipboard.writeText(window.location.origin + selectedAsset.url);
                     setCopiedUrl(true);
                     setTimeout(() => setCopiedUrl(false), 1500);
-                    pushToast({ title: "Copied link to clipboard", tone: "default" });
+                    pushToast({ title: t("Copied link to clipboard"), tone: "default" });
                   }}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
@@ -2399,8 +2399,8 @@ export function MediaLibraryPage() {
                 <a
                   href={selectedAsset.url}
                   download={selectedAsset.name}
-                  title="Download"
-                  aria-label="Download asset"
+                  title={t("Download")}
+                  aria-label={t("Download asset")}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -2409,8 +2409,8 @@ export function MediaLibraryPage() {
                 {/* 4. Replace Media Button */}
                 <button
                   type="button"
-                  title="Replace media"
-                  aria-label="Replace media"
+                  title={t("Replace media")}
+                  aria-label={t("Replace media")}
                   disabled={replaceMediaMut.isPending}
                   onClick={() => replaceInputRef.current?.click()}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] disabled:opacity-50 cursor-pointer"
@@ -2450,7 +2450,7 @@ export function MediaLibraryPage() {
             ? `Delete ${totalSelectedCount} ${totalSelectedCount === 1 ? "item" : "items"}?`
             : "Delete 1 item?"
         }
-        description="Are you sure you want to delete the selected items?"
+        description={t("Are you sure you want to delete the selected items?")}
         loading={
           bulkDeleteMut.isPending ||
           deleteSingleFileMut.isPending ||
@@ -2474,8 +2474,8 @@ export function MediaLibraryPage() {
       {/* Crop & Resize Dialog */}
       <Dialog open={cropOpen} onOpenChange={setCropOpen}>
         <DialogContent
-          title="Crop & resize image"
-          description="Crops the asset via the Rust image engine and regenerates responsive thumbnails."
+          title={t("Crop & resize image")}
+          description={t("Crops the asset via the Rust image engine and regenerates responsive thumbnails.")}
         >
           <form
             className="space-y-3"
@@ -2486,7 +2486,7 @@ export function MediaLibraryPage() {
           >
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#32324d]">Origin X (px)</label>
+                <label className="mb-1 block text-xs font-bold text-[#32324d]">{t("Origin X (px)")}</label>
                 <Input
                   type="number"
                   min={0}
@@ -2495,7 +2495,7 @@ export function MediaLibraryPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#32324d]">Origin Y (px)</label>
+                <label className="mb-1 block text-xs font-bold text-[#32324d]">{t("Origin Y (px)")}</label>
                 <Input
                   type="number"
                   min={0}
@@ -2505,7 +2505,7 @@ export function MediaLibraryPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#32324d]">
-                  Crop width (px)
+                  {t("Crop width (px)")}
                 </label>
                 <Input
                   type="number"
@@ -2516,7 +2516,7 @@ export function MediaLibraryPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#32324d]">
-                  Crop height (px)
+                  {t("Crop height (px)")}
                 </label>
                 <Input
                   type="number"
@@ -2530,24 +2530,24 @@ export function MediaLibraryPage() {
             <div className="grid grid-cols-2 gap-2.5 border-t border-[#eaeaef] pt-2.5">
               <div>
                 <label className="mb-1 block text-[11px] font-semibold text-[#666687]">
-                  Resize width (optional)
+                  {t("Resize width (optional)")}
                 </label>
                 <Input
                   type="number"
                   min={1}
-                  placeholder="Keep cropped"
+                  placeholder={t("Keep cropped")}
                   value={resizeW}
                   onChange={(e) => setResizeW(e.target.value)}
                 />
               </div>
               <div>
                 <label className="mb-1 block text-[11px] font-semibold text-[#666687]">
-                  Resize height (optional)
+                  {t("Resize height (optional)")}
                 </label>
                 <Input
                   type="number"
                   min={1}
-                  placeholder="Keep cropped"
+                  placeholder={t("Keep cropped")}
                   value={resizeH}
                   onChange={(e) => setResizeH(e.target.value)}
                 />
@@ -2556,14 +2556,14 @@ export function MediaLibraryPage() {
 
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => setCropOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={cropMut.isPending}
                 className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
               >
-                Apply crop
+                {t("Apply crop")}
               </Button>
             </div>
           </form>
@@ -2608,7 +2608,7 @@ function AssetRowDropdown({
             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <Pencil className="h-3.5 w-3.5" />
-            <span>Details / Edit</span>
+            <span>{t("Details / Edit")}</span>
           </DropdownMenu.Item>
 
           <DropdownMenu.Item
@@ -2616,7 +2616,7 @@ function AssetRowDropdown({
             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <Copy className="h-3.5 w-3.5" />
-            <span>Copy link</span>
+            <span>{t("Copy link")}</span>
           </DropdownMenu.Item>
 
           <DropdownMenu.Item
@@ -2625,7 +2625,7 @@ function AssetRowDropdown({
           >
             <a href={file.url} download={file.name}>
               <Download className="h-3.5 w-3.5" />
-              <span>Download</span>
+              <span>{t("Download")}</span>
             </a>
           </DropdownMenu.Item>
 
@@ -2634,7 +2634,7 @@ function AssetRowDropdown({
             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
           >
             <ArrowRight className="h-3.5 w-3.5" />
-            <span>Move to...</span>
+            <span>{t("Move to...")}</span>
           </DropdownMenu.Item>
 
           <div className="my-1 h-px bg-[#eaeaef]" />
@@ -2644,7 +2644,7 @@ function AssetRowDropdown({
             className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            <span>Delete</span>
+            <span>{t("Delete")}</span>
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Portal>

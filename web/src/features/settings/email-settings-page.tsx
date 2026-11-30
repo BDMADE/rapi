@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, HelpCircle, Loader2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -8,8 +9,8 @@ import { cn } from "@/lib/utils";
 const SIMPLE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const EMAIL_PROVIDER_OPTIONS: { value: string; label: string }[] = [
-  { value: "sendmail", label: "sendmail" },
-  { value: "nodemailer", label: "nodemailer" },
+  { value: "sendmail", label: t("sendmail") },
+  { value: "nodemailer", label: t("nodemailer") },
 ];
 
 function SolidEnvelopeIcon({ className }: { className?: string }) {
@@ -213,14 +214,14 @@ export function EmailSettingsPage() {
       setSmtpPassword("");
       setClearSavedPassword(false);
       pushToast({
-        title: "Saved",
-        description: "Email plugin configuration updated.",
+        title: t("Saved"),
+        description: t("Email plugin configuration updated."),
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save configuration",
+        title: t("Failed to save configuration"),
         description: e.message,
         tone: "error",
       }),
@@ -235,14 +236,14 @@ export function EmailSettingsPage() {
       queryClient.invalidateQueries({ queryKey: ["email-outbox"] });
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
       pushToast({
-        title: "Success",
+        title: t("Success"),
         description: `Email sent to ${trimmedRecipient}`,
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to send test email",
+        title: t("Failed to send test email"),
         description: e.message,
         tone: "error",
       }),
@@ -269,10 +270,10 @@ export function EmailSettingsPage() {
         <div className="mb-7 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Configuration
+              {t("Configuration")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              Test the settings for the Email plugin
+              {t("Test the settings for the Email plugin")}
             </p>
           </div>
 
@@ -281,7 +282,7 @@ export function EmailSettingsPage() {
               href="https://docs.strapi.io/dev-docs/plugins/email"
               target="_blank"
               rel="noreferrer"
-              aria-label="Email plugin documentation"
+              aria-label={t("Email plugin documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -303,7 +304,7 @@ export function EmailSettingsPage() {
               ) : (
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               )}
-              <span>Save</span>
+              <span>{t("Save")}</span>
             </button>
           </div>
         </div>
@@ -316,7 +317,7 @@ export function EmailSettingsPage() {
           >
             <div>
               <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-                Configuration
+                {t("Configuration")}
               </h2>
               <p className="mt-0.5 text-[12px] leading-5 text-[#32324d]">
                 Configure your email plugin settings below or checkout this{" "}
@@ -326,7 +327,7 @@ export function EmailSettingsPage() {
                   rel="noreferrer"
                   className="text-[#b7410e] underline hover:text-[#9a350a]"
                 >
-                  Link
+                  {t("Link")}
                 </a>{" "}
                 for the documentation.
               </p>
@@ -338,14 +339,14 @@ export function EmailSettingsPage() {
                   htmlFor="email-default-sender-name"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Default sender name
+                  {t("Default sender name")}
                 </label>
                 <input
                   id="email-default-sender-name"
                   type="text"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
-                  placeholder="ex: Strapi"
+                  placeholder={t("ex: Strapi")}
                   className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                 />
               </div>
@@ -355,7 +356,7 @@ export function EmailSettingsPage() {
                   htmlFor="email-default-sender-email"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Default sender email<span className="ml-0.5 text-[#d02b20]">*</span>
+                  {t("Default sender email")}<span className="ml-0.5 text-[#d02b20]">*</span>
                 </label>
                 <input
                   id="email-default-sender-email"
@@ -363,7 +364,7 @@ export function EmailSettingsPage() {
                   required
                   value={senderEmail}
                   onChange={(e) => setSenderEmail(e.target.value)}
-                  placeholder="no-reply@strapi.io"
+                  placeholder={t("no-reply@strapi.io")}
                   className={cn(
                     "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                     senderEmail.trim().length > 0 && !isSenderEmailValid
@@ -373,7 +374,7 @@ export function EmailSettingsPage() {
                 />
                 {senderEmail.trim().length > 0 && !isSenderEmailValid && (
                   <p className="mt-1 text-[11px] text-[#d02b20]">
-                    Please enter a valid email address
+                    {t("Please enter a valid email address")}
                   </p>
                 )}
               </div>
@@ -383,7 +384,7 @@ export function EmailSettingsPage() {
                   htmlFor="email-default-response-email"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Default response email
+                  {t("Default response email")}
                 </label>
                 <input
                   id="email-default-response-email"
@@ -400,7 +401,7 @@ export function EmailSettingsPage() {
                   htmlFor="email-provider-select"
                   className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                 >
-                  Email provider
+                  {t("Email provider")}
                 </label>
                 <ProviderSelect value={provider} onChange={setProvider} />
               </div>
@@ -415,14 +416,14 @@ export function EmailSettingsPage() {
                       htmlFor="email-smtp-host"
                       className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                     >
-                      SMTP host<span className="ml-0.5 text-[#d02b20]">*</span>
+                      {t("SMTP host")}<span className="ml-0.5 text-[#d02b20]">*</span>
                     </label>
                     <input
                       id="email-smtp-host"
                       type="text"
                       value={smtpHost}
                       onChange={(e) => setSmtpHost(e.target.value)}
-                      placeholder="ex: smtp.example.com"
+                      placeholder={t("ex: smtp.example.com")}
                       className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
@@ -432,7 +433,7 @@ export function EmailSettingsPage() {
                       htmlFor="email-smtp-port"
                       className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                     >
-                      SMTP port<span className="ml-0.5 text-[#d02b20]">*</span>
+                      {t("SMTP port")}<span className="ml-0.5 text-[#d02b20]">*</span>
                     </label>
                     <input
                       id="email-smtp-port"
@@ -451,14 +452,14 @@ export function EmailSettingsPage() {
                       htmlFor="email-smtp-username"
                       className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                     >
-                      SMTP username
+                      {t("SMTP username")}
                     </label>
                     <input
                       id="email-smtp-username"
                       type="text"
                       value={smtpUsername}
                       onChange={(e) => setSmtpUsername(e.target.value)}
-                      placeholder="ex: user@example.com"
+                      placeholder={t("ex: user@example.com")}
                       className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                     />
                   </div>
@@ -469,7 +470,7 @@ export function EmailSettingsPage() {
                         htmlFor="email-smtp-password"
                         className="block text-[12px] font-bold text-[#32324d]"
                       >
-                        SMTP password
+                        {t("SMTP password")}
                       </label>
                       {hasSavedPassword && (
                         <button
@@ -480,7 +481,7 @@ export function EmailSettingsPage() {
                           }}
                           className="text-[11px] font-medium text-[#b7410e] hover:underline cursor-pointer"
                         >
-                          Clear saved password
+                          {t("Clear saved password")}
                         </button>
                       )}
                     </div>
@@ -508,7 +509,7 @@ export function EmailSettingsPage() {
           {/* Card 2: Test email delivery */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-8 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
             <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-              Test email delivery
+              {t("Test email delivery")}
             </h2>
 
             <form onSubmit={handleSendTestSubmit} className="mt-4">
@@ -518,14 +519,14 @@ export function EmailSettingsPage() {
                     htmlFor="email-test-recipient"
                     className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                   >
-                    Recipient email
+                    {t("Recipient email")}
                   </label>
                   <input
                     id="email-test-recipient"
                     type="email"
                     value={recipientEmail}
                     onChange={(e) => setRecipientEmail(e.target.value)}
-                    placeholder="ex: developer@example.com"
+                    placeholder={t("ex: developer@example.com")}
                     className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                   />
                 </div>
@@ -551,7 +552,7 @@ export function EmailSettingsPage() {
                       }
                     />
                   )}
-                  <span>Send test email</span>
+                  <span>{t("Send test email")}</span>
                 </button>
               </div>
             </form>

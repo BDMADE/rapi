@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -89,7 +90,7 @@ export function MediaPicker({
       pushToast({ title: "Uploaded & attached media", tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Upload failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Upload failed"), description: e.message, tone: "error" }),
   });
 
   const toggleSelect = (file: MediaFileDto) => {
@@ -132,7 +133,7 @@ export function MediaPicker({
                   type="button"
                   className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#b7410e] hover:text-[#9a350a] cursor-pointer"
                 >
-                  <span>Add asset</span>
+                  <span>{t("Add asset")}</span>
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
               </DropdownMenu.Trigger>
@@ -147,14 +148,14 @@ export function MediaPicker({
                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <FolderOpen className="h-3.5 w-3.5" />
-                    <span>From Media Library</span>
+                    <span>{t("From Media Library")}</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     onSelect={() => inputRef.current?.click()}
                     className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
                     <UploadCloud className="h-3.5 w-3.5" />
-                    <span>From computer</span>
+                    <span>{t("From computer")}</span>
                   </DropdownMenu.Item>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
@@ -247,7 +248,7 @@ export function MediaPicker({
                     <button
                       type="button"
                       onClick={() => removeId(id)}
-                      aria-label="Remove asset"
+                      aria-label={t("Remove asset")}
                       className="ml-1 rounded p-0.5 text-[#8e8ea9] hover:bg-[#fcecea] hover:text-[#d02b20] cursor-pointer"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -282,7 +283,7 @@ export function MediaPicker({
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search media by filename, alt text, or caption..."
+                  placeholder={t("Search media by filename, alt text, or caption...")}
                   className="h-8 pl-8 text-xs"
                 />
               </div>

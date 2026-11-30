@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HelpCircle, LogOut } from "lucide-react";
 import { useState } from "react";
@@ -84,11 +85,11 @@ export function ActiveDevicesPage() {
         clearSession();
         navigate("/login", { replace: true });
       } else {
-        pushToast({ title: "Session ended", tone: "success" });
+        pushToast({ title: t("Session ended"), tone: "success" });
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Failed to end session", description: e.message, tone: "error" }),
+      pushToast({ title: t("Failed to end session"), description: e.message, tone: "error" }),
   });
 
   const revokeOthersMut = useMutation({
@@ -96,10 +97,10 @@ export function ActiveDevicesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["my-sessions"] });
       setConfirmAction(null);
-      pushToast({ title: "Logged out of other devices", tone: "success" });
+      pushToast({ title: t("Logged out of other devices"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Action failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Action failed"), description: e.message, tone: "error" }),
   });
 
   const revokeAllMut = useMutation({
@@ -110,7 +111,7 @@ export function ActiveDevicesPage() {
       navigate("/login", { replace: true });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Action failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Action failed"), description: e.message, tone: "error" }),
   });
 
   const sessions = sessionsQuery.data ?? [];
@@ -137,10 +138,10 @@ export function ActiveDevicesPage() {
         <div className="mb-7 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Active Devices
+              {t("Active Devices")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              These are the devices and sessions currently signed in to your account.
+              {t("These are the devices and sessions currently signed in to your account.")}
             </p>
           </div>
 
@@ -149,7 +150,7 @@ export function ActiveDevicesPage() {
               href="https://docs.strapi.io/user-docs/settings/managing-users"
               target="_blank"
               rel="noreferrer"
-              aria-label="Active devices documentation"
+              aria-label={t("Active devices documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -162,7 +163,7 @@ export function ActiveDevicesPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] transition-colors hover:bg-[#fbe5da] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Log out of other devices</span>
+              <span>{t("Log out of other devices")}</span>
             </button>
 
             <button
@@ -172,7 +173,7 @@ export function ActiveDevicesPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] px-3.5 text-xs font-semibold text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Log out of all devices</span>
+              <span>{t("Log out of all devices")}</span>
             </button>
           </div>
         </div>
@@ -181,21 +182,21 @@ export function ActiveDevicesPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {sessionsQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading active devices...
+              {t("Loading active devices...")}
             </div>
           ) : sessions.length === 0 ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              No active sessions found.
+              {t("No active sessions found.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[38%] px-6 py-4">DEVICE</th>
-                    <th className="w-[22%] px-6 py-4">SIGNED IN</th>
-                    <th className="w-[22%] px-6 py-4">LAST USED</th>
-                    <th className="px-6 py-4 text-right">ACTIONS</th>
+                    <th className="w-[38%] px-6 py-4">{t("DEVICE")}</th>
+                    <th className="w-[22%] px-6 py-4">{t("SIGNED IN")}</th>
+                    <th className="w-[22%] px-6 py-4">{t("LAST USED")}</th>
+                    <th className="px-6 py-4 text-right">{t("ACTIONS")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#f0f0f5] text-[13px] text-[#32324d]">
@@ -208,7 +209,7 @@ export function ActiveDevicesPage() {
                           </span>
                           {session.isCurrent && (
                             <span className="inline-flex items-center rounded-[4px] bg-[#eaeaef] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                              THIS DEVICE
+                              {t("THIS DEVICE")}
                             </span>
                           )}
                         </div>
@@ -223,7 +224,7 @@ export function ActiveDevicesPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmAction({ kind: "single", session })}
-                          aria-label="End this session"
+                          aria-label={t("End this session")}
                           className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fcecea] hover:text-[#d02b20] cursor-pointer"
                         >
                           <LogOut className="h-3.5 w-3.5" />
@@ -245,13 +246,13 @@ export function ActiveDevicesPage() {
       >
         <DialogContent
           hideHeader
-          title="Confirmation"
+          title={t("Confirmation")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[420px] rounded-[4px] border border-[#eaeaef] bg-white p-6 shadow-[0_12px_40px_rgba(33,33,52,0.28)]"
         >
           <div>
             <h3 className="text-center text-[18px] leading-6 font-bold text-[#32324d]">
-              Confirmation
+              {t("Confirmation")}
             </h3>
 
             <div className="mt-5">
@@ -273,7 +274,7 @@ export function ActiveDevicesPage() {
                 onClick={() => setConfirmAction(null)}
                 className="inline-flex h-9 w-full items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"

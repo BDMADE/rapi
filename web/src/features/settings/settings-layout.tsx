@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -15,55 +16,55 @@ interface SettingsNavSection {
 
 const SETTINGS_SECTIONS: SettingsNavSection[] = [
   {
-    title: "GLOBAL SETTINGS",
+    title: t("GLOBAL SETTINGS"),
     items: [
       {
-        label: "Overview",
+        label: t("Overview"),
         to: "/settings/application-infos",
         aliases: ["/settings", "/settings/general"],
       },
-      { label: "API Tokens", to: "/settings/api-tokens", matchPrefix: true },
-      { label: "Content History", to: "/settings/content-history" },
-      { label: "Releases", to: "/settings/releases", matchPrefix: true },
-      { label: "Internationalization", to: "/settings/i18n" },
-      { label: "Media Library", to: "/settings/media-library" },
-      { label: "Plugins", to: "/settings/plugins" },
-      { label: "Review Workflows", to: "/settings/workflows", matchPrefix: true },
-      { label: "Single Sign-On", to: "/settings/sso" },
-      { label: "Transfer Tokens", to: "/settings/transfer-tokens", matchPrefix: true },
-      { label: "Webhooks", to: "/settings/webhooks", matchPrefix: true },
+      { label: t("API Tokens"), to: "/settings/api-tokens", matchPrefix: true },
+      { label: t("Content History"), to: "/settings/content-history" },
+      { label: t("Releases"), to: "/settings/releases", matchPrefix: true },
+      { label: t("Internationalization"), to: "/settings/i18n" },
+      { label: t("Media Library"), to: "/settings/media-library" },
+      { label: t("Plugins"), to: "/settings/plugins" },
+      { label: t("Review Workflows"), to: "/settings/workflows", matchPrefix: true },
+      { label: t("Single Sign-On"), to: "/settings/sso" },
+      { label: t("Transfer Tokens"), to: "/settings/transfer-tokens", matchPrefix: true },
+      { label: t("Webhooks"), to: "/settings/webhooks", matchPrefix: true },
     ],
   },
   {
-    title: "ADMINISTRATION PANEL",
+    title: t("ADMINISTRATION PANEL"),
     items: [
       {
-        label: "Roles",
+        label: t("Roles"),
         to: "/settings/roles",
         aliases: ["/roles", "/admin/roles"],
         matchPrefix: true,
       },
       {
-        label: "Users",
+        label: t("Users"),
         to: "/settings/users",
         aliases: ["/users", "/admin/users"],
         matchPrefix: true,
       },
-      { label: "Admin Tokens", to: "/settings/admin-tokens", matchPrefix: true },
-      { label: "Audit Logs", to: "/settings/audit-logs" },
+      { label: t("Admin Tokens"), to: "/settings/admin-tokens", matchPrefix: true },
+      { label: t("Audit Logs"), to: "/settings/audit-logs" },
     ],
   },
   {
-    title: "EMAIL PLUGIN",
-    items: [{ label: "Configuration", to: "/settings/email" }],
+    title: t("EMAIL PLUGIN"),
+    items: [{ label: t("Configuration"), to: "/settings/email" }],
   },
   {
     title: "USERS & PERMISSIONS PLUGIN",
     items: [
-      { label: "Roles", to: "/settings/users-permissions/roles", matchPrefix: true },
-      { label: "Providers", to: "/settings/users-permissions/providers" },
-      { label: "Email templates", to: "/settings/users-permissions/email-templates" },
-      { label: "Advanced settings", to: "/settings/users-permissions/advanced-settings" },
+      { label: t("Roles"), to: "/settings/users-permissions/roles", matchPrefix: true },
+      { label: t("Providers"), to: "/settings/users-permissions/providers" },
+      { label: t("Email templates"), to: "/settings/users-permissions/email-templates" },
+      { label: t("Advanced settings"), to: "/settings/users-permissions/advanced-settings" },
     ],
   },
 ];
@@ -101,7 +102,7 @@ export function SettingsLayout() {
       <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-[#eaeaef] bg-white select-none">
         <div className="px-5 pt-5 pb-3.5">
           <h2 className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
-            Settings
+            {t("Settings")}
           </h2>
           <div className="mt-4 h-px w-full bg-[#eaeaef]" />
         </div>

@@ -1,3 +1,4 @@
+import { setInterfaceLanguage, t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -29,35 +30,35 @@ import { cn } from "@/lib/utils";
 
 const RAIL_ITEMS = [
   {
-    label: "Home",
+    label: t("Home"),
     to: "/",
     icon: Home,
     end: true,
     matchPrefix: undefined,
   },
   {
-    label: "Content Manager",
+    label: t("Content Manager"),
     to: "/content-manager",
     icon: Feather,
     end: false,
     matchPrefix: "/content-manager",
   },
   {
-    label: "Releases",
+    label: t("Releases"),
     to: "/releases",
     icon: Send,
     end: false,
     matchPrefix: "/releases",
   },
   {
-    label: "Media Library",
+    label: t("Media Library"),
     to: "/media-library",
     icon: ImageIcon,
     end: false,
     matchPrefix: "/media-library",
   },
   {
-    label: "Content-Type Builder",
+    label: t("Content-Type Builder"),
     to: "/content-type-builder",
     icon: LayoutGrid,
     end: false,
@@ -71,7 +72,7 @@ const RAIL_ITEMS = [
     matchPrefix: "/marketplace",
   },
   {
-    label: "Settings",
+    label: t("Settings"),
     to: "/settings/application-infos",
     icon: Settings,
     end: false,
@@ -99,50 +100,50 @@ function getInitials(firstname?: string, lastname?: string, email?: string): str
 
 function resolvePageTitle(pathname: string): string {
   const suffix = "RAPI Admin";
-  if (pathname === "/") return `Home - ${suffix}`;
-  if (pathname.startsWith("/content-manager")) return `Content Manager - ${suffix}`;
-  if (pathname.startsWith("/media-library")) return `Media Library - ${suffix}`;
-  if (pathname.startsWith("/content-type-builder")) return `Content-Type Builder - ${suffix}`;
-  if (pathname.startsWith("/releases")) return `Releases - ${suffix}`;
-  if (pathname.startsWith("/marketplace")) return `Marketplace - ${suffix}`;
-  if (pathname === "/account/active-devices") return `Active Devices - ${suffix}`;
-  if (pathname.startsWith("/account")) return `Profile settings - ${suffix}`;
+  if (pathname === "/") return `${t("Home")} - ${suffix}`;
+  if (pathname.startsWith("/content-manager")) return `${t("Content Manager")} - ${suffix}`;
+  if (pathname.startsWith("/media-library")) return `${t("Media Library")} - ${suffix}`;
+  if (pathname.startsWith("/content-type-builder")) return `${t("Content-Type Builder")} - ${suffix}`;
+  if (pathname.startsWith("/releases")) return `${t("Releases")} - ${suffix}`;
+  if (pathname.startsWith("/marketplace")) return `${t("Marketplace")} - ${suffix}`;
+  if (pathname === "/account/active-devices") return `${t("Active Devices")} - ${suffix}`;
+  if (pathname.startsWith("/account")) return `${t("Profile settings")} - ${suffix}`;
   if (pathname.startsWith("/settings")) {
     if (pathname.includes("/application-infos") || pathname === "/settings" || pathname.includes("/general")) {
-      return `Settings - Overview - ${suffix}`;
+      return `${t("Settings - Overview")} - ${suffix}`;
     }
-    if (pathname.includes("/api-tokens")) return `Settings - API Tokens - ${suffix}`;
-    if (pathname.includes("/transfer-tokens")) return `Settings - Transfer Tokens - ${suffix}`;
-    if (pathname.includes("/admin-tokens")) return `Settings - Admin Tokens - ${suffix}`;
-    if (pathname.includes("/content-history")) return `Settings - Content History - ${suffix}`;
-    if (pathname.includes("/releases")) return `Settings - Releases - ${suffix}`;
-    if (pathname.includes("/i18n")) return `Settings - Internationalization - ${suffix}`;
-    if (pathname.includes("/media-library")) return `Settings - Media Library - ${suffix}`;
-    if (pathname.includes("/plugins")) return `Settings - Plugins - ${suffix}`;
-    if (pathname.includes("/workflows")) return `Settings - Review Workflows - ${suffix}`;
-    if (pathname.includes("/sso")) return `Settings - Single Sign-On - ${suffix}`;
-    if (pathname.includes("/webhooks")) return `Settings - Webhooks - ${suffix}`;
+    if (pathname.includes("/api-tokens")) return `${t("Settings - API Tokens")} - ${suffix}`;
+    if (pathname.includes("/transfer-tokens")) return `${t("Settings - Transfer Tokens")} - ${suffix}`;
+    if (pathname.includes("/admin-tokens")) return `${t("Settings - Admin Tokens")} - ${suffix}`;
+    if (pathname.includes("/content-history")) return `${t("Settings - Content History")} - ${suffix}`;
+    if (pathname.includes("/releases")) return `${t("Settings - Releases")} - ${suffix}`;
+    if (pathname.includes("/i18n")) return `${t("Settings - Internationalization")} - ${suffix}`;
+    if (pathname.includes("/media-library")) return `${t("Settings - Media Library")} - ${suffix}`;
+    if (pathname.includes("/plugins")) return `${t("Settings - Plugins")} - ${suffix}`;
+    if (pathname.includes("/workflows")) return `${t("Settings - Review Workflows")} - ${suffix}`;
+    if (pathname.includes("/sso")) return `${t("Settings - Single Sign-On")} - ${suffix}`;
+    if (pathname.includes("/webhooks")) return `${t("Settings - Webhooks")} - ${suffix}`;
     if (pathname.includes("/roles") && !pathname.includes("users-permissions")) {
-      return `Settings - Roles - ${suffix}`;
+      return `${t("Settings - Roles")} - ${suffix}`;
     }
     if (pathname.includes("/users") && !pathname.includes("users-permissions")) {
-      return `Settings - Users - ${suffix}`;
+      return `${t("Settings - Users")} - ${suffix}`;
     }
-    if (pathname.includes("/audit-logs")) return `Settings - Audit Logs - ${suffix}`;
-    if (pathname.includes("/email")) return `Settings - Email Configuration - ${suffix}`;
+    if (pathname.includes("/audit-logs")) return `${t("Settings - Audit Logs")} - ${suffix}`;
+    if (pathname.includes("/email")) return `${t("Settings - Email Configuration")} - ${suffix}`;
     if (pathname.includes("/users-permissions/roles")) {
-      return `Settings - Users & Permissions Roles - ${suffix}`;
+      return `${t("Settings - Users & Permissions Roles")} - ${suffix}`;
     }
     if (pathname.includes("/users-permissions/providers")) {
-      return `Settings - Providers - ${suffix}`;
+      return `${t("Settings - Providers")} - ${suffix}`;
     }
     if (pathname.includes("/users-permissions/email-templates")) {
-      return `Settings - Email templates - ${suffix}`;
+      return `${t("Settings - Email templates")} - ${suffix}`;
     }
     if (pathname.includes("/users-permissions/advanced-settings")) {
-      return `Settings - Advanced settings - ${suffix}`;
+      return `${t("Settings - Advanced settings")} - ${suffix}`;
     }
-    return `Settings - ${suffix}`;
+    return `${t("Settings")} - ${suffix}`;
   }
   return suffix;
 }
@@ -177,6 +178,10 @@ export function AppLayout() {
   useEffect(() => {
     document.title = resolvePageTitle(location.pathname);
   }, [location.pathname]);
+
+  useEffect(() => {
+    setInterfaceLanguage(user?.interfaceLanguage);
+  }, [user?.interfaceLanguage]);
 
   useEffect(() => {
     applyInterfaceMode(user?.interfaceMode);
@@ -263,12 +268,12 @@ export function AppLayout() {
                 "mb-3 flex h-8 w-8 items-center justify-center overflow-hidden rounded-[6px] shadow-xs transition-transform hover:scale-[1.03]",
                 customMenuLogo ? "bg-white" : "bg-[#b7410e] text-white",
               )}
-              aria-label="Home"
+              aria-label={t("Home")}
             >
               {customMenuLogo ? (
                 <img
                   src={customMenuLogo}
-                  alt="Navigation logo"
+                  alt={t("Navigation logo")}
                   className="h-full w-full object-contain"
                 />
               ) : (
@@ -336,7 +341,7 @@ export function AppLayout() {
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
-                aria-label="Account menu"
+                aria-label={t("Account menu")}
                 className="flex h-8 w-8 items-center justify-center rounded-full bg-[#b7410e] text-[11px] font-bold tracking-tight text-white shadow-xs ring-2 ring-transparent transition hover:ring-[#f4cab6] focus:outline-none cursor-pointer"
               >
                 {initials}
@@ -370,13 +375,13 @@ export function AppLayout() {
                     onSelect={() => navigate("/account")}
                     className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
-                    <span>Profile settings</span>
+                    <span>{t("Profile settings")}</span>
                   </DropdownMenu.Item>
                   <DropdownMenu.Item
                     onSelect={() => navigate("/account/active-devices")}
                     className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                   >
-                    <span>Active devices</span>
+                    <span>{t("Active devices")}</span>
                   </DropdownMenu.Item>
                 </div>
 
@@ -385,7 +390,7 @@ export function AppLayout() {
                     onSelect={handleLogout}
                     className="flex cursor-pointer items-center gap-2 rounded px-3 py-2 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                   >
-                    <span>Log out</span>
+                    <span>{t("Log out")}</span>
                   </DropdownMenu.Item>
                 </div>
               </DropdownMenu.Content>
@@ -401,7 +406,7 @@ export function AppLayout() {
           <header className="sticky top-0 z-20 flex h-12 items-center justify-between border-b border-[#eaeaef] bg-white/95 px-6 backdrop-blur-xs">
             <div className="flex items-center gap-2 text-xs text-[#666687]">
               <Link to="/" className="font-medium text-[#32324d] hover:text-[#b7410e]">
-                Administration
+                {t("Administration")}
               </Link>
               <span>/</span>
               <span className="font-mono text-[11px] text-[#666687]">{location.pathname}</span>
@@ -414,7 +419,7 @@ export function AppLayout() {
                 className="flex h-7 items-center gap-2 rounded border border-[#dcdce4] bg-[#f6f6f9] px-2.5 text-xs text-[#666687] hover:border-[#c0c0cf] hover:text-[#32324d] cursor-pointer"
               >
                 <Search className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Jump to...</span>
+                <span className="hidden sm:inline">{t("Jump to...")}</span>
                 <kbd className="rounded border border-[#dcdce4] bg-white px-1 font-mono text-[10px] text-[#666687]">
                   ⌘K
                 </kbd>

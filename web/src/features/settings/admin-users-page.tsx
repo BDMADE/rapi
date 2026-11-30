@@ -1,3 +1,5 @@
+import { getInterfaceLanguage, setInterfaceLanguage as setActiveInterfaceLanguage, t } from "@/i18n";
+import { LANGUAGE_OPTIONS } from "@/i18n/locales";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -41,20 +43,20 @@ interface ActiveUserFilter {
 }
 
 const FILTER_FIELDS: { value: UserFilterField; label: string }[] = [
-  { value: "firstname", label: "Firstname" },
-  { value: "lastname", label: "Lastname" },
-  { value: "email", label: "Email" },
-  { value: "username", label: "Username" },
-  { value: "isActive", label: "Active" },
+  { value: "firstname", label: t("Firstname") },
+  { value: "lastname", label: t("Lastname") },
+  { value: "email", label: t("Email") },
+  { value: "username", label: t("Username") },
+  { value: "isActive", label: t("Active") },
 ];
 
 const FILTER_OPERATORS: { value: UserFilterOperator | ""; label: string }[] = [
-  { value: "", label: "Select filter" },
-  { value: "is", label: "is" },
-  { value: "isNot", label: "is not" },
-  { value: "isNull", label: "is null" },
-  { value: "isNotNull", label: "is not null" },
-  { value: "contains", label: "contains" },
+  { value: "", label: t("Select filter") },
+  { value: "is", label: t("is") },
+  { value: "isNot", label: t("is not") },
+  { value: "isNull", label: t("is null") },
+  { value: "isNotNull", label: t("is not null") },
+  { value: "contains", label: t("contains") },
 ];
 
 function generateTemporaryPassword(): string {
@@ -193,7 +195,7 @@ function MultiRoleSelect({
         )}
       >
         {selectedNames.length === 0 ? (
-          <span className="text-[#666687]">Select</span>
+          <span className="text-[#666687]">{t("Select")}</span>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5">
             {selectedNames.map((rName) => (
@@ -330,7 +332,7 @@ export function AdminUsersListPage() {
       pushToast({ title: `Invited ${created.firstname}`, tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not invite user", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not invite user"), description: e.message, tone: "error" }),
   });
 
   const deleteUserMut = useMutation({
@@ -340,10 +342,10 @@ export function AdminUsersListPage() {
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
       setPendingDeleteUser(null);
-      pushToast({ title: "User deleted", tone: "success" });
+      pushToast({ title: t("User deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Cannot delete user", description: e.message, tone: "error" }),
+      pushToast({ title: t("Cannot delete user"), description: e.message, tone: "error" }),
   });
 
   const handleInviteSubmit = (e: React.FormEvent) => {
@@ -437,10 +439,10 @@ export function AdminUsersListPage() {
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-              Users
+              {t("Users")}
             </h1>
             <p className="mt-1 text-[14px] text-[#666687]">
-              All the users who have access to the Strapi admin panel
+              {t("All the users who have access to the Strapi admin panel")}
             </p>
           </div>
 
@@ -449,7 +451,7 @@ export function AdminUsersListPage() {
               href="https://docs.strapi.io/user-docs/users-roles-permissions/managing-administrators"
               target="_blank"
               rel="noreferrer"
-              aria-label="Users documentation"
+              aria-label={t("Users documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -461,7 +463,7 @@ export function AdminUsersListPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a] cursor-pointer"
             >
               <Mail className="h-3.5 w-3.5" />
-              <span>Invite new user</span>
+              <span>{t("Invite new user")}</span>
             </button>
           </div>
         </div>
@@ -472,7 +474,7 @@ export function AdminUsersListPage() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search users"
+              aria-label={t("Search users")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <Search className="h-4 w-4" />
@@ -485,7 +487,7 @@ export function AdminUsersListPage() {
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search users..."
+                placeholder={t("Search users...")}
                 className="w-full bg-transparent text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:outline-none"
               />
               <button
@@ -509,7 +511,7 @@ export function AdminUsersListPage() {
               className="inline-flex h-9 items-center gap-2 rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-xs font-semibold text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
             >
               <ListFilter className="h-3.5 w-3.5 text-[#32324d]" />
-              <span>Filters</span>
+              <span>{t("Filters")}</span>
             </button>
 
             {filterPopoverOpen && (
@@ -601,11 +603,11 @@ export function AdminUsersListPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {usersQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading users...
+              {t("Loading users...")}
             </div>
           ) : filteredAndSortedUsers.length === 0 ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              No users found.
+              {t("No users found.")}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -631,17 +633,17 @@ export function AdminUsersListPage() {
                         onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
                         className="inline-flex items-center gap-1.5 uppercase hover:text-[#32324d] cursor-pointer"
                       >
-                        <span>FIRSTNAME</span>
+                        <span>{t("FIRSTNAME")}</span>
                         <span className="text-[9px] leading-none text-[#666687]">
                           {sortDir === "desc" ? "▼" : "▲"}
                         </span>
                       </button>
                     </th>
-                    <th className="px-4 py-4">LASTNAME</th>
-                    <th className="px-4 py-4">EMAIL</th>
-                    <th className="px-4 py-4">ROLES</th>
-                    <th className="px-4 py-4">USERNAME</th>
-                    <th className="px-4 py-4">USER STATUS</th>
+                    <th className="px-4 py-4">{t("LASTNAME")}</th>
+                    <th className="px-4 py-4">{t("EMAIL")}</th>
+                    <th className="px-4 py-4">{t("ROLES")}</th>
+                    <th className="px-4 py-4">{t("USERNAME")}</th>
+                    <th className="px-4 py-4">{t("USER STATUS")}</th>
                     <th className="w-[100px] px-5 py-4 text-right" />
                   </tr>
                 </thead>
@@ -693,11 +695,11 @@ export function AdminUsersListPage() {
                         <td className="px-4 py-4 whitespace-nowrap">
                           {u.isActive ? (
                             <span className="inline-flex items-center rounded-[4px] bg-[#eafbe7] px-2.5 py-1 text-[12px] font-semibold text-[#2f6846]">
-                              Active
+                              {t("Active")}
                             </span>
                           ) : (
                             <span className="inline-flex items-center rounded-[4px] bg-[#fcecea] px-2.5 py-1 text-[12px] font-semibold text-[#d02b20]">
-                              Inactive
+                              {t("Inactive")}
                             </span>
                           )}
                         </td>
@@ -743,17 +745,17 @@ export function AdminUsersListPage() {
       <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
         <DialogContent
           hideHeader
-          title="Invite new user"
+          title={t("Invite new user")}
           overlayClassName="z-[60] bg-[#212134]/25"
           className="z-[70] max-w-[740px] overflow-visible rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.16)]"
         >
           {/* Header */}
           <div className="flex items-center justify-between rounded-t-[4px] border-b border-[#eaeaef] bg-white px-6 py-4">
-            <h3 className="text-[15px] leading-6 font-bold text-[#32324d]">Invite new user</h3>
+            <h3 className="text-[15px] leading-6 font-bold text-[#32324d]">{t("Invite new user")}</h3>
             <button
               type="button"
               onClick={() => setInviteOpen(false)}
-              aria-label="Close invite modal"
+              aria-label={t("Close invite modal")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
             >
               <X className="h-4 w-4" />
@@ -766,16 +768,16 @@ export function AdminUsersListPage() {
               <div className="space-y-6 bg-white px-8 py-7">
                 {/* Section 1: User details */}
                 <div>
-                  <h4 className="text-[18px] leading-6 font-bold text-[#32324d]">User details</h4>
+                  <h4 className="text-[18px] leading-6 font-bold text-[#32324d]">{t("User details")}</h4>
 
                   <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
                     <div>
                       <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                        First name<span className="text-[#d02b20]">*</span>
+                        {t("First name")}<span className="text-[#d02b20]">*</span>
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Kai"
+                        placeholder={t("e.g. Kai")}
                         value={invFirst}
                         onChange={(e) => setInvFirst(e.target.value)}
                         className={cn(
@@ -789,11 +791,11 @@ export function AdminUsersListPage() {
 
                     <div>
                       <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                        Last name
+                        {t("Last name")}
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Doe"
+                        placeholder={t("e.g. Doe")}
                         value={invLast}
                         onChange={(e) => setInvLast(e.target.value)}
                         className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-3.5 text-[13px] text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
@@ -802,11 +804,11 @@ export function AdminUsersListPage() {
 
                     <div>
                       <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                        Email<span className="text-[#d02b20]">*</span>
+                        {t("Email")}<span className="text-[#d02b20]">*</span>
                       </label>
                       <input
                         type="email"
-                        placeholder="e.g. kai@doe.com"
+                        placeholder={t("e.g. kai@doe.com")}
                         value={invEmail}
                         onChange={(e) => setInvEmail(e.target.value)}
                         className={cn(
@@ -822,11 +824,11 @@ export function AdminUsersListPage() {
 
                 {/* Section 2: Roles */}
                 <div>
-                  <h4 className="text-[18px] leading-6 font-bold text-[#32324d]">Roles</h4>
+                  <h4 className="text-[18px] leading-6 font-bold text-[#32324d]">{t("Roles")}</h4>
 
                   <div className="mt-3 max-w-[336px]">
                     <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                      User&apos;s roles<span className="text-[#d02b20]">*</span>
+                      {t("User's roles")}<span className="text-[#d02b20]">*</span>
                     </label>
                     <MultiRoleSelect
                       roles={rolesQuery.data ?? []}
@@ -835,7 +837,7 @@ export function AdminUsersListPage() {
                       onChange={setInvRoleIds}
                     />
                     <p className="mt-1.5 text-[12px] text-[#666687]">
-                      A user can have one or several roles
+                      {t("A user can have one or several roles")}
                     </p>
                   </div>
                 </div>
@@ -848,7 +850,7 @@ export function AdminUsersListPage() {
                   onClick={() => setInviteOpen(false)}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <button
@@ -866,7 +868,7 @@ export function AdminUsersListPage() {
               <div className="space-y-4 bg-white px-8 py-7">
                 <div className="flex items-center gap-2.5 text-[15px] font-bold text-[#32324d]">
                   <KeyRound className="h-4 w-4 text-[#b7410e]" />
-                  <span>User account created</span>
+                  <span>{t("User account created")}</span>
                 </div>
                 <p className="text-[13px] text-[#666687]">
                   Share this temporary sign-in password with{" "}
@@ -885,7 +887,7 @@ export function AdminUsersListPage() {
                     onClick={() => {
                       navigator.clipboard.writeText(invitedCredentials.tempPassword);
                       setCopiedCreds(true);
-                      pushToast({ title: "Copied temporary password", tone: "success" });
+                      pushToast({ title: t("Copied temporary password"), tone: "success" });
                       setTimeout(() => setCopiedCreds(false), 2000);
                     }}
                     className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
@@ -906,7 +908,7 @@ export function AdminUsersListPage() {
                   onClick={() => setInviteOpen(false)}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] bg-[#b7410e] px-5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
                 >
-                  Finish
+                  {t("Finish")}
                 </button>
               </div>
             </div>
@@ -925,7 +927,7 @@ export function AdminUsersListPage() {
             ? `Delete ${pendingDeleteUser.firstname} ${pendingDeleteUser.lastname}?`
             : "Delete user?"
         }
-        description="Are you sure you want to delete this administrator?"
+        description={t("Are you sure you want to delete this administrator?")}
         loading={deleteUserMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteUser) return;
@@ -1030,29 +1032,37 @@ export function AdminUserEditorPage({
       queryClient.invalidateQueries({ queryKey: ["admin-roles"] });
       queryClient.invalidateQueries({ queryKey: ["auth-me"] });
       if (isProfileMode && updatedUser) {
+        const languageChanged =
+          getInterfaceLanguage() !== updatedUser.interfaceLanguage;
         useAuthStore.setState({ user: updatedUser });
         applyInterfaceMode(updatedUser.interfaceMode);
+        if (languageChanged) {
+          // Module-level copy (nav items, widget definitions, etc.) resolves at
+          // import time, so a reload guarantees the entire shell is translated.
+          setActiveInterfaceLanguage(updatedUser.interfaceLanguage);
+          window.location.reload();
+        }
       }
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      pushToast({ title: "Saved profile", tone: "success" });
+      pushToast({ title: t("Saved profile"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Could not save user", description: e.message, tone: "error" }),
+      pushToast({ title: t("Could not save user"), description: e.message, tone: "error" }),
   });
 
   const handleSave = () => {
     if (!firstname.trim()) {
-      pushToast({ title: "First name is required", tone: "error" });
+      pushToast({ title: t("First name is required"), tone: "error" });
       return;
     }
     if (!isProfileMode && roleIds.length === 0) {
-      pushToast({ title: "Select at least one role", tone: "error" });
+      pushToast({ title: t("Select at least one role"), tone: "error" });
       return;
     }
     if (newPassword && newPassword !== confirmPassword) {
-      pushToast({ title: "Passwords do not match", tone: "error" });
+      pushToast({ title: t("Passwords do not match"), tone: "error" });
       return;
     }
     updateMut.mutate();
@@ -1072,7 +1082,7 @@ export function AdminUserEditorPage({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
           )}
 
@@ -1085,11 +1095,11 @@ export function AdminUserEditorPage({
               {isProfileMode && (
                 <button
                   type="button"
-                  title="Profile documentation"
+                  title={t("Profile documentation")}
                   onClick={() =>
                     pushToast({
-                      title: "Profile settings",
-                      description: "Update your personal details, password, and interface preferences.",
+                      title: t("Profile settings"),
+                      description: t("Update your personal details, password, and interface preferences."),
                       tone: "default",
                     })
                   }
@@ -1121,7 +1131,7 @@ export function AdminUserEditorPage({
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  First name<span className="text-[#d02b20]">*</span>
+                  {t("First name")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1133,7 +1143,7 @@ export function AdminUserEditorPage({
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Last name
+                  {t("Last name")}
                 </label>
                 <input
                   type="text"
@@ -1145,7 +1155,7 @@ export function AdminUserEditorPage({
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Email<span className="text-[#d02b20]">*</span>
+                  {t("Email")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="email"
@@ -1163,7 +1173,7 @@ export function AdminUserEditorPage({
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Username
+                  {t("Username")}
                 </label>
                 <input
                   type="text"
@@ -1183,9 +1193,9 @@ export function AdminUserEditorPage({
               {!isProfileMode && (
                 <div className="flex items-center justify-between rounded-[4px] border border-[#eaeaef] px-4 py-3">
                   <div>
-                    <div className="text-[13px] font-bold text-[#32324d]">Active</div>
+                    <div className="text-[13px] font-bold text-[#32324d]">{t("Active")}</div>
                     <p className="text-[11px] text-[#666687]">
-                      Allow this administrator to sign in to the admin panel
+                      {t("Allow this administrator to sign in to the admin panel")}
                     </p>
                   </div>
                   <Switch checked={isActive} onCheckedChange={setIsActive} />
@@ -1197,7 +1207,7 @@ export function AdminUserEditorPage({
           {/* Change Password Card */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
             <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-              Change password
+              {t("Change password")}
             </h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
@@ -1205,7 +1215,7 @@ export function AdminUserEditorPage({
                 <>
                   <div>
                     <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                      Current Password
+                      {t("Current Password")}
                     </label>
                     <div className="relative">
                       <input
@@ -1218,7 +1228,7 @@ export function AdminUserEditorPage({
                         type="button"
                         onClick={() => setShowCurrentPassword((v) => !v)}
                         className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
-                        aria-label="Toggle current password visibility"
+                        aria-label={t("Toggle current password visibility")}
                       >
                         {showCurrentPassword ? (
                           <Eye className="h-4 w-4" />
@@ -1234,7 +1244,7 @@ export function AdminUserEditorPage({
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Password
+                  {t("Password")}
                 </label>
                 <div className="relative">
                   <input
@@ -1248,7 +1258,7 @@ export function AdminUserEditorPage({
                     type="button"
                     onClick={() => setShowNewPassword((v) => !v)}
                     className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
-                    aria-label="Toggle password visibility"
+                    aria-label={t("Toggle password visibility")}
                   >
                     {showNewPassword ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
@@ -1257,7 +1267,7 @@ export function AdminUserEditorPage({
 
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Confirm Password
+                  {t("Confirm Password")}
                 </label>
                 <div className="relative">
                   <input
@@ -1270,7 +1280,7 @@ export function AdminUserEditorPage({
                     type="button"
                     onClick={() => setShowConfirmPassword((v) => !v)}
                     className="absolute inset-y-0 right-0 flex items-center px-3 text-[#666687] hover:text-[#32324d] cursor-pointer"
-                    aria-label="Toggle confirm password visibility"
+                    aria-label={t("Toggle confirm password visibility")}
                   >
                     {showConfirmPassword ? (
                       <Eye className="h-4 w-4" />
@@ -1286,7 +1296,7 @@ export function AdminUserEditorPage({
           {/* Experience Card */}
           {isProfileMode && (
             <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Experience</h2>
+              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Experience")}</h2>
               <p className="mt-1 text-[13px] text-[#666687]">
                 Preference changes will apply only to you. More information is available{" "}
                 <a
@@ -1295,7 +1305,7 @@ export function AdminUserEditorPage({
                   rel="noreferrer"
                   className="text-[#b7410e] underline hover:text-[#9a350a]"
                 >
-                  here
+                  {t("here")}
                 </a>
                 .
               </p>
@@ -1303,7 +1313,7 @@ export function AdminUserEditorPage({
               <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Interface language
+                    {t("Interface language")}
                   </label>
                   <div className="relative">
                     <select
@@ -1311,22 +1321,22 @@ export function AdminUserEditorPage({
                       onChange={(e) => setInterfaceLanguage(e.target.value)}
                       className="h-10 w-full appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
                     >
-                      <option value="en">English</option>
-                      <option value="fr">Français</option>
-                      <option value="de">Deutsch</option>
-                      <option value="es">Español</option>
-                      <option value="bn">বাংলা</option>
+                      {LANGUAGE_OPTIONS.map((option) => (
+                        <option key={option.code} value={option.code}>
+                          {option.nativeLabel}
+                        </option>
+                      ))}
                     </select>
                     <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#666687]" />
                   </div>
                   <p className="mt-1.5 text-[11px] text-[#666687]">
-                    This will only display your own interface in the chosen language.
+                    {t("This will only display your own interface in the chosen language.")}
                   </p>
                 </div>
 
                 <div>
                   <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Interface mode
+                    {t("Interface mode")}
                   </label>
                   <div className="relative">
                     <select
@@ -1334,14 +1344,14 @@ export function AdminUserEditorPage({
                       onChange={(e) => setInterfaceMode(e.target.value)}
                       className="h-10 w-full appearance-none rounded-[4px] border border-[#dcdce4] bg-white pr-9 pl-3.5 text-[13px] text-[#32324d] focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none cursor-pointer"
                     >
-                      <option value="light">Light mode</option>
-                      <option value="dark">Dark mode</option>
-                      <option value="system">System</option>
+                      <option value="light">{t("Light mode")}</option>
+                      <option value="dark">{t("Dark mode")}</option>
+                      <option value="system">{t("System")}</option>
                     </select>
                     <ChevronDown className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-[#666687]" />
                   </div>
                   <p className="mt-1.5 text-[11px] text-[#666687]">
-                    Displays your interface in the chosen mode.
+                    {t("Displays your interface in the chosen mode.")}
                   </p>
                 </div>
               </div>
@@ -1351,9 +1361,9 @@ export function AdminUserEditorPage({
           {/* Guided Tour Card */}
           {isProfileMode && (
             <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Guided tour</h2>
+              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Guided tour")}</h2>
               <p className="mt-1 text-[13px] text-[#666687]">
-                You can reset the guided tour at any time.
+                {t("You can reset the guided tour at any time.")}
               </p>
 
               <div className="mt-4">
@@ -1361,11 +1371,11 @@ export function AdminUserEditorPage({
                   type="button"
                   onClick={() => {
                     localStorage.removeItem("rapi_guided_tour_dismissed");
-                    pushToast({ title: "Guided tour has been reset", tone: "success" });
+                    pushToast({ title: t("Guided tour has been reset"), tone: "success" });
                   }}
                   className="inline-flex h-9 items-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[12px] font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Reset guided tour
+                  {t("Reset guided tour")}
                 </button>
               </div>
             </section>
@@ -1374,11 +1384,11 @@ export function AdminUserEditorPage({
           {/* Roles Card */}
           {!isProfileMode && (
             <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Roles</h2>
+              <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Roles")}</h2>
 
               <div className="mt-4 max-w-[380px]">
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  User&apos;s roles<span className="text-[#d02b20]">*</span>
+                  {t("User's roles")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <MultiRoleSelect
                   roles={rolesQuery.data ?? []}
@@ -1386,7 +1396,7 @@ export function AdminUserEditorPage({
                   onChange={setRoleIds}
                 />
                 <p className="mt-1.5 text-[12px] text-[#666687]">
-                  A user can have one or several roles
+                  {t("A user can have one or several roles")}
                 </p>
               </div>
             </section>

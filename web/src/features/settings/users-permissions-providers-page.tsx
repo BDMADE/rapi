@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { HelpCircle, Loader2, Pencil, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -150,14 +151,14 @@ export function UsersPermissionsProvidersPage() {
       setEditingProvider(null);
       setDiscardConfirmOpen(false);
       pushToast({
-        title: "Saved",
+        title: t("Saved"),
         description: `Provider "${saved.key}" updated.`,
         tone: "success",
       });
     },
     onError: (e: Error) =>
       pushToast({
-        title: "Failed to save provider",
+        title: t("Failed to save provider"),
         description: e.message,
         tone: "error",
       }),
@@ -204,14 +205,14 @@ export function UsersPermissionsProvidersPage() {
       <div className="sticky top-0 z-20 border-b border-[#eaeaef]/80 bg-[#f6f6f9]/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-10 py-6">
           <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em] text-[#32324d]">
-            Providers
+            {t("Providers")}
           </h1>
 
           <a
             href="https://docs.strapi.io/user-docs/users-roles-permissions/configuring-users-permissions-plugin-settings#configuring-providers"
             target="_blank"
             rel="noreferrer"
-            aria-label="Providers documentation"
+            aria-label={t("Providers documentation")}
             className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
           >
             <HelpCircle className="h-4 w-4" />
@@ -224,15 +225,15 @@ export function UsersPermissionsProvidersPage() {
         <div className="overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
           {providersQuery.isLoading ? (
             <div className="px-6 py-14 text-center text-[13px] text-[#666687]">
-              Loading providers...
+              {t("Loading providers...")}
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#eaeaef] text-[11px] font-bold uppercase tracking-[0.04em] text-[#666687]">
-                    <th className="w-[50%] px-6 py-4">NAME</th>
-                    <th className="px-6 py-4">STATUS</th>
+                    <th className="w-[50%] px-6 py-4">{t("NAME")}</th>
+                    <th className="px-6 py-4">{t("STATUS")}</th>
                     <th className="w-[88px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -248,9 +249,9 @@ export function UsersPermissionsProvidersPage() {
                       </td>
                       <td className="px-6 py-4">
                         {prov.enabled ? (
-                          <span className="font-medium text-[#328048]">Enabled</span>
+                          <span className="font-medium text-[#328048]">{t("Enabled")}</span>
                         ) : (
-                          <span className="font-medium text-[#d02b20]">Disabled</span>
+                          <span className="font-medium text-[#d02b20]">{t("Disabled")}</span>
                         )}
                       </td>
                       <td
@@ -286,7 +287,7 @@ export function UsersPermissionsProvidersPage() {
       >
         <DialogContent
           hideHeader
-          title="Edit Provider"
+          title={t("Edit Provider")}
           overlayClassName="z-[60] bg-[#212134]/35"
           className="z-[70] max-w-[660px] overflow-hidden rounded-[4px] border border-[#eaeaef] bg-white p-0 shadow-[0_8px_32px_rgba(33,33,52,0.18)]"
         >
@@ -295,7 +296,7 @@ export function UsersPermissionsProvidersPage() {
               {/* Modal Header */}
               <div className="flex items-center justify-between border-b border-[#eaeaef] bg-white px-6 py-4">
                 <div className="flex items-center text-[14px] leading-5">
-                  <span className="font-normal text-[#32324d]">Edit Provider</span>
+                  <span className="font-normal text-[#32324d]">{t("Edit Provider")}</span>
                   <span className="mx-2 text-[#666687]">/</span>
                   <span className="font-bold text-[#32324d]">
                     {capitalizeProvider(editingProvider.key)}
@@ -305,7 +306,7 @@ export function UsersPermissionsProvidersPage() {
                 <button
                   type="button"
                   onClick={handleAttemptCloseModal}
-                  aria-label="Close modal"
+                  aria-label={t("Close modal")}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
@@ -317,7 +318,7 @@ export function UsersPermissionsProvidersPage() {
                 {/* Enable Segmented FALSE / TRUE Toggle */}
                 <div>
                   <span className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                    Enable
+                    {t("Enable")}
                   </span>
                   <div className="inline-grid w-[280px] grid-cols-2 rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] p-1">
                     <button
@@ -330,7 +331,7 @@ export function UsersPermissionsProvidersPage() {
                           : "border border-transparent text-[#666687] hover:text-[#32324d]",
                       )}
                     >
-                      FALSE
+                      {t("FALSE")}
                     </button>
                     <button
                       type="button"
@@ -342,11 +343,11 @@ export function UsersPermissionsProvidersPage() {
                           : "border border-transparent text-[#666687] hover:text-[#32324d]",
                       )}
                     >
-                      TRUE
+                      {t("TRUE")}
                     </button>
                   </div>
                   <p className="mt-1.5 text-[12px] text-[#666687]">
-                    If disabled, users won&apos;t be able to use this provider.
+                    {t("If disabled, users won't be able to use this provider.")}
                   </p>
                 </div>
 
@@ -359,14 +360,14 @@ export function UsersPermissionsProvidersPage() {
                         htmlFor="prov-client-id"
                         className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                       >
-                        Client ID
+                        {t("Client ID")}
                       </label>
                       <input
                         id="prov-client-id"
                         type="text"
                         value={clientId}
                         onChange={(e) => setClientId(e.target.value)}
-                        placeholder="TEXT"
+                        placeholder={t("TEXT")}
                         className={cn(
                           "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                           clientIdError
@@ -387,14 +388,14 @@ export function UsersPermissionsProvidersPage() {
                         htmlFor="prov-client-secret"
                         className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                       >
-                        Client Secret
+                        {t("Client Secret")}
                       </label>
                       <input
                         id="prov-client-secret"
                         type="text"
                         value={clientSecret}
                         onChange={(e) => setClientSecret(e.target.value)}
-                        placeholder="TEXT"
+                        placeholder={t("TEXT")}
                         className={cn(
                           "h-10 w-full rounded-[4px] border bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:outline-none",
                           clientSecretError
@@ -416,14 +417,14 @@ export function UsersPermissionsProvidersPage() {
                           htmlFor="prov-jwks-url"
                           className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                         >
-                          JWKS URL
+                          {t("JWKS URL")}
                         </label>
                         <input
                           id="prov-jwks-url"
                           type="text"
                           value={jwksUrl}
                           onChange={(e) => setJwksUrl(e.target.value)}
-                          placeholder="TEXT"
+                          placeholder={t("TEXT")}
                           className="h-10 w-full rounded-[4px] border border-[#dcdce4] bg-white px-4 text-[13px] text-[#32324d] placeholder:text-[#666687] transition-colors focus:border-[#b7410e] focus:ring-1 focus:ring-[#b7410e] focus:outline-none"
                         />
                       </div>
@@ -436,7 +437,7 @@ export function UsersPermissionsProvidersPage() {
                           htmlFor="prov-subdomain"
                           className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                         >
-                          Host URI (Subdomain)
+                          {t("Host URI (Subdomain)")}
                         </label>
                         <input
                           id="prov-subdomain"
@@ -465,7 +466,7 @@ export function UsersPermissionsProvidersPage() {
                         htmlFor="prov-callback-url"
                         className="mb-1.5 block text-[12px] font-bold text-[#32324d]"
                       >
-                        The redirect URL to your front-end app
+                        {t("The redirect URL to your front-end app")}
                       </label>
                       <input
                         id="prov-callback-url"
@@ -516,7 +517,7 @@ export function UsersPermissionsProvidersPage() {
                   onClick={handleAttemptCloseModal}
                   className="inline-flex h-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
 
                 <button
@@ -527,7 +528,7 @@ export function UsersPermissionsProvidersPage() {
                   {saveProviderMut.isPending && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   )}
-                  <span>Save</span>
+                  <span>{t("Save")}</span>
                 </button>
               </div>
             </form>
@@ -544,13 +545,13 @@ export function UsersPermissionsProvidersPage() {
       >
         <DialogContent
           hideHeader
-          title="Confirmation"
+          title={t("Confirmation")}
           overlayClassName="z-[80] bg-[#212134]/40"
           className="z-[90] max-w-[420px] rounded-[4px] border border-[#eaeaef] bg-white p-6 shadow-[0_12px_40px_rgba(33,33,52,0.28)]"
         >
           <div>
             <h3 className="text-center text-[18px] leading-6 font-bold text-[#32324d]">
-              Confirmation
+              {t("Confirmation")}
             </h3>
 
             <div className="mt-5">
@@ -568,14 +569,14 @@ export function UsersPermissionsProvidersPage() {
                 onClick={() => setDiscardConfirmOpen(false)}
                 className="inline-flex h-9 w-full items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white px-4 text-xs font-semibold text-[#32324d] transition-colors hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDiscard}
                 className="inline-flex h-9 w-full items-center justify-center rounded-[4px] bg-[#d02b20] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#b72b1a] cursor-pointer"
               >
-                Confirm
+                {t("Confirm")}
               </button>
             </div>
           </div>

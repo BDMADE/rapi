@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
@@ -110,7 +111,7 @@ export function RelationPicker({
       pushToast({ title: "Related entry created & linked", tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Quick create failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Quick create failed"), description: e.message, tone: "error" }),
   });
 
   const toggleRelation = (docId: string) => {
@@ -152,7 +153,7 @@ export function RelationPicker({
                 {singleSelectedDoc ? summarizeDoc(singleSelectedDoc) : selectedIds[0]}
               </span>
             ) : (
-              <span className="truncate text-[#8e8ea9]">Add or create a relation</span>
+              <span className="truncate text-[#8e8ea9]">{t("Add or create a relation")}</span>
             )}
             <div className="flex shrink-0 items-center gap-1">
               {isSingle && selectedIds[0] && !disabled && (
@@ -192,7 +193,7 @@ export function RelationPicker({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                placeholder="Search relations..."
+                placeholder={t("Search relations...")}
                 className="h-7 w-full rounded-[4px] border border-[#dcdce4] bg-[#f6f6f9] pr-2 pl-7 text-xs text-[#32324d] placeholder:text-[#8e8ea9] focus:border-[#b7410e] focus:bg-white focus:outline-none"
               />
             </div>
@@ -200,7 +201,7 @@ export function RelationPicker({
             <div className="max-h-48 overflow-y-auto">
               {filteredOptions.length === 0 ? (
                 <p className="px-2.5 py-3 text-center text-xs text-[#8e8ea9]">
-                  No entries found
+                  {t("No entries found")}
                 </p>
               ) : (
                 filteredOptions.map((doc) => {
@@ -290,7 +291,7 @@ export function RelationPicker({
               </div>
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="secondary" onClick={() => setQuickOpen(false)}>
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button
                   type="button"
@@ -298,7 +299,7 @@ export function RelationPicker({
                   onClick={() => quickCreateMut.mutate()}
                   className="border-[#b7410e] bg-[#b7410e] hover:bg-[#9a350a]"
                 >
-                  Create &amp; link
+                  {t("Create & link")}
                 </Button>
               </div>
             </div>

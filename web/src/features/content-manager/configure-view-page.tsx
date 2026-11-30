@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   closestCenter,
@@ -249,10 +250,10 @@ export function ConfigureViewPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["schemas-catalog"] });
       setInitialJson(JSON.stringify(currentConfig));
-      pushToast({ title: "Saved view configuration", tone: "success" });
+      pushToast({ title: t("Saved view configuration"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Save failed"), description: e.message, tone: "error" }),
   });
 
   if (!schema) {
@@ -315,7 +316,7 @@ export function ConfigureViewPage() {
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
-        <span>Back</span>
+        <span>{t("Back")}</span>
       </button>
 
       {/* Top Header + Locale Globe + Save Button */}
@@ -325,7 +326,7 @@ export function ConfigureViewPage() {
             Configure the view — {schema.displayName}
           </h1>
           <p className="mt-1.5 text-[14px] text-[#666687]">
-            Customize how the edit view will look like.
+            {t("Customize how the edit view will look like.")}
           </p>
         </div>
 
@@ -336,7 +337,7 @@ export function ConfigureViewPage() {
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  aria-label="Select locale"
+                  aria-label={t("Select locale")}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] hover:text-[#32324d] cursor-pointer"
                 >
                   <Globe className="h-4 w-4" />
@@ -389,13 +390,13 @@ export function ConfigureViewPage() {
       <div className="rounded-[4px] border border-[#eaeaef] bg-white p-7 shadow-[0_1px_4px_rgba(33,33,52,0.06)]">
         {/* Section 1: Settings */}
         <div>
-          <h2 className="text-[16px] font-bold text-[#32324d]">Settings</h2>
+          <h2 className="text-[16px] font-bold text-[#32324d]">{t("Settings")}</h2>
 
           <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Entry title dropdown */}
             <div>
               <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                Entry title
+                {t("Entry title")}
               </label>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
@@ -413,7 +414,7 @@ export function ConfigureViewPage() {
                     sideOffset={4}
                     className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[4px] border border-[#eaeaef] bg-white py-1.5 shadow-lg"
                   >
-                    <div className="px-3.5 py-2 text-[13px] text-[#8e8ea9]">Choose here</div>
+                    <div className="px-3.5 py-2 text-[13px] text-[#8e8ea9]">{t("Choose here")}</div>
                     {uniqueEntryTitleOptions.map((opt) => (
                       <DropdownMenu.Item
                         key={opt}
@@ -432,14 +433,14 @@ export function ConfigureViewPage() {
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                Set the displayed field of your entry
+                {t("Set the displayed field of your entry")}
               </p>
             </div>
 
             {/* Relation open behavior dropdown */}
             <div>
               <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                Relation open behavior
+                {t("Relation open behavior")}
               </label>
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
@@ -457,12 +458,12 @@ export function ConfigureViewPage() {
                     sideOffset={4}
                     className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] rounded-[4px] border border-[#eaeaef] bg-white py-1.5 shadow-lg"
                   >
-                    <div className="px-3.5 py-2 text-[13px] text-[#8e8ea9]">Choose here</div>
+                    <div className="px-3.5 py-2 text-[13px] text-[#8e8ea9]">{t("Choose here")}</div>
                     {(
                       [
-                        { value: "modal", label: "Modal (default)" },
-                        { value: "page", label: "Navigate to page" },
-                        { value: "tab", label: "Open in new tab" },
+                        { value: "modal", label: t("Modal (default)") },
+                        { value: "page", label: t("Navigate to page") },
+                        { value: "tab", label: t("Open in new tab") },
                       ] as const
                     ).map((opt) => (
                       <DropdownMenu.Item
@@ -482,7 +483,7 @@ export function ConfigureViewPage() {
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
               <p className="mt-1.5 text-[12px] text-[#666687]">
-                Choose how relation entries open when clicked
+                {t("Choose how relation entries open when clicked")}
               </p>
             </div>
           </div>
@@ -492,12 +493,12 @@ export function ConfigureViewPage() {
 
         {/* Section 2: View -> Displayed Fields */}
         <div>
-          <h2 className="text-[16px] font-bold text-[#32324d]">View</h2>
+          <h2 className="text-[16px] font-bold text-[#32324d]">{t("View")}</h2>
 
           <div className="mt-4">
-            <div className="text-[12px] font-bold text-[#32324d]">Displayed Fields</div>
+            <div className="text-[12px] font-bold text-[#32324d]">{t("Displayed Fields")}</div>
             <p className="mt-0.5 text-[12px] text-[#666687]">
-              Drag &amp; drop the fields to build the layout
+              {t("Drag & drop the fields to build the layout")}
             </p>
           </div>
 
@@ -505,7 +506,7 @@ export function ConfigureViewPage() {
           <div className="mt-4 space-y-3 rounded-[4px] border border-dashed border-[#c0c0cf] bg-white p-4">
             {orderedFieldDefs.length === 0 ? (
               <p className="py-6 text-center text-xs text-[#8e8ea9]">
-                No fields currently displayed. Click &ldquo;+ Insert another field&rdquo; below.
+                {t("No fields currently displayed. Click “+ Insert another field” below.")}
               </p>
             ) : (
               <DndContext
@@ -552,7 +553,7 @@ export function ConfigureViewPage() {
                   )}
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Insert another field</span>
+                  <span>{t("Insert another field")}</span>
                 </button>
               </DropdownMenu.Trigger>
               {hiddenFields.length > 0 && (
@@ -599,7 +600,7 @@ export function ConfigureViewPage() {
             }}
           >
             <div>
-              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">Label</label>
+              <label className="mb-1.5 block text-xs font-bold text-[#32324d]">{t("Label")}</label>
               <Input
                 value={editingLabelValue}
                 onChange={(e) => setEditingLabelValue(e.target.value)}
@@ -612,13 +613,13 @@ export function ConfigureViewPage() {
                 onClick={() => setEditingFieldName(null)}
                 className="inline-flex h-8 items-center rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
                 className="inline-flex h-8 items-center rounded-[4px] bg-[#b7410e] px-3.5 text-xs font-semibold text-white hover:bg-[#9a350a] cursor-pointer"
               >
-                Apply
+                {t("Apply")}
               </button>
             </div>
           </form>

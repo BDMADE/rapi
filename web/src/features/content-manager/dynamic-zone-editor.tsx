@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   closestCenter,
@@ -90,7 +91,7 @@ function SortableBlockItem({
           <button
             type="button"
             onClick={onRemove}
-            aria-label="Remove component block"
+            aria-label={t("Remove component block")}
             className="rounded p-1 text-[#8e8ea9] hover:bg-[#fcecea] hover:text-[#d02b20] cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -283,11 +284,11 @@ export function DynamicZoneEditor({
                   className="z-50 min-w-60 rounded-[4px] border border-[#eaeaef] bg-white p-2 shadow-lg"
                 >
                   <div className="px-2 pb-1.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                    Pick one component
+                    {t("Pick one component")}
                   </div>
                   {allowedUids.length === 0 ? (
                     <p className="px-2.5 py-3 text-xs text-[#8e8ea9]">
-                      No components assigned to this dynamic zone yet.
+                      {t("No components assigned to this dynamic zone yet.")}
                     </p>
                   ) : (
                     allowedUids.map((uid) => {
@@ -343,7 +344,7 @@ export function ComponentFieldEditor({
   const keysRef = useStableBlockKeys(items.length);
 
   if (!componentSchema) {
-    return <p className="text-xs text-[#8e8ea9]">Component schema unavailable.</p>;
+    return <p className="text-xs text-[#8e8ea9]">{t("Component schema unavailable.")}</p>;
   }
 
   if (!repeatable) {

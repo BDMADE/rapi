@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
@@ -33,16 +34,16 @@ interface DurationOption {
 }
 
 const DURATION_OPTIONS: DurationOption[] = [
-  { value: "7d", label: "7 days", ms: 7 * 86_400 * 1000 },
-  { value: "30d", label: "30 days", ms: 30 * 86_400 * 1000 },
-  { value: "90d", label: "90 days", ms: 90 * 86_400 * 1000 },
-  { value: "unlimited", label: "Unlimited", ms: null },
+  { value: "7d", label: t("7 days"), ms: 7 * 86_400 * 1000 },
+  { value: "30d", label: t("30 days"), ms: 30 * 86_400 * 1000 },
+  { value: "90d", label: t("90 days"), ms: 90 * 86_400 * 1000 },
+  { value: "unlimited", label: t("Unlimited"), ms: null },
 ];
 
 const TOKEN_TYPE_OPTIONS: { value: TokenType; label: string }[] = [
-  { value: "read-only", label: "Read-only" },
-  { value: "full-access", label: "Full access" },
-  { value: "custom", label: "Custom" },
+  { value: "read-only", label: t("Read-only") },
+  { value: "full-access", label: t("Full access") },
+  { value: "custom", label: t("Custom") },
 ];
 
 interface BoundRouteAction {
@@ -187,7 +188,7 @@ function buildPermissionSections(contentTypes: ContentTypeSchema[]): PermissionA
   const pluginSections: PermissionAccordionSection[] = [
     {
       key: "plugin::content-type-builder",
-      title: "Content-type-builder",
+      title: t("Content-type-builder"),
       controllers: [
         {
           controllerName: "COMPONENTS",
@@ -231,7 +232,7 @@ function buildPermissionSections(contentTypes: ContentTypeSchema[]): PermissionA
     },
     {
       key: "plugin::email",
-      title: "Email",
+      title: t("Email"),
       controllers: [
         {
           controllerName: "EMAIL",
@@ -249,7 +250,7 @@ function buildPermissionSections(contentTypes: ContentTypeSchema[]): PermissionA
     },
     {
       key: "plugin::upload",
-      title: "Upload",
+      title: t("Upload"),
       controllers: [
         {
           controllerName: "CONTENT-API",
@@ -306,7 +307,7 @@ function buildPermissionSections(contentTypes: ContentTypeSchema[]): PermissionA
     },
     {
       key: "plugin::users-permissions",
-      title: "Users-permissions",
+      title: t("Users-permissions"),
       controllers: [
         {
           controllerName: "AUTH",
@@ -571,7 +572,7 @@ export function TokensPage({
       pushToast({ title: `${meta.singularTitle} deleted`, tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   return (
@@ -591,7 +592,7 @@ export function TokensPage({
               href="https://docs.strapi.io/user-docs/settings/API-tokens"
               target="_blank"
               rel="noreferrer"
-              aria-label="API tokens documentation"
+              aria-label={t("API tokens documentation")}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -635,15 +636,15 @@ export function TokensPage({
                         onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
                         className="inline-flex items-center gap-1.5 uppercase hover:text-[#32324d] cursor-pointer"
                       >
-                        <span>NAME</span>
+                        <span>{t("NAME")}</span>
                         <span className="text-[9px] leading-none text-[#666687]">
                           {sortDir === "asc" ? "▲" : "▼"}
                         </span>
                       </button>
                     </th>
-                    <th className="px-6 py-4">DESCRIPTION</th>
-                    <th className="w-[180px] px-6 py-4">CREATED AT</th>
-                    <th className="w-[180px] px-6 py-4">LAST USED</th>
+                    <th className="px-6 py-4">{t("DESCRIPTION")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("CREATED AT")}</th>
+                    <th className="w-[180px] px-6 py-4">{t("LAST USED")}</th>
                     <th className="w-[100px] px-6 py-4 text-right" />
                   </tr>
                 </thead>
@@ -706,7 +707,7 @@ export function TokensPage({
           if (!open && !deleteMut.isPending) setPendingDeleteToken(null);
         }}
         title={pendingDeleteToken ? `Delete ${pendingDeleteToken.name}?` : "Delete 1 item?"}
-        description="Are you sure you want to delete the selected item?"
+        description={t("Are you sure you want to delete the selected item?")}
         loading={deleteMut.isPending}
         onConfirm={() => {
           if (!pendingDeleteToken) return;
@@ -876,7 +877,7 @@ export function TokenEditorPage({
         setRevealedKey(res.created.accessKey);
         pushToast({
           title: `${meta.singularTitle} created`,
-          description: "Make sure to copy your new token key now.",
+          description: t("Make sure to copy your new token key now."),
           tone: "success",
         });
         navigate(`${meta.basePath}/${res.created.id}`, {
@@ -888,7 +889,7 @@ export function TokenEditorPage({
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Failed to save token", description: e.message, tone: "error" }),
+      pushToast({ title: t("Failed to save token"), description: e.message, tone: "error" }),
   });
 
   const regenerateMut = useMutation({
@@ -898,23 +899,23 @@ export function TokenEditorPage({
       setRevealedKey(regenerated.accessKey);
       setRegenerateConfirmOpen(false);
       pushToast({
-        title: "Token regenerated",
-        description: "Copy the new secret key above — the previous key has been revoked.",
+        title: t("Token regenerated"),
+        description: t("Copy the new secret key above — the previous key has been revoked."),
         tone: "success",
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Regenerate failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Regenerate failed"), description: e.message, tone: "error" }),
   });
 
   const handleSaveClick = () => {
     setSubmittedAttempt(true);
     if (!name.trim()) {
-      pushToast({ title: "Name is required", tone: "error" });
+      pushToast({ title: t("Name is required"), tone: "error" });
       return;
     }
     if (isCreateMode && !durationKey) {
-      pushToast({ title: "Token duration is required", tone: "error" });
+      pushToast({ title: t("Token duration is required"), tone: "error" });
       return;
     }
     saveMut.mutate();
@@ -948,7 +949,7 @@ export function TokenEditorPage({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Back</span>
+              <span>{t("Back")}</span>
             </Link>
             <span className="text-[18px] leading-6 font-bold tracking-[-0.01em] text-[#32324d]">
               {pageTitle}
@@ -963,7 +964,7 @@ export function TokenEditorPage({
                 className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
-                <span>Regenerate</span>
+                <span>{t("Regenerate")}</span>
               </button>
             )}
 
@@ -971,7 +972,7 @@ export function TokenEditorPage({
               href="https://docs.strapi.io/user-docs/settings/API-tokens"
               target="_blank"
               rel="noreferrer"
-              aria-label="API tokens documentation"
+              aria-label={t("API tokens documentation")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
             >
               <HelpCircle className="h-4 w-4" />
@@ -999,7 +1000,7 @@ export function TokenEditorPage({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b7410e] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
+            <span>{t("Back")}</span>
           </Link>
 
           <div className="mt-2 flex items-center justify-between gap-4">
@@ -1015,7 +1016,7 @@ export function TokenEditorPage({
                   className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[#f4cab6] bg-[#fdf2ed] px-3.5 text-xs font-semibold text-[#b7410e] hover:bg-[#fbe5da] cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Regenerate</span>
+                  <span>{t("Regenerate")}</span>
                 </button>
               )}
 
@@ -1023,7 +1024,7 @@ export function TokenEditorPage({
                 href="https://docs.strapi.io/user-docs/settings/API-tokens"
                 target="_blank"
                 rel="noreferrer"
-                aria-label="API tokens documentation"
+                aria-label={t("API tokens documentation")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#666687] transition-colors hover:bg-[#f6f6f9] hover:text-[#32324d]"
               >
                 <HelpCircle className="h-4 w-4" />
@@ -1050,7 +1051,7 @@ export function TokenEditorPage({
                 <div className="flex items-center gap-2.5 text-[13px] font-semibold text-[#be5d01]">
                   <KeyRound className="h-4 w-4 shrink-0" />
                   <span>
-                    Make sure to copy this token, you won&apos;t be able to see it again!
+                    {t("Make sure to copy this token, you won't be able to see it again!")}
                   </span>
                 </div>
 
@@ -1059,7 +1060,7 @@ export function TokenEditorPage({
                   onClick={() => {
                     navigator.clipboard.writeText(revealedKey);
                     setCopiedKey(true);
-                    pushToast({ title: "Token copied to clipboard", tone: "success" });
+                    pushToast({ title: t("Token copied to clipboard"), tone: "success" });
                     setTimeout(() => setCopiedKey(false), 2000);
                   }}
                   className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-3 text-xs font-semibold text-[#32324d] hover:bg-[#f6f6f9] cursor-pointer"
@@ -1083,13 +1084,13 @@ export function TokenEditorPage({
           {/* Card 1: Details                                                 */}
           {/* =============================================================== */}
           <section className="rounded-[4px] border border-[#eaeaef] bg-white px-7 py-6 shadow-[0_1px_4px_rgba(33,33,52,0.04)]">
-            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">Details</h2>
+            <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">{t("Details")}</h2>
 
             <div className="mt-4 grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
               {/* Name* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Name<span className="text-[#d02b20]">*</span>
+                  {t("Name")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <input
                   type="text"
@@ -1101,14 +1102,14 @@ export function TokenEditorPage({
                   )}
                 />
                 {submittedAttempt && !name.trim() && (
-                  <p className="mt-1 text-[11px] text-[#d02b20]">Name is required</p>
+                  <p className="mt-1 text-[11px] text-[#d02b20]">{t("Name is required")}</p>
                 )}
               </div>
 
               {/* Description */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Description
+                  {t("Description")}
                 </label>
                 <textarea
                   rows={3}
@@ -1121,13 +1122,13 @@ export function TokenEditorPage({
               {/* Token duration* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Token duration<span className="text-[#d02b20]">*</span>
+                  {t("Token duration")}<span className="text-[#d02b20]">*</span>
                 </label>
                 {isCreateMode ? (
                   <>
                     <StrapiTokenSelect
                       value={durationKey}
-                      placeholder="Select"
+                      placeholder={t("Select")}
                       error={submittedAttempt && !durationKey}
                       options={DURATION_OPTIONS.map((d) => ({
                         value: d.value,
@@ -1137,7 +1138,7 @@ export function TokenEditorPage({
                     />
                     {submittedAttempt && !durationKey && (
                       <p className="mt-1 text-[11px] text-[#d02b20]">
-                        Token duration is required
+                        {t("Token duration is required")}
                       </p>
                     )}
                   </>
@@ -1159,7 +1160,7 @@ export function TokenEditorPage({
               {/* Token type* */}
               <div>
                 <label className="mb-1.5 block text-[12px] font-bold text-[#32324d]">
-                  Token type<span className="text-[#d02b20]">*</span>
+                  {t("Token type")}<span className="text-[#d02b20]">*</span>
                 </label>
                 <StrapiTokenSelect
                   value={tokenType}
@@ -1178,10 +1179,10 @@ export function TokenEditorPage({
               {/* Left Column: Permissions Accordion */}
               <div className="bg-white px-7 py-6">
                 <h2 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-                  Permissions
+                  {t("Permissions")}
                 </h2>
                 <p className="mt-0.5 text-[12px] text-[#666687]">
-                  Only actions bound by a route are listed below.
+                  {t("Only actions bound by a route are listed below.")}
                 </p>
 
                 <div className="mt-5 space-y-0.5">
@@ -1273,7 +1274,7 @@ export function TokenEditorPage({
                                         }
                                         className="border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                                       />
-                                      <span>Select all</span>
+                                      <span>{t("Select all")}</span>
                                     </label>
                                   </div>
 
@@ -1344,7 +1345,7 @@ export function TokenEditorPage({
               {/* Right Column: Advanced settings / Bound Route Panel */}
               <div className="border-t border-[#eaeaef] bg-[#ededf2] px-7 py-6 lg:border-t-0 lg:border-l">
                 <h3 className="text-[16px] leading-6 font-semibold text-[#32324d]">
-                  Advanced settings
+                  {t("Advanced settings")}
                 </h3>
 
                 {!inspectedAction ? (
@@ -1384,8 +1385,8 @@ export function TokenEditorPage({
       <ConfirmDialog
         open={regenerateConfirmOpen}
         onOpenChange={setRegenerateConfirmOpen}
-        title="Regenerate token?"
-        description="Are you sure you want to regenerate this token? Applications using the current secret key will lose access immediately."
+        title={t("Regenerate token?")}
+        description={t("Are you sure you want to regenerate this token? Applications using the current secret key will lose access immediately.")}
         confirmLabel="Regenerate"
         loading={regenerateMut.isPending}
         onConfirm={() => regenerateMut.mutate()}

@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -227,7 +228,7 @@ export function ContentManagerPage() {
       pushToast({ title: `Published ${res.data.publishedCount} entries`, tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Bulk publish failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Bulk publish failed"), description: e.message, tone: "error" }),
   });
 
   const bulkDeleteMut = useMutation({
@@ -238,7 +239,7 @@ export function ContentManagerPage() {
       pushToast({ title: `Deleted ${res.data.deletedCount} entries`, tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Bulk delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Bulk delete failed"), description: e.message, tone: "error" }),
   });
 
   const rowPublishMut = useMutation({
@@ -246,10 +247,10 @@ export function ContentManagerPage() {
       api.publishEntry(activeSchema!.uid, documentId, activeLocale),
     onSuccess: () => {
       invalidateList();
-      pushToast({ title: "Entry published", tone: "success" });
+      pushToast({ title: t("Entry published"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Publish failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Publish failed"), description: e.message, tone: "error" }),
   });
 
   const rowUnpublishMut = useMutation({
@@ -257,20 +258,20 @@ export function ContentManagerPage() {
       api.unpublishEntry(activeSchema!.uid, documentId, activeLocale),
     onSuccess: () => {
       invalidateList();
-      pushToast({ title: "Entry unpublished", tone: "success" });
+      pushToast({ title: t("Entry unpublished"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Unpublish failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Unpublish failed"), description: e.message, tone: "error" }),
   });
 
   const rowDeleteMut = useMutation({
     mutationFn: (documentId: string) => api.deleteEntry(activeSchema!.uid, documentId),
     onSuccess: () => {
       invalidateList();
-      pushToast({ title: "Entry deleted", tone: "success" });
+      pushToast({ title: t("Entry deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Delete failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Delete failed"), description: e.message, tone: "error" }),
   });
 
   const rowDuplicateMut = useMutation({
@@ -292,7 +293,7 @@ export function ContentManagerPage() {
     },
     onSuccess: (created) => {
       invalidateList();
-      pushToast({ title: "Entry duplicated", tone: "success" });
+      pushToast({ title: t("Entry duplicated"), tone: "success" });
       if (activeSchema && created.documentId) {
         navigate(
           `/content-manager/${encodeURIComponent(activeSchema.uid)}/${encodeURIComponent(created.documentId)}`,
@@ -300,7 +301,7 @@ export function ContentManagerPage() {
       }
     },
     onError: (e: Error) =>
-      pushToast({ title: "Duplicate failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Duplicate failed"), description: e.message, tone: "error" }),
   });
 
   const handleSortColumn = (colName: string) => {
@@ -338,16 +339,16 @@ export function ContentManagerPage() {
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#fdf2ed] text-[#b7410e]">
           <Database className="h-6 w-6" />
         </div>
-        <h1 className="text-lg font-bold text-[#32324d]">No content types yet</h1>
+        <h1 className="text-lg font-bold text-[#32324d]">{t("No content types yet")}</h1>
         <p className="mt-1 max-w-md text-[13px] text-[#666687]">
-          Create your first Collection Type or Single Type in the Content-Type Builder to begin managing entries.
+          {t("Create your first Collection Type or Single Type in the Content-Type Builder to begin managing entries.")}
         </p>
         <Link
           to="/content-type-builder"
           className="mt-5 inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#9a350a]"
         >
           <Plus className="h-4 w-4" />
-          Open Content-Type Builder
+          {t("Open Content-Type Builder")}
         </Link>
       </div>
     );
@@ -362,7 +363,7 @@ export function ContentManagerPage() {
         className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#b7410e] transition-colors hover:text-[#9a350a] cursor-pointer"
       >
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.2} />
-        <span>Back</span>
+        <span>{t("Back")}</span>
       </button>
 
       {/* Title & Primary Action Row */}
@@ -383,7 +384,7 @@ export function ContentManagerPage() {
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  aria-label="Switch locale"
+                  aria-label={t("Switch locale")}
                   className="inline-flex h-9 min-w-[36px] items-center justify-center gap-1.5 rounded-[4px] border border-[#dcdce4] bg-white px-2.5 text-xs font-medium text-[#32324d] shadow-[0_1px_2px_rgba(33,33,52,0.04)] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
                 >
                   <Globe className="h-4 w-4 text-[#666687]" />
@@ -427,7 +428,7 @@ export function ContentManagerPage() {
             className="inline-flex h-9 items-center gap-2 rounded-[4px] bg-[#b7410e] px-4 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(33,33,52,0.08)] transition-colors hover:bg-[#9a350a]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
-            <span>Create new entry</span>
+            <span>{t("Create new entry")}</span>
           </Link>
         </div>
       </div>
@@ -460,21 +461,21 @@ export function ContentManagerPage() {
                   setSearchOpen(false);
                   setPage(1);
                 }}
-                aria-label="Close search"
+                aria-label={t("Close search")}
                 className="absolute right-2 text-[#8e8ea9] hover:text-[#32324d] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <Tooltip content="Search entries">
+            <Tooltip content={t("Search entries")}>
               <button
                 type="button"
                 onClick={() => {
                   setSearchOpen(true);
                   setTimeout(() => searchInputRef.current?.focus(), 20);
                 }}
-                aria-label="Search entries"
+                aria-label={t("Search entries")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
               >
                 <Search className="h-3.5 w-3.5 text-[#666687]" strokeWidth={2} />
@@ -495,7 +496,7 @@ export function ContentManagerPage() {
                 )}
               >
                 <ListFilter className="h-3.5 w-3.5" strokeWidth={2} />
-                <span>Filters</span>
+                <span>{t("Filters")}</span>
                 {statusFilter !== "all" && (
                   <span className="ml-0.5 rounded-full bg-[#b7410e] px-1.5 py-0.2 text-[10px] text-white">
                     1
@@ -510,12 +511,12 @@ export function ContentManagerPage() {
                 className="z-50 w-56 rounded-[4px] border border-[#eaeaef] bg-white p-2 shadow-lg"
               >
                 <div className="px-2 pb-1.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                  Publication status
+                  {t("Publication status")}
                 </div>
                 {[
-                  { value: "all", label: "All entries" },
-                  { value: "draft", label: "Draft only" },
-                  { value: "published", label: "Published only" },
+                  { value: "all", label: t("All entries") },
+                  { value: "draft", label: t("Draft only") },
+                  { value: "published", label: t("Published only") },
                 ].map((opt) => (
                   <DropdownMenu.Item
                     key={opt.value}
@@ -536,13 +537,13 @@ export function ContentManagerPage() {
 
                 <div className="my-1.5 h-px bg-[#eaeaef]" />
                 <div className="px-2 pb-1.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                  Sort order
+                  {t("Sort order")}
                 </div>
                 {[
-                  { field: "id", dir: "asc" as const, label: "ID (Ascending)" },
-                  { field: "id", dir: "desc" as const, label: "ID (Descending)" },
-                  { field: "updatedAt", dir: "desc" as const, label: "Recently updated" },
-                  { field: "createdAt", dir: "desc" as const, label: "Newest created" },
+                  { field: "id", dir: "asc" as const, label: t("ID (Ascending)") },
+                  { field: "id", dir: "desc" as const, label: t("ID (Descending)") },
+                  { field: "updatedAt", dir: "desc" as const, label: t("Recently updated") },
+                  { field: "createdAt", dir: "desc" as const, label: t("Newest created") },
                 ].map((s) => {
                   const active = sortField === s.field && sortDir === s.dir;
                   return (
@@ -578,7 +579,7 @@ export function ContentManagerPage() {
                   setStatusFilter("all");
                   setPage(1);
                 }}
-                aria-label="Clear status filter"
+                aria-label={t("Clear status filter")}
                 className="rounded hover:text-[#9a350a] cursor-pointer"
               >
                 <X className="h-3 w-3" />
@@ -600,7 +601,7 @@ export function ContentManagerPage() {
                   className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-3 text-xs font-semibold text-[#2f6846] transition-colors hover:bg-[#d6f6d0] disabled:opacity-50 cursor-pointer"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Publish
+                  {t("Publish")}
                 </button>
               )}
               <button
@@ -610,7 +611,7 @@ export function ContentManagerPage() {
                 className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[#f5c0b8] bg-[#fcecea] px-3 text-xs font-semibold text-[#d02b20] transition-colors hover:bg-[#f9d7d3] disabled:opacity-50 cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Delete
+                {t("Delete")}
               </button>
             </div>
           )}
@@ -618,11 +619,11 @@ export function ContentManagerPage() {
 
         {/* Right Gear Button: Displayed Fields Customizer */}
         <DropdownMenu.Root>
-          <Tooltip content="Configure displayed fields">
+          <Tooltip content={t("Configure displayed fields")}>
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
-                aria-label="Configure displayed fields"
+                aria-label={t("Configure displayed fields")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] transition-colors hover:border-[#c0c0cf] hover:bg-[#f6f6f9] cursor-pointer"
               >
                 <Settings className="h-3.5 w-3.5 text-[#666687]" strokeWidth={2} />
@@ -636,17 +637,17 @@ export function ContentManagerPage() {
               className="z-50 w-64 rounded-[4px] border border-[#eaeaef] bg-white p-3 shadow-lg"
             >
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-[#32324d]">Displayed fields</span>
+                <span className="text-xs font-bold text-[#32324d]">{t("Displayed fields")}</span>
                 <button
                   type="button"
                   onClick={resetColumns}
                   className="text-[11px] font-semibold text-[#b7410e] hover:underline cursor-pointer"
                 >
-                  Reset
+                  {t("Reset")}
                 </button>
               </div>
               {displayableFields.length === 0 ? (
-                <p className="py-2 text-xs text-[#8e8ea9]">No scalar fields on this schema.</p>
+                <p className="py-2 text-xs text-[#8e8ea9]">{t("No scalar fields on this schema.")}</p>
               ) : (
                 <div className="max-h-60 space-y-1 overflow-y-auto">
                   {displayableFields.map((field) => {
@@ -688,7 +689,7 @@ export function ContentManagerPage() {
                   <Checkbox
                     checked={allSelected}
                     onCheckedChange={(checked) => toggleSelectAll(Boolean(checked))}
-                    aria-label="Select all entries"
+                    aria-label={t("Select all entries")}
                     className="h-[18px] w-[18px] rounded-[4px] border-[#c0c0cf] data-[state=checked]:border-[#b7410e] data-[state=checked]:bg-[#b7410e]"
                   />
                 </th>
@@ -700,7 +701,7 @@ export function ContentManagerPage() {
                     onClick={() => handleSortColumn("id")}
                     className="inline-flex items-center gap-1 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase hover:text-[#32324d] cursor-pointer"
                   >
-                    <span>ID</span>
+                    <span>{t("ID")}</span>
                     {sortField === "id" &&
                       (sortDir === "asc" ? (
                         <ArrowUp className="h-3 w-3 text-[#b7410e]" />
@@ -732,13 +733,13 @@ export function ContentManagerPage() {
                 {/* STATUS Column */}
                 {activeSchema.draftAndPublish && (
                   <th className="w-36 px-4 py-3.5 text-[11px] font-bold tracking-[0.05em] text-[#666687] uppercase">
-                    Status
+                    {t("Status")}
                   </th>
                 )}
 
                 {/* Row Actions Column */}
                 <th className="w-14 py-3.5 pr-5 pl-2 text-right">
-                  <span className="sr-only">Actions</span>
+                  <span className="sr-only">{t("Actions")}</span>
                 </th>
               </tr>
             </thead>
@@ -761,7 +762,7 @@ export function ContentManagerPage() {
                     colSpan={activeColumns.length + (activeSchema.draftAndPublish ? 4 : 3)}
                     className="px-6 py-16 text-center"
                   >
-                    <p className="text-[14px] font-medium text-[#32324d]">No content found</p>
+                    <p className="text-[14px] font-medium text-[#32324d]">{t("No content found")}</p>
                     <p className="mt-1 text-[13px] text-[#666687]">
                       {search || statusFilter !== "all"
                         ? "Try clearing your search or status filters."
@@ -834,15 +835,15 @@ export function ContentManagerPage() {
                         <td className="px-4 py-4">
                           {pubState === "published" ? (
                             <span className="inline-flex items-center rounded-[4px] border border-[#c6f0c2] bg-[#eafbe7] px-2.5 py-1 text-xs font-semibold text-[#2f6846]">
-                              Published
+                              {t("Published")}
                             </span>
                           ) : pubState === "modified" ? (
                             <span className="inline-flex items-center rounded-[4px] border border-[#f5c0b8] bg-[#fdf4dc] px-2.5 py-1 text-xs font-semibold text-[#be5d01]">
-                              Modified
+                              {t("Modified")}
                             </span>
                           ) : (
                             <span className="inline-flex items-center rounded-[4px] border border-[#bae0ff] bg-[#eaf5ff] px-2.5 py-1 text-xs font-semibold text-[#0c75af]">
-                              Draft
+                              {t("Draft")}
                             </span>
                           )}
                         </td>
@@ -857,7 +858,7 @@ export function ContentManagerPage() {
                           <DropdownMenu.Trigger asChild>
                             <button
                               type="button"
-                              aria-label="Entry actions"
+                              aria-label={t("Entry actions")}
                               className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#666687] transition-colors hover:bg-[#fdf2ed] hover:text-[#b7410e] cursor-pointer"
                             >
                               <MoreHorizontal className="h-4 w-4" />
@@ -874,7 +875,7 @@ export function ContentManagerPage() {
                                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
-                                <span>Edit</span>
+                                <span>{t("Edit")}</span>
                               </DropdownMenu.Item>
 
                               <DropdownMenu.Item
@@ -882,7 +883,7 @@ export function ContentManagerPage() {
                                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs text-[#32324d] outline-none hover:bg-[#fdf2ed] hover:text-[#b7410e]"
                               >
                                 <Copy className="h-3.5 w-3.5" />
-                                <span>Duplicate</span>
+                                <span>{t("Duplicate")}</span>
                               </DropdownMenu.Item>
 
                               {activeSchema.draftAndPublish && (
@@ -897,12 +898,12 @@ export function ContentManagerPage() {
                                   {isPublished ? (
                                     <>
                                       <XCircle className="h-3.5 w-3.5 text-[#be5d01]" />
-                                      <span>Unpublish</span>
+                                      <span>{t("Unpublish")}</span>
                                     </>
                                   ) : (
                                     <>
                                       <CheckCircle2 className="h-3.5 w-3.5 text-[#2f6846]" />
-                                      <span>Publish</span>
+                                      <span>{t("Publish")}</span>
                                     </>
                                   )}
                                 </DropdownMenu.Item>
@@ -917,7 +918,7 @@ export function ContentManagerPage() {
                                 className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2.5 py-1.5 text-xs font-medium text-[#d02b20] outline-none hover:bg-[#fcecea]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
-                                <span>Delete</span>
+                                <span>{t("Delete")}</span>
                               </DropdownMenu.Item>
                             </DropdownMenu.Content>
                           </DropdownMenu.Portal>
@@ -942,7 +943,7 @@ export function ContentManagerPage() {
                 setPageSize(Number(e.target.value));
                 setPage(1);
               }}
-              aria-label="Entries per page"
+              aria-label={t("Entries per page")}
               className="h-8 rounded-[4px] border border-[#dcdce4] bg-white px-2 text-xs font-medium text-[#32324d] focus:border-[#b7410e] focus:outline-none"
             >
               {[10, 20, 50, 100].map((size) => (
@@ -951,7 +952,7 @@ export function ContentManagerPage() {
                 </option>
               ))}
             </select>
-            <span>Entries per page</span>
+            <span>{t("Entries per page")}</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -959,7 +960,7 @@ export function ContentManagerPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              aria-label="Previous page"
+              aria-label={t("Previous page")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] transition-colors hover:bg-[#f6f6f9] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -971,7 +972,7 @@ export function ContentManagerPage() {
               type="button"
               disabled={page >= pagination.pageCount}
               onClick={() => setPage((p) => p + 1)}
-              aria-label="Next page"
+              aria-label={t("Next page")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#dcdce4] bg-white text-[#32324d] transition-colors hover:bg-[#f6f6f9] disabled:pointer-events-none disabled:opacity-40 cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
@@ -991,7 +992,7 @@ export function ContentManagerPage() {
             ? `Delete ${selectedIds.size} ${selectedIds.size === 1 ? "item" : "items"}?`
             : "Delete 1 item?"
         }
-        description="Are you sure you want to delete the selected items?"
+        description={t("Are you sure you want to delete the selected items?")}
         loading={bulkDeleteMut.isPending || rowDeleteMut.isPending}
         onConfirm={async () => {
           if (!deletePrompt) return;
