@@ -35,8 +35,20 @@ html.dark .bg-white {
 }
 
 html.dark .bg-\[\#f0f0ff\],
-html.dark .hover\:bg-\[\#f6f6f9\]:hover {
+html.dark .bg-\[\#fdf2ed\],
+html.dark .hover\:bg-\[\#f6f6f9\]:hover,
+html.dark .hover\:bg-\[\#fdf2ed\]:hover,
+html.dark .hover\:bg-\[\#fcecea\]:hover {
   background-color: #2c2c42 !important;
+}
+
+/* Keep hover labels legible on the dark highlight surface */
+html.dark .hover\:text-\[\#b7410e\]:hover {
+  color: #ff9a6b !important;
+}
+
+html.dark .text-\[\#d02b20\] {
+  color: #ff6b5e !important;
 }
 
 html.dark .text-\[\#32324d\],
