@@ -1,7 +1,8 @@
 use crate::pool::DbPools;
 use cms_core::{
-    ApiError, ApiResult, DocumentId, EmailOutboxDto, EmailTemplateDto, EndUserDto,
-    WebhookDeliveryDto, WebhookDto, UserRoleDto,
+    ApiError, ApiResult, AuthProviderConfigDto, DocumentId, EmailOutboxDto,
+    EmailTemplateDto, EndUserDto, UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto,
+    WebhookDto, WorkflowConfigDto,
 };
 use sqlx::Row;
 use std::collections::BTreeMap;
@@ -75,6 +76,65 @@ pub struct RecordEmailOutboxInput {
     pub error_message: Option<String>,
 }
 
+#[derive(Debug, Clone)]
+pub struct EmailSettingsRecord {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
+    pub provider: String,
+    pub smtp_host: Option<String>,
+    pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub smtp_password: Option<String>,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct UpsertEmailSettingsRecord {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
+    pub provider: String,
+    pub smtp_host: Option<String>,
+    pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub smtp_password: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct CreateEmailTemplateRecord {
+    pub code: String,
+    pub name: String,
+    pub shipper_name: String,
+    pub shipper_email: String,
+    pub response_email: String,
+    pub subject: String,
+    pub html_body: String,
+    pub text_body: String,
+    pub icon: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct UpdateEmailTemplateRecord {
+    pub name: Option<String>,
+    pub shipper_name: Option<String>,
+    pub shipper_email: Option<String>,
+    pub response_email: Option<String>,
+    pub subject: String,
+    pub html_body: String,
+    pub text_body: String,
+    pub icon: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AdminSsoProviderRecord {
+    pub provider: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub client_secret: String,
+    pub updated_at: String,
+}
+
 #[derive(Clone)]
 pub struct IntegrationsRepository {
     pools: DbPools,
@@ -123,6 +183,108 @@ impl IntegrationsRepository {
             .await
             .map_err(|e| ApiError::Internal(format!("user_role_exists failed: {e}")))?;
         Ok(cnt > 0)
+    }
+
+    pub async fn create_user_role(
+        &self,
+        role_type: &str,
+        name: &str,
+        description: &str,
+    ) -> ApiResult<UserRoleDto> {
+        let id = format!("urole_{}", Uuid::now_v7().simple());
+        let res = sqlx::query(
+            "INSERT INTO user_roles (id, role_type, name, description) VALUES (?, ?, ?, ?)",
+        )
+        .bind(&id)
+        .bind(role_type)
+        .bind(name)
+        .bind(description)
+        .execute(&self.pools.writer)
+        .await;
+
+        if let Err(e) = res {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "A role with type '{role_type}' already exists"
+                )));
+            }
+            return Err(ApiError::Internal(format!("create_user_role failed: {e}")));
+        }
+
+        self.list_user_roles()
+            .await?
+            .into_iter()
+            .find(|r| r.id == id)
+            .ok_or_else(|| ApiError::Internal("Created user role not found".into()))
+    }
+
+    pub async fn update_user_role(
+        &self,
+        id: &str,
+        name: &str,
+        description: &str,
+    ) -> ApiResult<UserRoleDto> {
+        let res = sqlx::query(
+            "UPDATE user_roles SET name = ?, description = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?",
+        )
+        .bind(name)
+        .bind(description)
+        .bind(id)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("update_user_role failed: {e}")))?;
+
+        if res.rows_affected() == 0 {
+            return Err(ApiError::NotFound(format!("User role '{id}' not found")));
+        }
+
+        self.list_user_roles()
+            .await?
+            .into_iter()
+            .find(|r| r.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("User role '{id}' not found")))
+    }
+
+    pub async fn delete_user_role(&self, id: &str) -> ApiResult<()> {
+        if id == "urole_authenticated" || id == "urole_public" {
+            return Err(ApiError::BadRequest(
+                "Default Authenticated and Public roles cannot be deleted".into(),
+            ));
+        }
+
+        let mut tx = self
+            .pools
+            .writer
+            .begin()
+            .await
+            .map_err(|e| ApiError::Internal(format!("begin delete_user_role tx: {e}")))?;
+
+        sqlx::query("UPDATE end_users SET role_id = 'urole_authenticated' WHERE role_id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("reassign end_users role failed: {e}")))?;
+
+        sqlx::query("DELETE FROM permissions WHERE subject_type = 'user_role' AND subject_id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete user_role permissions failed: {e}")))?;
+
+        let res = sqlx::query("DELETE FROM user_roles WHERE id = ?")
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_user_role failed: {e}")))?;
+
+        tx.commit()
+            .await
+            .map_err(|e| ApiError::Internal(format!("commit delete_user_role failed: {e}")))?;
+
+        if res.rows_affected() == 0 {
+            return Err(ApiError::NotFound(format!("User role '{id}' not found")));
+        }
+        Ok(())
     }
 
     pub async fn list_end_users(&self) -> ApiResult<Vec<EndUserDto>> {
@@ -586,7 +748,19 @@ impl IntegrationsRepository {
 
     pub async fn list_email_templates(&self) -> ApiResult<Vec<EmailTemplateDto>> {
         let rows = sqlx::query(
-            "SELECT id, code, subject, html_body, text_body, updated_at FROM email_templates ORDER BY code ASC",
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            ORDER BY
+                CASE code
+                    WHEN 'reset_password' THEN 0
+                    WHEN 'email_confirmation' THEN 1
+                    ELSE 2
+                END ASC,
+                created_at ASC,
+                name ASC
+            "#,
         )
         .fetch_all(&self.pools.reader)
         .await
@@ -600,7 +774,13 @@ impl IntegrationsRepository {
         code: &str,
     ) -> ApiResult<Option<EmailTemplateDto>> {
         let row = sqlx::query(
-            "SELECT id, code, subject, html_body, text_body, updated_at FROM email_templates WHERE code = ? LIMIT 1",
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE code = ?
+            LIMIT 1
+            "#,
         )
         .bind(code)
         .fetch_optional(&self.pools.reader)
@@ -609,37 +789,233 @@ impl IntegrationsRepository {
         Ok(row.map(map_template_row))
     }
 
-    pub async fn upsert_email_template(
+    pub async fn create_email_template(
         &self,
-        code: &str,
-        subject: &str,
-        html_body: &str,
-        text_body: &str,
+        rec: CreateEmailTemplateRecord,
     ) -> ApiResult<EmailTemplateDto> {
-        let id = format!("tpl_{}", code.trim().to_lowercase());
-        sqlx::query(
+        let id = format!("tpl_{}", Uuid::now_v7().simple());
+        let res = sqlx::query(
             r#"
-            INSERT INTO email_templates (id, code, subject, html_body, text_body, updated_at)
-            VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-            ON CONFLICT(code) DO UPDATE SET
-                subject = excluded.subject,
-                html_body = excluded.html_body,
-                text_body = excluded.text_body,
-                updated_at = excluded.updated_at
+            INSERT INTO email_templates (
+                id, code, name, shipper_name, shipper_email, response_email,
+                subject, html_body, text_body, icon, is_system, created_at, updated_at
+            )
+            VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0,
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            )
             "#,
         )
         .bind(&id)
-        .bind(code.trim())
-        .bind(subject)
-        .bind(html_body)
-        .bind(text_body)
+        .bind(&rec.code)
+        .bind(&rec.name)
+        .bind(&rec.shipper_name)
+        .bind(&rec.shipper_email)
+        .bind(&rec.response_email)
+        .bind(&rec.subject)
+        .bind(&rec.html_body)
+        .bind(&rec.text_body)
+        .bind(&rec.icon)
         .execute(&self.pools.writer)
-        .await
-        .map_err(|e| ApiError::Internal(format!("upsert_email_template failed: {e}")))?;
+        .await;
 
-        self.get_email_template_by_code(code.trim())
-            .await?
-            .ok_or_else(|| ApiError::Internal("Saved email template not found".into()))
+        if let Err(e) = res {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "An email template with code '{}' already exists",
+                    rec.code
+                )));
+            }
+            return Err(ApiError::Internal(format!(
+                "create_email_template failed: {e}"
+            )));
+        }
+
+        let row = sqlx::query(
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE id = ?
+            LIMIT 1
+            "#,
+        )
+        .bind(&id)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch created email_template failed: {e}")))?;
+
+        Ok(map_template_row(row))
+    }
+
+    pub async fn upsert_email_template(
+        &self,
+        code: &str,
+        rec: UpdateEmailTemplateRecord,
+    ) -> ApiResult<EmailTemplateDto> {
+        let clean_code = code.trim();
+        let existing = self.get_email_template_by_code(clean_code).await?;
+
+        if let Some(cur) = existing {
+            let next_name = if cur.is_system {
+                cur.name
+            } else {
+                rec.name
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or(&cur.name)
+                    .to_string()
+            };
+            let next_shipper_name = rec
+                .shipper_name
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.shipper_name)
+                .to_string();
+            let next_shipper_email = rec
+                .shipper_email
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.shipper_email)
+                .to_string();
+            let next_response_email = rec
+                .response_email
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or(&cur.response_email)
+                .to_string();
+            let next_icon = if cur.is_system {
+                cur.icon
+            } else {
+                rec.icon
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .unwrap_or(&cur.icon)
+                    .to_string()
+            };
+
+            sqlx::query(
+                r#"
+                UPDATE email_templates
+                SET name = ?,
+                    shipper_name = ?,
+                    shipper_email = ?,
+                    response_email = ?,
+                    subject = ?,
+                    html_body = ?,
+                    text_body = ?,
+                    icon = ?,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                WHERE code = ?
+                "#,
+            )
+            .bind(&next_name)
+            .bind(&next_shipper_name)
+            .bind(&next_shipper_email)
+            .bind(&next_response_email)
+            .bind(&rec.subject)
+            .bind(&rec.html_body)
+            .bind(&rec.text_body)
+            .bind(&next_icon)
+            .bind(clean_code)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("update email_template failed: {e}")))?;
+        } else {
+            let id = format!("tpl_{}", clean_code.to_ascii_lowercase());
+            let next_name = rec
+                .name
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or(clean_code);
+            let next_shipper_name = rec
+                .shipper_name
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or("Administration Panel");
+            let next_shipper_email = rec
+                .shipper_email
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("no-reply@strapi.io");
+            let next_response_email = rec.response_email.as_deref().map(str::trim).unwrap_or("");
+            let next_icon = rec
+                .icon
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or("mail");
+
+            sqlx::query(
+                r#"
+                INSERT INTO email_templates (
+                    id, code, name, shipper_name, shipper_email, response_email,
+                    subject, html_body, text_body, icon, is_system, created_at, updated_at
+                )
+                VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0,
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
+                    strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                )
+                "#,
+            )
+            .bind(&id)
+            .bind(clean_code)
+            .bind(next_name)
+            .bind(next_shipper_name)
+            .bind(next_shipper_email)
+            .bind(next_response_email)
+            .bind(&rec.subject)
+            .bind(&rec.html_body)
+            .bind(&rec.text_body)
+            .bind(next_icon)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("insert email_template failed: {e}")))?;
+        }
+
+        let row = sqlx::query(
+            r#"
+            SELECT id, code, name, shipper_name, shipper_email, response_email,
+                   subject, html_body, text_body, icon, is_system, created_at, updated_at
+            FROM email_templates
+            WHERE code = ?
+            LIMIT 1
+            "#,
+        )
+        .bind(clean_code)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved email_template failed: {e}")))?;
+
+        Ok(map_template_row(row))
+    }
+
+    pub async fn delete_email_template(&self, code: &str) -> ApiResult<()> {
+        let clean_code = code.trim();
+        let Some(existing) = self.get_email_template_by_code(clean_code).await? else {
+            return Err(ApiError::NotFound(format!(
+                "Email template '{clean_code}' not found"
+            )));
+        };
+        if existing.is_system {
+            return Err(ApiError::BadRequest(
+                "Built-in system email templates cannot be deleted".into(),
+            ));
+        }
+
+        sqlx::query("DELETE FROM email_templates WHERE code = ? AND is_system = 0")
+            .bind(clean_code)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_email_template failed: {e}")))?;
+
+        Ok(())
     }
 
     pub async fn record_email_outbox(
@@ -688,6 +1064,370 @@ impl IntegrationsRepository {
         .await
         .map_err(|e| ApiError::Internal(format!("list_email_outbox failed: {e}")))?;
         Ok(rows.into_iter().map(map_outbox_row).collect())
+    }
+
+    pub async fn get_email_settings(&self) -> ApiResult<Option<EmailSettingsRecord>> {
+        let row = sqlx::query(
+            "SELECT default_sender_name, default_sender_email, default_reply_to, provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at FROM email_settings WHERE id = 1 LIMIT 1",
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_email_settings failed: {e}")))?;
+        Ok(row.map(map_email_settings_row))
+    }
+
+    pub async fn upsert_email_settings(
+        &self,
+        input: UpsertEmailSettingsRecord,
+    ) -> ApiResult<EmailSettingsRecord> {
+        sqlx::query(
+            r#"
+            INSERT INTO email_settings (
+                id, default_sender_name, default_sender_email, default_reply_to,
+                provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at
+            )
+            VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                default_sender_name = excluded.default_sender_name,
+                default_sender_email = excluded.default_sender_email,
+                default_reply_to = excluded.default_reply_to,
+                provider = excluded.provider,
+                smtp_host = excluded.smtp_host,
+                smtp_port = excluded.smtp_port,
+                smtp_username = excluded.smtp_username,
+                smtp_password = excluded.smtp_password,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&input.default_sender_name)
+        .bind(&input.default_sender_email)
+        .bind(&input.default_reply_to)
+        .bind(&input.provider)
+        .bind(&input.smtp_host)
+        .bind(i64::from(input.smtp_port))
+        .bind(&input.smtp_username)
+        .bind(&input.smtp_password)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_email_settings failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT default_sender_name, default_sender_email, default_reply_to, provider, smtp_host, smtp_port, smtp_username, smtp_password, updated_at FROM email_settings WHERE id = 1 LIMIT 1",
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved email_settings failed: {e}")))?;
+
+        Ok(map_email_settings_row(row))
+    }
+
+    pub async fn list_up_providers(&self) -> ApiResult<Vec<AuthProviderConfigDto>> {
+        let rows = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers",
+        )
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_up_providers failed: {e}")))?;
+
+        Ok(rows.into_iter().map(map_up_provider_row).collect())
+    }
+
+    pub async fn get_up_provider(&self, key: &str) -> ApiResult<Option<AuthProviderConfigDto>> {
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(key)
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_up_provider failed: {e}")))?;
+
+        Ok(row.map(map_up_provider_row))
+    }
+
+    pub async fn upsert_up_provider(
+        &self,
+        dto: &AuthProviderConfigDto,
+    ) -> ApiResult<AuthProviderConfigDto> {
+        sqlx::query(
+            r#"
+            INSERT INTO up_providers (
+                provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(provider) DO UPDATE SET
+                enabled = excluded.enabled,
+                client_id = excluded.client_id,
+                client_secret = excluded.client_secret,
+                jwks_url = excluded.jwks_url,
+                subdomain = excluded.subdomain,
+                callback_url = excluded.callback_url,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.key)
+        .bind(if dto.enabled { 1 } else { 0 })
+        .bind(&dto.client_id)
+        .bind(&dto.client_secret)
+        .bind(&dto.jwks_url)
+        .bind(&dto.subdomain)
+        .bind(&dto.callback_url)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_up_provider failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, jwks_url, subdomain, callback_url, updated_at FROM up_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(&dto.key)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved up_provider failed: {e}")))?;
+
+        Ok(map_up_provider_row(row))
+    }
+
+    pub async fn get_up_advanced_settings(&self) -> ApiResult<Option<UpAdvancedSettingsDto>> {
+        let row = sqlx::query(
+            r#"
+            SELECT default_role_id, unique_email, allow_register,
+                   email_reset_password, email_confirmation,
+                   email_confirmation_redirection, updated_at
+            FROM up_advanced_settings
+            WHERE id = 1
+            LIMIT 1
+            "#,
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_up_advanced_settings failed: {e}")))?;
+
+        Ok(row.map(map_up_advanced_row))
+    }
+
+    pub async fn upsert_up_advanced_settings(
+        &self,
+        dto: &UpAdvancedSettingsDto,
+    ) -> ApiResult<UpAdvancedSettingsDto> {
+        sqlx::query(
+            r#"
+            INSERT INTO up_advanced_settings (
+                id, default_role_id, unique_email, allow_register,
+                email_reset_password, email_confirmation,
+                email_confirmation_redirection, updated_at
+            )
+            VALUES (1, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                default_role_id = excluded.default_role_id,
+                unique_email = excluded.unique_email,
+                allow_register = excluded.allow_register,
+                email_reset_password = excluded.email_reset_password,
+                email_confirmation = excluded.email_confirmation,
+                email_confirmation_redirection = excluded.email_confirmation_redirection,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.default_role_id)
+        .bind(if dto.unique_email { 1 } else { 0 })
+        .bind(if dto.allow_register { 1 } else { 0 })
+        .bind(&dto.email_reset_password)
+        .bind(if dto.email_confirmation { 1 } else { 0 })
+        .bind(&dto.email_confirmation_redirection)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_up_advanced_settings failed: {e}")))?;
+
+        let row = sqlx::query(
+            r#"
+            SELECT default_role_id, unique_email, allow_register,
+                   email_reset_password, email_confirmation,
+                   email_confirmation_redirection, updated_at
+            FROM up_advanced_settings
+            WHERE id = 1
+            LIMIT 1
+            "#,
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved up_advanced_settings failed: {e}")))?;
+
+        Ok(map_up_advanced_row(row))
+    }
+
+    pub async fn get_workflow_config(&self) -> ApiResult<Option<WorkflowConfigDto>> {
+        let row = sqlx::query(
+            "SELECT name, content_types_json, required_stage_id, updated_at FROM workflow_config WHERE id = 1 LIMIT 1",
+        )
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_workflow_config failed: {e}")))?;
+
+        Ok(row.map(map_workflow_config_row))
+    }
+
+    pub async fn upsert_workflow_config(
+        &self,
+        dto: &WorkflowConfigDto,
+    ) -> ApiResult<WorkflowConfigDto> {
+        let ct_json = serde_json::to_string(&dto.content_types).unwrap_or_else(|_| "[]".into());
+        sqlx::query(
+            r#"
+            INSERT INTO workflow_config (id, name, content_types_json, required_stage_id, updated_at)
+            VALUES (1, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(id) DO UPDATE SET
+                name = excluded.name,
+                content_types_json = excluded.content_types_json,
+                required_stage_id = excluded.required_stage_id,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(&dto.name)
+        .bind(&ct_json)
+        .bind(&dto.required_stage_id)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_workflow_config failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT name, content_types_json, required_stage_id, updated_at FROM workflow_config WHERE id = 1 LIMIT 1",
+        )
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved workflow_config failed: {e}")))?;
+
+        Ok(map_workflow_config_row(row))
+    }
+
+    pub async fn list_admin_sso_providers(&self) -> ApiResult<Vec<AdminSsoProviderRecord>> {
+        let rows = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers",
+        )
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_admin_sso_providers failed: {e}")))?;
+
+        Ok(rows.into_iter().map(map_admin_sso_row).collect())
+    }
+
+    pub async fn get_admin_sso_provider(
+        &self,
+        provider: &str,
+    ) -> ApiResult<Option<AdminSsoProviderRecord>> {
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(provider)
+        .fetch_optional(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("get_admin_sso_provider failed: {e}")))?;
+
+        Ok(row.map(map_admin_sso_row))
+    }
+
+    pub async fn upsert_admin_sso_provider(
+        &self,
+        provider: &str,
+        enabled: bool,
+        client_id: &str,
+        client_secret: &str,
+    ) -> ApiResult<AdminSsoProviderRecord> {
+        sqlx::query(
+            r#"
+            INSERT INTO admin_sso_providers (provider, enabled, client_id, client_secret, updated_at)
+            VALUES (?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+            ON CONFLICT(provider) DO UPDATE SET
+                enabled = excluded.enabled,
+                client_id = excluded.client_id,
+                client_secret = excluded.client_secret,
+                updated_at = excluded.updated_at
+            "#,
+        )
+        .bind(provider)
+        .bind(if enabled { 1 } else { 0 })
+        .bind(client_id)
+        .bind(client_secret)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("upsert_admin_sso_provider failed: {e}")))?;
+
+        let row = sqlx::query(
+            "SELECT provider, enabled, client_id, client_secret, updated_at FROM admin_sso_providers WHERE provider = ? LIMIT 1",
+        )
+        .bind(provider)
+        .fetch_one(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("fetch saved admin_sso_provider failed: {e}")))?;
+
+        Ok(map_admin_sso_row(row))
+    }
+}
+
+fn map_admin_sso_row(r: sqlx::sqlite::SqliteRow) -> AdminSsoProviderRecord {
+    AdminSsoProviderRecord {
+        provider: r.get("provider"),
+        enabled: r.get::<i64, _>("enabled") != 0,
+        client_id: r.get("client_id"),
+        client_secret: r.get("client_secret"),
+        updated_at: r.get("updated_at"),
+    }
+}
+
+fn map_up_advanced_row(r: sqlx::sqlite::SqliteRow) -> UpAdvancedSettingsDto {
+    UpAdvancedSettingsDto {
+        default_role_id: r.get("default_role_id"),
+        unique_email: r.get::<i64, _>("unique_email") != 0,
+        allow_register: r.get::<i64, _>("allow_register") != 0,
+        email_reset_password: r.get("email_reset_password"),
+        email_confirmation: r.get::<i64, _>("email_confirmation") != 0,
+        email_confirmation_redirection: r.get("email_confirmation_redirection"),
+        updated_at: Some(r.get("updated_at")),
+    }
+}
+
+fn map_workflow_config_row(r: sqlx::sqlite::SqliteRow) -> WorkflowConfigDto {
+    let raw_cts: String = r.get("content_types_json");
+    let content_types: Vec<String> = serde_json::from_str(&raw_cts).unwrap_or_default();
+    WorkflowConfigDto {
+        name: r.get("name"),
+        content_types,
+        required_stage_id: r
+            .get::<Option<String>, _>("required_stage_id")
+            .filter(|s| !s.trim().is_empty()),
+        updated_at: Some(r.get("updated_at")),
+    }
+}
+
+fn map_up_provider_row(r: sqlx::sqlite::SqliteRow) -> AuthProviderConfigDto {
+    AuthProviderConfigDto {
+        key: r.get("provider"),
+        enabled: r.get::<i64, _>("enabled") != 0,
+        client_id: r.get("client_id"),
+        client_secret: r.get("client_secret"),
+        jwks_url: r.get("jwks_url"),
+        subdomain: r.get("subdomain"),
+        callback_url: r.get("callback_url"),
+        updated_at: Some(r.get("updated_at")),
+    }
+}
+
+fn map_email_settings_row(r: sqlx::sqlite::SqliteRow) -> EmailSettingsRecord {
+    let port_raw: i64 = r.get("smtp_port");
+    let smtp_port = u16::try_from(port_raw).unwrap_or(587);
+    EmailSettingsRecord {
+        default_sender_name: r.get("default_sender_name"),
+        default_sender_email: r.get("default_sender_email"),
+        default_reply_to: r.get("default_reply_to"),
+        provider: r.get("provider"),
+        smtp_host: r
+            .get::<Option<String>, _>("smtp_host")
+            .filter(|s| !s.trim().is_empty()),
+        smtp_port,
+        smtp_username: r
+            .get::<Option<String>, _>("smtp_username")
+            .filter(|s| !s.trim().is_empty()),
+        smtp_password: r
+            .get::<Option<String>, _>("smtp_password")
+            .filter(|s| !s.is_empty()),
+        updated_at: r.get("updated_at"),
     }
 }
 
@@ -757,9 +1497,16 @@ fn map_template_row(r: sqlx::sqlite::SqliteRow) -> EmailTemplateDto {
     EmailTemplateDto {
         id: r.get("id"),
         code: r.get("code"),
+        name: r.get("name"),
+        shipper_name: r.get("shipper_name"),
+        shipper_email: r.get("shipper_email"),
+        response_email: r.get("response_email"),
         subject: r.get("subject"),
         html_body: r.get("html_body"),
         text_body: r.get("text_body"),
+        icon: r.get("icon"),
+        is_system: r.get::<i64, _>("is_system") != 0,
+        created_at: r.get("created_at"),
         updated_at: r.get("updated_at"),
     }
 }

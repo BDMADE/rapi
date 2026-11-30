@@ -52,6 +52,12 @@ npm run dev
 
 Open `http://localhost:5173` (Vite proxies `/api`, `/admin`, `/health`, `/ready`, and `/openapi.json` to `http://127.0.0.1:1337`).
 
+### Interface language & dark mode
+
+Open **Account → Profile settings** to change the interface language (English, French, German/Deutsch, Spanish, Bengali, Arabic, Urdu, Hindi, Russian, Dutch) and the interface mode (light, dark, system). Preferences are stored on the admin user in SQLite.
+
+UI translations are committed as plain TypeScript dictionaries under `web/src/i18n/locales/`. `web/src/i18n/index.ts` loads the selected dictionary at startup from the persisted session — there is no translation API, plugin, or database lookup at runtime. Arabic and Urdu automatically switch the document to right-to-left. Unknown languages and missing keys fall back to the English source strings.
+
 ## Docker Compose (with Redis)
 
 ```bash

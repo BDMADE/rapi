@@ -72,9 +72,14 @@ fn default_true() -> bool {
 pub struct UpdateAdminUserInput {
     pub firstname: Option<String>,
     pub lastname: Option<String>,
+    pub email: Option<String>,
+    pub username: Option<String>,
     pub is_active: Option<bool>,
+    pub current_password: Option<String>,
     pub password: Option<String>,
     pub role_ids: Option<Vec<String>>,
+    pub interface_language: Option<String>,
+    pub interface_mode: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -94,6 +99,18 @@ pub struct CreateTokenInput {
     #[serde(rename = "type")]
     pub token_type: TokenType,
     pub lifespan_ms: Option<i64>,
+    #[serde(default)]
+    pub permissions: Vec<PermissionRule>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateTokenInput {
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(rename = "type")]
+    pub token_type: TokenType,
     #[serde(default)]
     pub permissions: Vec<PermissionRule>,
 }
@@ -472,6 +489,15 @@ impl AuthService {
 
         let pw_hash = match input.password.as_deref().filter(|p| !p.is_empty()) {
             Some(pw) => {
+                if let Some(current_pw) = input.current_password.as_deref() {
+                    if !existing.password_hash.is_empty()
+                        && !verify_password(current_pw, &existing.password_hash)?
+                    {
+                        return Err(ApiError::BadRequest(
+                            "Current password is incorrect".to_string(),
+                        ));
+                    }
+                }
                 validate_password(pw)?;
                 Some(hash_password(pw)?)
             }
@@ -484,9 +510,13 @@ impl AuthService {
                 id,
                 input.firstname.as_deref(),
                 input.lastname.as_deref(),
+                input.email.as_deref(),
+                input.username.as_deref(),
                 input.is_active,
                 pw_hash.as_deref(),
                 input.role_ids.as_deref(),
+                input.interface_language.as_deref(),
+                input.interface_mode.as_deref(),
             )
             .await?;
 
@@ -687,6 +717,119 @@ impl AuthService {
         // Immediately evict revoked token from cache so it cannot be used during TTL window
         let _ = self.cache.delete(&format!("rapi:token:{hash}")).await;
         Ok(())
+    }
+
+    pub async fn update_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        input: UpdateTokenInput,
+    ) -> ApiResult<ApiTokenDto> {
+        if input.name.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Token name is required".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let (updated, hash) = self
+            .repo
+            .update_token(
+                is_admin_token,
+                id,
+                input.name.trim(),
+                input.description.trim(),
+                input.token_type,
+                &input.permissions,
+            )
+            .await?;
+        let _ = self.cache.delete(&format!("rapi:token:{hash}")).await;
+        Ok(updated)
+    }
+
+    pub async fn regenerate_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+    ) -> ApiResult<CreatedTokenDto> {
+        let prefix = if is_admin_token { "rapi_adm_" } else { "rapi_api_" };
+        let raw_key = format!("{prefix}{}", random_hex_32());
+        let new_hash = sha256_hex(&raw_key);
+        let (token, old_hash) = self
+            .repo
+            .regenerate_token_hash(is_admin_token, id, &new_hash)
+            .await?;
+        let _ = self.cache.delete(&format!("rapi:token:{old_hash}")).await;
+        Ok(CreatedTokenDto {
+            access_key: raw_key,
+            token,
+        })
+    }
+
+    pub async fn login_admin_by_sso_email(
+        &self,
+        email: &str,
+        user_agent: Option<&str>,
+        ip: Option<&str>,
+    ) -> ApiResult<AuthTokenResponse> {
+        let clean_email = email.trim().to_lowercase();
+        let Some(rec) = self.repo.find_admin_record_by_email(&clean_email).await? else {
+            return Err(ApiError::Forbidden(format!(
+                "No administrator account found for '{clean_email}'."
+            )));
+        };
+        if !rec.is_active {
+            return Err(ApiError::Forbidden(
+                "This administrator account is disabled.".into(),
+            ));
+        }
+        let dto = self
+            .repo
+            .find_admin_dto_by_id(&rec.id)
+            .await?
+            .ok_or_else(|| ApiError::NotFound("Admin user not found".into()))?;
+        self.issue_admin_session(dto, user_agent, ip).await
+    }
+
+    pub async fn store_sso_cache(&self, key: &str, value: &str, ttl_secs: u64) -> ApiResult<()> {
+        self.cache
+            .set(key, value, Some(Duration::from_secs(ttl_secs)))
+            .await
+    }
+
+    pub async fn consume_sso_cache(&self, key: &str) -> ApiResult<Option<String>> {
+        let val = self.cache.get(key).await?;
+        if val.is_some() {
+            let _ = self.cache.delete(key).await;
+        }
+        Ok(val)
+    }
+
+    pub async fn list_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_token: Option<&str>,
+    ) -> ApiResult<Vec<cms_core::AdminSessionDto>> {
+        let hash = current_refresh_token.map(sha256_hex);
+        self.repo
+            .list_admin_sessions(user_id, hash.as_deref())
+            .await
+    }
+
+    pub async fn revoke_admin_session(&self, user_id: &str, session_id: &str) -> ApiResult<()> {
+        self.repo.delete_admin_session_by_id(user_id, session_id).await
+    }
+
+    pub async fn revoke_other_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_token: &str,
+    ) -> ApiResult<()> {
+        let hash = sha256_hex(current_refresh_token);
+        self.repo.delete_other_admin_sessions(user_id, &hash).await
+    }
+
+    pub async fn revoke_all_admin_sessions(&self, user_id: &str) -> ApiResult<()> {
+        self.repo.delete_sessions_for_user("admin", user_id).await
     }
 
     // --- Helpers ---

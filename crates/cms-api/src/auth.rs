@@ -6,12 +6,13 @@ use axum::http::HeaderMap;
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use cms_core::{
-    builtin_permission_catalog, Actor, AdminRoleDto, AdminUserDto, ApiError, ApiResponse,
-    ApiTokenDto, AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem, PermissionRule,
+    builtin_permission_catalog, Actor, AdminRoleDto, AdminSessionDto, AdminUserDto, ApiError,
+    ApiResponse, ApiTokenDto, AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem,
+    PermissionRule,
 };
 use cms_services::{
     CreateAdminUserInput, CreateTokenInput, LoginInput, RegisterAdminInput, ServiceContainer,
-    UpdateAdminUserInput, UpsertRoleInput,
+    UpdateAdminUserInput, UpdateTokenInput, UpsertRoleInput,
 };
 use serde::{Deserialize, Serialize};
 
@@ -106,8 +107,21 @@ pub fn admin_auth_routes() -> Router<ServiceContainer> {
         .route("/admin/login", post(login_handler))
         .route("/admin/refresh-token", post(refresh_token_handler))
         .route("/admin/logout", post(logout_handler))
-        // Authenticated profile
+        // Authenticated profile & active devices
         .route("/admin/users/me", get(me_handler).put(update_me_handler))
+        .route("/admin/users/me/sessions", get(list_my_sessions_handler))
+        .route(
+            "/admin/users/me/sessions/{id}",
+            delete(revoke_my_session_handler),
+        )
+        .route(
+            "/admin/users/me/sessions/revoke-others",
+            post(revoke_other_sessions_handler),
+        )
+        .route(
+            "/admin/users/me/sessions/revoke-all",
+            post(revoke_all_sessions_handler),
+        )
         // Admin Users CRUD
         .route(
             "/admin/users",
@@ -140,12 +154,26 @@ pub fn admin_auth_routes() -> Router<ServiceContainer> {
             "/admin/api-tokens",
             get(list_api_tokens_handler).post(create_api_token_handler),
         )
-        .route("/admin/api-tokens/{id}", delete(delete_api_token_handler))
+        .route(
+            "/admin/api-tokens/{id}",
+            put(update_api_token_handler).delete(delete_api_token_handler),
+        )
+        .route(
+            "/admin/api-tokens/{id}/regenerate",
+            post(regenerate_api_token_handler),
+        )
         .route(
             "/admin/admin-tokens",
             get(list_admin_tokens_handler).post(create_admin_token_handler),
         )
-        .route("/admin/admin-tokens/{id}", delete(delete_admin_token_handler))
+        .route(
+            "/admin/admin-tokens/{id}",
+            put(update_admin_token_handler).delete(delete_admin_token_handler),
+        )
+        .route(
+            "/admin/admin-tokens/{id}/regenerate",
+            post(regenerate_admin_token_handler),
+        )
 }
 
 fn client_key(headers: &HeaderMap) -> String {
@@ -220,6 +248,70 @@ async fn logout_handler(
     Json(body): Json<RefreshBody>,
 ) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
     services.auth.logout(&body.refresh_token).await?;
+    Ok(Json(ApiResponse::new(serde_json::json!({ "ok": true }))))
+}
+
+async fn list_my_sessions_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    headers: HeaderMap,
+) -> Result<Json<ApiResponse<Vec<AdminSessionDto>>>, HttpApiError> {
+    let Actor::AdminUser { user_id, .. } = actor else {
+        return Err(HttpApiError(ApiError::Forbidden(
+            "Only admin user accounts have active device sessions".into(),
+        )));
+    };
+    let refresh_tok = headers
+        .get("x-refresh-token")
+        .and_then(|v| v.to_str().ok());
+    let list = services
+        .auth
+        .list_admin_sessions(&user_id, refresh_tok)
+        .await?;
+    Ok(Json(ApiResponse::new(list)))
+}
+
+async fn revoke_my_session_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
+    let Actor::AdminUser { user_id, .. } = actor else {
+        return Err(HttpApiError(ApiError::Forbidden(
+            "Only admin user accounts can revoke sessions".into(),
+        )));
+    };
+    services.auth.revoke_admin_session(&user_id, &id).await?;
+    Ok(Json(ApiResponse::new(serde_json::json!({ "revoked": id }))))
+}
+
+async fn revoke_other_sessions_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Json(body): Json<RefreshBody>,
+) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
+    let Actor::AdminUser { user_id, .. } = actor else {
+        return Err(HttpApiError(ApiError::Forbidden(
+            "Only admin user accounts can revoke sessions".into(),
+        )));
+    };
+    services
+        .auth
+        .revoke_other_admin_sessions(&user_id, &body.refresh_token)
+        .await?;
+    Ok(Json(ApiResponse::new(serde_json::json!({ "ok": true }))))
+}
+
+async fn revoke_all_sessions_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+) -> Result<Json<ApiResponse<serde_json::Value>>, HttpApiError> {
+    let Actor::AdminUser { user_id, .. } = actor else {
+        return Err(HttpApiError(ApiError::Forbidden(
+            "Only admin user accounts can revoke sessions".into(),
+        )));
+    };
+    services.auth.revoke_all_admin_sessions(&user_id).await?;
     Ok(Json(ApiResponse::new(serde_json::json!({ "ok": true }))))
 }
 
@@ -421,6 +513,27 @@ async fn delete_api_token_handler(
     Ok(Json(ApiResponse::new(serde_json::json!({ "deleted": id }))))
 }
 
+async fn update_api_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+    Json(input): Json<UpdateTokenInput>,
+) -> Result<Json<ApiResponse<ApiTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let updated = services.auth.update_token(false, &id, input).await?;
+    Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn regenerate_api_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<CreatedTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let regenerated = services.auth.regenerate_token(false, &id).await?;
+    Ok(Json(ApiResponse::new(regenerated)))
+}
+
 async fn list_admin_tokens_handler(
     State(services): State<ServiceContainer>,
     RequireAdmin(actor): RequireAdmin,
@@ -442,6 +555,27 @@ async fn create_admin_token_handler(
     };
     let created = services.auth.create_token(true, creator_id, input).await?;
     Ok(Json(ApiResponse::new(created)))
+}
+
+async fn update_admin_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+    Json(input): Json<UpdateTokenInput>,
+) -> Result<Json<ApiResponse<ApiTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let updated = services.auth.update_token(true, &id, input).await?;
+    Ok(Json(ApiResponse::new(updated)))
+}
+
+async fn regenerate_admin_token_handler(
+    State(services): State<ServiceContainer>,
+    RequireAdmin(actor): RequireAdmin,
+    Path(id): Path<String>,
+) -> Result<Json<ApiResponse<CreatedTokenDto>>, HttpApiError> {
+    enforce_permission(&actor, "admin::api-tokens.create", None)?;
+    let regenerated = services.auth.regenerate_token(true, &id).await?;
+    Ok(Json(ApiResponse::new(regenerated)))
 }
 
 async fn delete_admin_token_handler(

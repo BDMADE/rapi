@@ -74,9 +74,16 @@ pub struct WebhookDeliveryDto {
 pub struct EmailTemplateDto {
     pub id: String,
     pub code: String,
+    pub name: String,
+    pub shipper_name: String,
+    pub shipper_email: String,
+    pub response_email: String,
     pub subject: String,
     pub html_body: String,
     pub text_body: String,
+    pub icon: String,
+    pub is_system: bool,
+    pub created_at: String,
     pub updated_at: String,
 }
 
@@ -96,11 +103,17 @@ pub struct EmailOutboxDto {
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct EmailSettingsStatusDto {
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    pub default_reply_to: String,
     pub provider: String,
     pub smtp_configured: bool,
     pub smtp_host: Option<String>,
     pub smtp_port: u16,
+    pub smtp_username: Option<String>,
+    pub has_smtp_password: bool,
     pub from_address: String,
+    pub updated_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -110,6 +123,57 @@ pub struct DataTransferSummaryDto {
     pub locales_imported: usize,
     pub documents_imported: usize,
     pub relations_imported: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AuthProviderConfigDto {
+    pub key: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub client_secret: String,
+    pub jwks_url: String,
+    pub subdomain: String,
+    pub callback_url: String,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct UpAdvancedSettingsDto {
+    pub default_role_id: String,
+    pub unique_email: bool,
+    pub allow_register: bool,
+    pub email_reset_password: String,
+    pub email_confirmation: bool,
+    pub email_confirmation_redirection: String,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkflowConfigDto {
+    pub name: String,
+    pub content_types: Vec<String>,
+    pub required_stage_id: Option<String>,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AdminSsoProviderDto {
+    pub provider: String,
+    pub enabled: bool,
+    pub client_id: String,
+    pub has_client_secret: bool,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PublicSsoProviderDto {
+    pub provider: String,
+    pub label: String,
 }
 
 pub const SUPPORTED_WEBHOOK_EVENTS: &[&str] = &[

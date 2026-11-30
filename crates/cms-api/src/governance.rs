@@ -878,6 +878,15 @@ fn classify_admin_action(method: &Method, path: &str) -> (String, Option<String>
             None,
             segs.get(2).map(|s| (*s).to_string()),
         ),
+        Some("email") => {
+            let act = match segs.get(2).copied() {
+                Some("settings") => "email.settings.update",
+                Some("templates") => "email.template.update",
+                Some("test") => "email.test",
+                _ => "email.mutate",
+            };
+            (act.into(), None, segs.get(3).map(|s| (*s).to_string()))
+        }
         _ => (format!("admin.{}", method.as_str().to_lowercase()), None, None),
     }
 }

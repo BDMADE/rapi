@@ -75,6 +75,8 @@ export interface AdminUserDto {
   isActive: boolean;
   isSuperAdmin: boolean;
   roles: AdminRoleSummary[];
+  interfaceLanguage?: string;
+  interfaceMode?: string;
   lastLoginAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -422,6 +424,56 @@ export interface UserRoleDto {
   updatedAt: string;
 }
 
+export interface AuthProviderConfigDto {
+  key: string;
+  enabled: boolean;
+  clientId: string;
+  clientSecret: string;
+  jwksUrl: string;
+  subdomain: string;
+  callbackUrl: string;
+  updatedAt: string | null;
+}
+
+export interface UpAdvancedSettingsDto {
+  defaultRoleId: string;
+  uniqueEmail: boolean;
+  allowRegister: boolean;
+  emailResetPassword: string;
+  emailConfirmation: boolean;
+  emailConfirmationRedirection: string;
+  updatedAt: string | null;
+}
+
+export interface WorkflowConfigDto {
+  name: string;
+  contentTypes: string[];
+  requiredStageId: string | null;
+  updatedAt: string | null;
+}
+
+export interface AdminSsoProviderDto {
+  provider: "google" | "github";
+  enabled: boolean;
+  clientId: string;
+  hasClientSecret: boolean;
+  updatedAt: string | null;
+}
+
+export interface PublicSsoProviderDto {
+  provider: "google" | "github";
+  label: string;
+}
+
+export interface AdminSessionDto {
+  id: string;
+  userAgent: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
 export interface EndUserDto {
   id: string;
   documentId: string;
@@ -465,9 +517,16 @@ export interface WebhookDeliveryDto {
 export interface EmailTemplateDto {
   id: string;
   code: string;
+  name: string;
+  shipperName: string;
+  shipperEmail: string;
+  responseEmail: string;
   subject: string;
   htmlBody: string;
   textBody: string;
+  icon: string;
+  isSystem: boolean;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -483,11 +542,28 @@ export interface EmailOutboxDto {
 }
 
 export interface EmailSettingsStatusDto {
+  defaultSenderName: string;
+  defaultSenderEmail: string;
+  defaultReplyTo: string;
   provider: string;
   smtpConfigured: boolean;
   smtpHost: string | null;
   smtpPort: number;
+  smtpUsername: string | null;
+  hasSmtpPassword: boolean;
   fromAddress: string;
+  updatedAt: string | null;
+}
+
+export interface UpdateEmailSettingsPayload {
+  defaultSenderName: string;
+  defaultSenderEmail: string;
+  defaultReplyTo: string;
+  provider: string;
+  smtpHost?: string | null;
+  smtpPort?: number;
+  smtpUsername?: string | null;
+  smtpPassword?: string;
 }
 
 export interface DataTransferSummaryDto {
@@ -612,6 +688,59 @@ export const api = {
       body: JSON.stringify({ refreshToken }),
     }),
 
+  listMySessions: async (refreshToken?: string | null) =>
+    (
+      await requestJson<ApiResponse<AdminSessionDto[]>>("/admin/users/me/sessions", {
+        headers: refreshToken ? { "x-refresh-token": refreshToken } : {},
+      })
+    ).data,
+
+  revokeMySession: async (id: string) =>
+    requestJson<ApiResponse<{ revoked: string }>>(
+      `/admin/users/me/sessions/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
+
+  revokeOtherSessions: async (refreshToken: string) =>
+    requestJson<ApiResponse<{ ok: boolean }>>("/admin/users/me/sessions/revoke-others", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken }),
+    }),
+
+  revokeAllSessions: async () =>
+    requestJson<ApiResponse<{ ok: boolean }>>("/admin/users/me/sessions/revoke-all", {
+      method: "POST",
+    }),
+
+  // Admin Single Sign-On (Google & GitHub)
+  listPublicSsoProviders: async () =>
+    (await requestJson<ApiResponse<PublicSsoProviderDto[]>>("/admin/sso/enabled")).data,
+
+  exchangeSsoCode: async (code: string) =>
+    (
+      await requestJson<ApiResponse<AuthTokenResponse>>("/admin/sso/exchange", {
+        method: "POST",
+        body: JSON.stringify({ code }),
+      })
+    ).data,
+
+  listAdminSsoProviders: async () =>
+    (await requestJson<ApiResponse<AdminSsoProviderDto[]>>("/admin/sso/providers")).data,
+
+  updateAdminSsoProvider: async (
+    provider: "google" | "github",
+    payload: { enabled: boolean; clientId: string; clientSecret?: string },
+  ) =>
+    (
+      await requestJson<ApiResponse<AdminSsoProviderDto>>(
+        `/admin/sso/providers/${encodeURIComponent(provider)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
   // Users
   listAdminUsers: async () =>
     (await requestJson<ApiResponse<AdminUserDto[]>>("/admin/users")).data,
@@ -626,6 +755,30 @@ export const api = {
     (
       await requestJson<ApiResponse<AdminUserDto>>("/admin/users", {
         method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
+  getMe: async () =>
+    (
+      await requestJson<ApiResponse<{ user: AdminUserDto; permissions: unknown[] }>>(
+        "/admin/users/me",
+      )
+    ).data,
+
+  updateMe: async (payload: {
+    firstname?: string;
+    lastname?: string;
+    email?: string;
+    username?: string;
+    currentPassword?: string;
+    password?: string;
+    interfaceLanguage?: string;
+    interfaceMode?: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<AdminUserDto>>("/admin/users/me", {
+        method: "PUT",
         body: JSON.stringify(payload),
       })
     ).data,
@@ -659,6 +812,14 @@ export const api = {
     (
       await requestJson<ApiResponse<AdminRoleDto>>("/admin/roles", {
         method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
+  updateRole: async (id: string, payload: { name: string; description: string }) =>
+    (
+      await requestJson<ApiResponse<AdminRoleDto>>(`/admin/roles/${id}`, {
+        method: "PUT",
         body: JSON.stringify(payload),
       })
     ).data,
@@ -715,6 +876,36 @@ export const api = {
       kind === "admin" ? `/admin/admin-tokens/${id}` : `/admin/api-tokens/${id}`,
       { method: "DELETE" },
     ),
+
+  updateToken: async (
+    kind: "api" | "admin",
+    id: string,
+    payload: {
+      name: string;
+      description: string;
+      type: TokenType;
+      permissions?: PermissionRule[];
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<ApiTokenDto>>(
+        kind === "admin" ? `/admin/admin-tokens/${id}` : `/admin/api-tokens/${id}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  regenerateToken: async (kind: "api" | "admin", id: string) =>
+    (
+      await requestJson<ApiResponse<CreatedTokenDto>>(
+        kind === "admin"
+          ? `/admin/admin-tokens/${id}/regenerate`
+          : `/admin/api-tokens/${id}/regenerate`,
+        { method: "POST" },
+      )
+    ).data,
 
   // Content-Type Builder (Schemas & Components)
   listSchemas: async () =>
@@ -1174,6 +1365,21 @@ export const api = {
     ).data,
 
   // Phase 5 — Review Workflows
+  getWorkflowConfig: async () =>
+    (await requestJson<ApiResponse<WorkflowConfigDto>>("/admin/workflows/config")).data,
+
+  updateWorkflowConfig: async (payload: {
+    name: string;
+    contentTypes: string[];
+    requiredStageId: string | null;
+  }) =>
+    (
+      await requestJson<ApiResponse<WorkflowConfigDto>>("/admin/workflows/config", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   listWorkflowStages: async () =>
     (await requestJson<ApiResponse<WorkflowStageDto[]>>("/admin/workflows/stages")).data,
 
@@ -1294,6 +1500,44 @@ export const api = {
   listUserRoles: async () =>
     (await requestJson<ApiResponse<UserRoleDto[]>>("/admin/user-roles")).data,
 
+  createUserRole: async (payload: {
+    name: string;
+    description: string;
+    permissions?: PermissionRule[];
+  }) =>
+    (
+      await requestJson<ApiResponse<UserRoleDto>>("/admin/user-roles", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
+  updateUserRole: async (
+    id: string,
+    payload: {
+      name: string;
+      description: string;
+      permissions?: PermissionRule[];
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<UserRoleDto>>(
+        `/admin/user-roles/${encodeURIComponent(id)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  deleteUserRole: async (id: string) =>
+    requestJson<ApiResponse<{ deleted: string }>>(
+      `/admin/user-roles/${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+      },
+    ),
+
   getUserRolePermissions: async (roleId: string) =>
     (
       await requestJson<ApiResponse<PermissionRule[]>>(
@@ -1308,6 +1552,59 @@ export const api = {
         {
           method: "PUT",
           body: JSON.stringify({ permissions }),
+        },
+      )
+    ).data,
+
+  listAuthProviders: async () =>
+    (
+      await requestJson<ApiResponse<AuthProviderConfigDto[]>>(
+        "/admin/users-permissions/providers",
+      )
+    ).data,
+
+  updateAuthProvider: async (
+    key: string,
+    payload: {
+      enabled: boolean;
+      clientId: string;
+      clientSecret: string;
+      jwksUrl: string;
+      subdomain: string;
+      callbackUrl: string;
+    },
+  ) =>
+    (
+      await requestJson<ApiResponse<AuthProviderConfigDto>>(
+        `/admin/users-permissions/providers/${encodeURIComponent(key)}`,
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        },
+      )
+    ).data,
+
+  getUpAdvancedSettings: async () =>
+    (
+      await requestJson<ApiResponse<UpAdvancedSettingsDto>>(
+        "/admin/users-permissions/advanced-settings",
+      )
+    ).data,
+
+  updateUpAdvancedSettings: async (payload: {
+    defaultRoleId: string;
+    uniqueEmail: boolean;
+    allowRegister: boolean;
+    emailResetPassword: string;
+    emailConfirmation: boolean;
+    emailConfirmationRedirection: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<UpAdvancedSettingsDto>>(
+        "/admin/users-permissions/advanced-settings",
+        {
+          method: "PUT",
+          body: JSON.stringify(payload),
         },
       )
     ).data,
@@ -1369,12 +1666,47 @@ export const api = {
   getEmailSettings: async () =>
     (await requestJson<ApiResponse<EmailSettingsStatusDto>>("/admin/email/settings")).data,
 
+  updateEmailSettings: async (payload: UpdateEmailSettingsPayload) =>
+    (
+      await requestJson<ApiResponse<EmailSettingsStatusDto>>("/admin/email/settings", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   listEmailTemplates: async () =>
     (await requestJson<ApiResponse<EmailTemplateDto[]>>("/admin/email/templates")).data,
 
+  createEmailTemplate: async (payload: {
+    name: string;
+    code?: string;
+    shipperName: string;
+    shipperEmail: string;
+    responseEmail: string;
+    subject: string;
+    htmlBody: string;
+    textBody?: string;
+    icon?: string;
+  }) =>
+    (
+      await requestJson<ApiResponse<EmailTemplateDto>>("/admin/email/templates", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      })
+    ).data,
+
   upsertEmailTemplate: async (
     code: string,
-    payload: { subject: string; htmlBody: string; textBody: string },
+    payload: {
+      name?: string;
+      shipperName?: string;
+      shipperEmail?: string;
+      responseEmail?: string;
+      subject: string;
+      htmlBody: string;
+      textBody?: string;
+      icon?: string;
+    },
   ) =>
     (
       await requestJson<ApiResponse<EmailTemplateDto>>(
@@ -1385,6 +1717,14 @@ export const api = {
         },
       )
     ).data,
+
+  deleteEmailTemplate: async (code: string) =>
+    requestJson<ApiResponse<{ deleted: string }>>(
+      `/admin/email/templates/${encodeURIComponent(code)}`,
+      {
+        method: "DELETE",
+      },
+    ),
 
   sendTestEmail: async (to: string, subject?: string) =>
     (

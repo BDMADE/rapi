@@ -7,14 +7,18 @@ use crate::governance::{CreateLocaleInput, GovernanceService};
 use crate::schema::SchemaService;
 use chrono::{Duration as ChronoDuration, Utc};
 use cms_core::{
-    sanitize_csv_cell, validate_webhook_url, ApiError, ApiResult, AppConfig, ContentKind,
-    ContentTypeSchema, DataTransferSummaryDto, DocumentQuery, DocumentStatus, EmailOutboxDto,
+    sanitize_csv_cell, validate_webhook_url, AdminSsoProviderDto, ApiError, ApiResult, AppConfig,
+    AuthProviderConfigDto, AuthTokenResponse, ContentKind, ContentTypeSchema,
+    DataTransferSummaryDto, DocumentQuery, DocumentStatus, EmailOutboxDto,
     EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, FieldDefinition,
-    FieldType, FieldValidation, JobMessage, PopulateSpec, QueueBackend, UserRoleDto,
-    WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
+    FieldType, FieldValidation, JobMessage, PopulateSpec, PublicSsoProviderDto, QueueBackend,
+    UpAdvancedSettingsDto, UserRoleDto, WebhookDeliveryDto, WebhookDto, WorkflowConfigDto,
+    SUPPORTED_WEBHOOK_EVENTS,
 };
 use cms_db::{
-    IntegrationsRepository, RecordEmailOutboxInput, RecordWebhookDeliveryInput,
+    CreateEmailTemplateRecord, EmailSettingsRecord, IntegrationsRepository,
+    RecordEmailOutboxInput, RecordWebhookDeliveryInput, UpdateEmailTemplateRecord,
+    UpsertEmailSettingsRecord,
 };
 use hmac::{Hmac, Mac};
 use lettre::message::{header::ContentType, Mailbox, MultiPart, SinglePart};
@@ -94,6 +98,109 @@ pub struct AdminUpdateEndUserInput {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct UpsertUserRoleInput {
+    pub name: String,
+    pub description: String,
+    #[serde(default)]
+    pub permissions: Option<Vec<cms_core::PermissionRule>>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAuthProviderInput {
+    pub enabled: bool,
+    #[serde(default)]
+    pub client_id: String,
+    #[serde(default)]
+    pub client_secret: String,
+    #[serde(default)]
+    pub jwks_url: String,
+    #[serde(default)]
+    pub subdomain: String,
+    #[serde(default)]
+    pub callback_url: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateUpAdvancedSettingsInput {
+    pub default_role_id: String,
+    pub unique_email: bool,
+    pub allow_register: bool,
+    #[serde(default)]
+    pub email_reset_password: String,
+    pub email_confirmation: bool,
+    #[serde(default)]
+    pub email_confirmation_redirection: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateWorkflowConfigInput {
+    pub name: String,
+    #[serde(default)]
+    pub content_types: Vec<String>,
+    #[serde(default)]
+    pub required_stage_id: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateAdminSsoProviderInput {
+    pub enabled: bool,
+    #[serde(default)]
+    pub client_id: String,
+    #[serde(default)]
+    pub client_secret: Option<String>,
+}
+
+const BUILTIN_UP_PROVIDER_KEYS: &[&str] = &[
+    "auth0",
+    "cas",
+    "cognito",
+    "discord",
+    "email",
+    "facebook",
+    "github",
+    "google",
+    "instagram",
+    "keycloak",
+    "linkedin",
+    "microsoft",
+    "patreon",
+    "reddit",
+    "twitch",
+    "twitter",
+    "vk",
+];
+
+fn default_up_provider_dto(key: &str) -> AuthProviderConfigDto {
+    let subdomain = match key {
+        "auth0" => "my-tenant.eu",
+        "cas" => "my.subdomain.com/cas",
+        "cognito" => "my.subdomain.com",
+        "keycloak" => "localhost:8080/auth/realms/master",
+        _ => "",
+    };
+    let callback_url = if key == "email" {
+        String::new()
+    } else {
+        format!("api/auth/{key}/callback")
+    };
+    AuthProviderConfigDto {
+        key: key.to_string(),
+        enabled: key == "email",
+        client_id: String::new(),
+        client_secret: String::new(),
+        jwks_url: String::new(),
+        subdomain: subdomain.to_string(),
+        callback_url,
+        updated_at: None,
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateWebhookInput {
     pub name: String,
     pub url: String,
@@ -118,10 +225,41 @@ pub struct UpdateWebhookInput {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct UpsertEmailTemplateInput {
+pub struct CreateEmailTemplateInput {
+    pub name: String,
+    #[serde(default)]
+    pub code: Option<String>,
+    #[serde(default)]
+    pub shipper_name: String,
+    #[serde(default)]
+    pub shipper_email: String,
+    #[serde(default)]
+    pub response_email: String,
     pub subject: String,
     pub html_body: String,
+    #[serde(default)]
+    pub text_body: Option<String>,
+    #[serde(default)]
+    pub icon: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpsertEmailTemplateInput {
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub shipper_name: Option<String>,
+    #[serde(default)]
+    pub shipper_email: Option<String>,
+    #[serde(default)]
+    pub response_email: Option<String>,
+    pub subject: String,
+    pub html_body: String,
+    #[serde(default)]
     pub text_body: String,
+    #[serde(default)]
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -130,6 +268,25 @@ pub struct SendTestEmailInput {
     pub to: String,
     #[serde(default)]
     pub subject: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateEmailSettingsInput {
+    #[serde(default)]
+    pub default_sender_name: String,
+    pub default_sender_email: String,
+    #[serde(default)]
+    pub default_reply_to: String,
+    pub provider: String,
+    #[serde(default)]
+    pub smtp_host: Option<String>,
+    #[serde(default)]
+    pub smtp_port: Option<u16>,
+    #[serde(default)]
+    pub smtp_username: Option<String>,
+    #[serde(default)]
+    pub smtp_password: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -202,19 +359,32 @@ impl IntegrationsService {
         &self,
         input: EndUserRegisterInput,
     ) -> ApiResult<EndUserAuthResponse> {
+        self.ensure_email_provider_enabled().await?;
+        let adv = self.get_up_advanced_settings().await?;
+        if !adv.allow_register {
+            return Err(ApiError::Forbidden(
+                "Register action is currently disabled.".into(),
+            ));
+        }
         validate_username(&input.username)?;
         validate_email(&input.email)?;
         validate_password(&input.password)?;
 
         let pw_hash = hash_password(&input.password)?;
+        let role_id = if self.repo.user_role_exists(&adv.default_role_id).await? {
+            adv.default_role_id.as_str()
+        } else {
+            "urole_authenticated"
+        };
+        let confirmed = !adv.email_confirmation;
         let user = self
             .repo
             .create_end_user(
                 input.username.trim(),
                 input.email.trim(),
                 &pw_hash,
-                "urole_authenticated",
-                true,
+                role_id,
+                confirmed,
                 false,
             )
             .await?;
@@ -244,6 +414,7 @@ impl IntegrationsService {
         &self,
         input: EndUserLoginInput,
     ) -> ApiResult<EndUserAuthResponse> {
+        self.ensure_email_provider_enabled().await?;
         let Some(rec) = self
             .repo
             .find_end_user_by_identifier(&input.identifier)
@@ -291,7 +462,17 @@ impl IntegrationsService {
             .store_end_user_reset_token(&rec.id, &token_hash, &expires_at)
             .await?;
 
+        let adv = self.get_up_advanced_settings().await?;
+        let reset_base = if !adv.email_reset_password.trim().is_empty() {
+            adv.email_reset_password.trim().to_string()
+        } else {
+            format!("{}/reset-password", self.config.public_url.trim_end_matches('/'))
+        };
+
         let mut vars = BTreeMap::new();
+        vars.insert("URL".to_string(), reset_base);
+        vars.insert("TOKEN".to_string(), raw_code.clone());
+        vars.insert("CODE".to_string(), raw_code.clone());
         vars.insert("username".to_string(), rec.username);
         vars.insert("email".to_string(), rec.email.clone());
         vars.insert("code".to_string(), raw_code);
@@ -397,6 +578,639 @@ impl IntegrationsService {
 
     pub async fn list_user_roles(&self) -> ApiResult<Vec<UserRoleDto>> {
         self.repo.list_user_roles().await
+    }
+
+    pub async fn create_user_role(&self, input: UpsertUserRoleInput) -> ApiResult<UserRoleDto> {
+        let name = input.name.trim();
+        if name.is_empty() || name.len() > 80 {
+            return Err(ApiError::Validation {
+                message: "Role name must be between 1 and 80 characters".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let description = input.description.trim();
+        if description.is_empty() || description.len() > 500 {
+            return Err(ApiError::Validation {
+                message: "Role description is required (up to 500 characters)".into(),
+                details: serde_json::json!({ "field": "description" }),
+            });
+        }
+
+        let mut slug = String::with_capacity(name.len());
+        let mut prev_underscore = false;
+        for ch in name.chars() {
+            if ch.is_ascii_alphanumeric() {
+                slug.push(ch.to_ascii_lowercase());
+                prev_underscore = false;
+            } else if !prev_underscore && !slug.is_empty() {
+                slug.push('_');
+                prev_underscore = true;
+            }
+        }
+        let slug = slug.trim_end_matches('_');
+        let role_type = if slug.is_empty() || slug == "authenticated" || slug == "public" {
+            format!("custom_{}", &random_hex_32()[..8])
+        } else {
+            slug.to_string()
+        };
+
+        let created = self
+            .repo
+            .create_user_role(&role_type, name, description)
+            .await?;
+
+        if let Some(perms) = input.permissions {
+            self.auth
+                .update_user_role_permissions(&created.id, &perms)
+                .await?;
+        }
+
+        Ok(created)
+    }
+
+    pub async fn update_user_role(
+        &self,
+        id: &str,
+        input: UpsertUserRoleInput,
+    ) -> ApiResult<UserRoleDto> {
+        let name = input.name.trim();
+        if name.is_empty() || name.len() > 80 {
+            return Err(ApiError::Validation {
+                message: "Role name must be between 1 and 80 characters".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+        let description = input.description.trim();
+        if description.is_empty() || description.len() > 500 {
+            return Err(ApiError::Validation {
+                message: "Role description is required (up to 500 characters)".into(),
+                details: serde_json::json!({ "field": "description" }),
+            });
+        }
+
+        let updated = self.repo.update_user_role(id, name, description).await?;
+
+        if let Some(perms) = input.permissions {
+            self.auth.update_user_role_permissions(id, &perms).await?;
+        }
+
+        Ok(updated)
+    }
+
+    pub async fn delete_user_role(&self, id: &str) -> ApiResult<()> {
+        self.repo.delete_user_role(id).await
+    }
+
+    async fn ensure_email_provider_enabled(&self) -> ApiResult<()> {
+        if let Some(cfg) = self.repo.get_up_provider("email").await? {
+            if !cfg.enabled {
+                return Err(ApiError::BadRequest("This provider is disabled.".into()));
+            }
+        }
+        Ok(())
+    }
+
+    pub async fn list_auth_providers(&self) -> ApiResult<Vec<AuthProviderConfigDto>> {
+        let saved = self.repo.list_up_providers().await?;
+        let mut saved_map = BTreeMap::new();
+        for item in saved {
+            saved_map.insert(item.key.clone(), item);
+        }
+
+        let mut out = Vec::with_capacity(BUILTIN_UP_PROVIDER_KEYS.len());
+        for &key in BUILTIN_UP_PROVIDER_KEYS {
+            if let Some(found) = saved_map.remove(key) {
+                out.push(found);
+            } else {
+                out.push(default_up_provider_dto(key));
+            }
+        }
+        Ok(out)
+    }
+
+    pub async fn update_auth_provider(
+        &self,
+        raw_key: &str,
+        input: UpdateAuthProviderInput,
+    ) -> ApiResult<AuthProviderConfigDto> {
+        let key = raw_key.trim().to_ascii_lowercase();
+        if !BUILTIN_UP_PROVIDER_KEYS.contains(&key.as_str()) {
+            return Err(ApiError::NotFound(format!(
+                "Auth provider '{key}' is not supported"
+            )));
+        }
+
+        let client_id = input.client_id.trim().to_string();
+        let client_secret = input.client_secret.trim().to_string();
+        let jwks_url = input.jwks_url.trim().to_string();
+        let subdomain = input.subdomain.trim().to_string();
+        let callback_url = input.callback_url.trim().to_string();
+
+        if input.enabled && key != "email" {
+            if client_id.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client ID is required when enabling this provider.".into(),
+                    details: serde_json::json!({ "field": "clientId" }),
+                });
+            }
+            if client_secret.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client Secret is required when enabling this provider.".into(),
+                    details: serde_json::json!({ "field": "clientSecret" }),
+                });
+            }
+            if matches!(key.as_str(), "auth0" | "cas" | "cognito" | "keycloak")
+                && subdomain.is_empty()
+            {
+                return Err(ApiError::Validation {
+                    message: "Host URI (Subdomain) is required.".into(),
+                    details: serde_json::json!({ "field": "subdomain" }),
+                });
+            }
+            let valid_redirect = (callback_url.starts_with("http://")
+                || callback_url.starts_with("https://"))
+                && callback_url.len() > 8
+                && !callback_url.chars().any(char::is_whitespace);
+            if !valid_redirect {
+                return Err(ApiError::Validation {
+                    message: "The value does not match the regex.".into(),
+                    details: serde_json::json!({ "field": "callbackUrl" }),
+                });
+            }
+        }
+
+        self.repo
+            .upsert_up_provider(&AuthProviderConfigDto {
+                key,
+                enabled: input.enabled,
+                client_id,
+                client_secret,
+                jwks_url,
+                subdomain,
+                callback_url,
+                updated_at: None,
+            })
+            .await
+    }
+
+    pub async fn get_up_advanced_settings(&self) -> ApiResult<UpAdvancedSettingsDto> {
+        if let Some(saved) = self.repo.get_up_advanced_settings().await? {
+            return Ok(saved);
+        }
+        Ok(UpAdvancedSettingsDto {
+            default_role_id: "urole_authenticated".to_string(),
+            unique_email: true,
+            allow_register: true,
+            email_reset_password: String::new(),
+            email_confirmation: false,
+            email_confirmation_redirection: String::new(),
+            updated_at: None,
+        })
+    }
+
+    pub async fn update_up_advanced_settings(
+        &self,
+        input: UpdateUpAdvancedSettingsInput,
+    ) -> ApiResult<UpAdvancedSettingsDto> {
+        let role_id = input.default_role_id.trim().to_string();
+        if !self.repo.user_role_exists(&role_id).await? {
+            return Err(ApiError::Validation {
+                message: format!("Default role '{role_id}' does not exist"),
+                details: serde_json::json!({ "field": "defaultRoleId" }),
+            });
+        }
+
+        let reset_url = input.email_reset_password.trim().to_string();
+        if !reset_url.is_empty()
+            && !(reset_url.starts_with("http://") || reset_url.starts_with("https://"))
+        {
+            return Err(ApiError::Validation {
+                message: "Reset password page must start with http:// or https://".into(),
+                details: serde_json::json!({ "field": "emailResetPassword" }),
+            });
+        }
+
+        let redirect_url = input.email_confirmation_redirection.trim().to_string();
+        if input.email_confirmation
+            && !redirect_url.is_empty()
+            && !(redirect_url.starts_with("http://") || redirect_url.starts_with("https://"))
+        {
+            return Err(ApiError::Validation {
+                message: "Redirection url must start with http:// or https://".into(),
+                details: serde_json::json!({ "field": "emailConfirmationRedirection" }),
+            });
+        }
+
+        self.repo
+            .upsert_up_advanced_settings(&UpAdvancedSettingsDto {
+                default_role_id: role_id,
+                unique_email: input.unique_email,
+                allow_register: input.allow_register,
+                email_reset_password: reset_url,
+                email_confirmation: input.email_confirmation,
+                email_confirmation_redirection: redirect_url,
+                updated_at: None,
+            })
+            .await
+    }
+
+    pub async fn get_workflow_config(&self) -> ApiResult<WorkflowConfigDto> {
+        if let Some(saved) = self.repo.get_workflow_config().await? {
+            return Ok(saved);
+        }
+        let stages = self.governance.list_workflow_stages().await?;
+        let gate_stage = stages.iter().find(|s| s.require_for_publish).map(|s| s.id.clone());
+        Ok(WorkflowConfigDto {
+            name: "New workflow".to_string(),
+            content_types: vec![],
+            required_stage_id: gate_stage,
+            updated_at: None,
+        })
+    }
+
+    pub async fn update_workflow_config(
+        &self,
+        input: UpdateWorkflowConfigInput,
+    ) -> ApiResult<WorkflowConfigDto> {
+        let name = input.name.trim().to_string();
+        if name.is_empty() || name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Workflow name is required (1..120 characters)".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+
+        let req_stage = input
+            .required_stage_id
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty());
+
+        // Synchronize `require_for_publish` across workflow_stages
+        let stages = self.governance.list_workflow_stages().await?;
+        for st in stages {
+            let should_require = req_stage.as_deref() == Some(st.id.as_str());
+            if st.require_for_publish != should_require {
+                let _ = self
+                    .governance
+                    .update_workflow_stage(
+                        &st.id,
+                        crate::governance::UpdateWorkflowStageInput {
+                            name: None,
+                            color: None,
+                            position: None,
+                            allowed_role_ids: None,
+                            require_for_publish: Some(should_require),
+                        },
+                    )
+                    .await;
+            }
+        }
+
+        self.repo
+            .upsert_workflow_config(&WorkflowConfigDto {
+                name,
+                content_types: input.content_types,
+                required_stage_id: req_stage,
+                updated_at: None,
+            })
+            .await
+    }
+
+    // =========================================================================
+    // 2b. Admin Single Sign-On (Google & GitHub OAuth2)
+    // =========================================================================
+
+    pub async fn list_admin_sso_providers(&self) -> ApiResult<Vec<AdminSsoProviderDto>> {
+        let saved = self.repo.list_admin_sso_providers().await?;
+        let mut by_key = BTreeMap::new();
+        for rec in saved {
+            by_key.insert(rec.provider.clone(), rec);
+        }
+
+        let mut out = Vec::with_capacity(2);
+        for key in ["google", "github"] {
+            if let Some(rec) = by_key.remove(key) {
+                out.push(AdminSsoProviderDto {
+                    provider: rec.provider,
+                    enabled: rec.enabled,
+                    client_id: rec.client_id,
+                    has_client_secret: !rec.client_secret.is_empty(),
+                    updated_at: Some(rec.updated_at),
+                });
+            } else {
+                out.push(AdminSsoProviderDto {
+                    provider: key.to_string(),
+                    enabled: false,
+                    client_id: String::new(),
+                    has_client_secret: false,
+                    updated_at: None,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    pub async fn list_public_sso_providers(&self) -> ApiResult<Vec<PublicSsoProviderDto>> {
+        let list = self.list_admin_sso_providers().await?;
+        Ok(list
+            .into_iter()
+            .filter(|p| p.enabled && !p.client_id.trim().is_empty() && p.has_client_secret)
+            .map(|p| PublicSsoProviderDto {
+                label: if p.provider == "google" {
+                    "Google".to_string()
+                } else {
+                    "GitHub".to_string()
+                },
+                provider: p.provider,
+            })
+            .collect())
+    }
+
+    pub async fn update_admin_sso_provider(
+        &self,
+        raw_provider: &str,
+        input: UpdateAdminSsoProviderInput,
+    ) -> ApiResult<AdminSsoProviderDto> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        if provider != "google" && provider != "github" {
+            return Err(ApiError::NotFound(format!(
+                "SSO provider '{provider}' is not supported (only google and github)"
+            )));
+        }
+
+        let existing = self.repo.get_admin_sso_provider(&provider).await?;
+        let client_id = input.client_id.trim().to_string();
+        let client_secret = match input.client_secret {
+            Some(raw) if raw.trim().is_empty() => existing
+                .as_ref()
+                .map(|e| e.client_secret.clone())
+                .unwrap_or_default(),
+            Some(raw) => raw.trim().to_string(),
+            None => existing
+                .as_ref()
+                .map(|e| e.client_secret.clone())
+                .unwrap_or_default(),
+        };
+
+        if input.enabled {
+            if client_id.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client ID is required when enabling SSO.".into(),
+                    details: serde_json::json!({ "field": "clientId" }),
+                });
+            }
+            if client_secret.is_empty() {
+                return Err(ApiError::Validation {
+                    message: "Client Secret is required when enabling SSO.".into(),
+                    details: serde_json::json!({ "field": "clientSecret" }),
+                });
+            }
+        }
+
+        let saved = self
+            .repo
+            .upsert_admin_sso_provider(&provider, input.enabled, &client_id, &client_secret)
+            .await?;
+
+        Ok(AdminSsoProviderDto {
+            provider: saved.provider,
+            enabled: saved.enabled,
+            client_id: saved.client_id,
+            has_client_secret: !saved.client_secret.is_empty(),
+            updated_at: Some(saved.updated_at),
+        })
+    }
+
+    pub async fn build_admin_sso_authorize_url(
+        &self,
+        raw_provider: &str,
+        redirect_origin: &str,
+    ) -> ApiResult<String> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        let cfg = self
+            .repo
+            .get_admin_sso_provider(&provider)
+            .await?
+            .filter(|c| c.enabled && !c.client_id.is_empty() && !c.client_secret.is_empty())
+            .ok_or_else(|| {
+                ApiError::BadRequest(format!("SSO provider '{provider}' is not enabled."))
+            })?;
+
+        let state_nonce = random_hex_32();
+        self.auth
+            .store_sso_cache(
+                &format!("rapi:sso:state:{state_nonce}"),
+                &format!("{provider}|{redirect_origin}"),
+                300,
+            )
+            .await?;
+
+        let callback_url = format!(
+            "{}/api/admin/connect/{provider}/callback",
+            redirect_origin.trim_end_matches('/')
+        );
+        let encoded_cb = percent_encode_component(&callback_url);
+        let encoded_client_id = percent_encode_component(&cfg.client_id);
+
+        let url = match provider.as_str() {
+            "google" => format!(
+                "https://accounts.google.com/o/oauth2/v2/auth?client_id={encoded_client_id}&redirect_uri={encoded_cb}&response_type=code&scope=openid%20email%20profile&state={state_nonce}&access_type=online&prompt=select_account"
+            ),
+            "github" => format!(
+                "https://github.com/login/oauth/authorize?client_id={encoded_client_id}&redirect_uri={encoded_cb}&scope=user:email&state={state_nonce}"
+            ),
+            _ => {
+                return Err(ApiError::NotFound(format!(
+                    "Unsupported SSO provider '{provider}'"
+                )));
+            }
+        };
+
+        Ok(url)
+    }
+
+    pub async fn complete_admin_sso_callback(
+        &self,
+        raw_provider: &str,
+        code: &str,
+        state_nonce: &str,
+        fallback_origin: &str,
+    ) -> ApiResult<(String, String)> {
+        let provider = raw_provider.trim().to_ascii_lowercase();
+        let Some(stored) = self
+            .auth
+            .consume_sso_cache(&format!("rapi:sso:state:{state_nonce}"))
+            .await?
+        else {
+            return Err(ApiError::BadRequest(
+                "Invalid or expired SSO state. Please try again.".into(),
+            ));
+        };
+
+        let (stored_provider, redirect_origin) = stored
+            .split_once('|')
+            .unwrap_or((provider.as_str(), fallback_origin));
+        if stored_provider != provider {
+            return Err(ApiError::BadRequest("SSO provider mismatch.".into()));
+        }
+
+        let cfg = self
+            .repo
+            .get_admin_sso_provider(&provider)
+            .await?
+            .filter(|c| c.enabled && !c.client_id.is_empty() && !c.client_secret.is_empty())
+            .ok_or_else(|| ApiError::BadRequest("SSO provider is disabled.".into()))?;
+
+        let callback_url = format!(
+            "{}/api/admin/connect/{provider}/callback",
+            redirect_origin.trim_end_matches('/')
+        );
+
+        let email = match provider.as_str() {
+            "google" => {
+                let token_res = self
+                    .http_client
+                    .post("https://oauth2.googleapis.com/token")
+                    .form(&[
+                        ("code", code),
+                        ("client_id", cfg.client_id.as_str()),
+                        ("client_secret", cfg.client_secret.as_str()),
+                        ("redirect_uri", callback_url.as_str()),
+                        ("grant_type", "authorization_code"),
+                    ])
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("Google token request failed: {e}")))?;
+
+                if !token_res.status().is_success() {
+                    return Err(ApiError::BadRequest(
+                        "Failed to exchange Google authorization code.".into(),
+                    ));
+                }
+                let token_json: serde_json::Value = token_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("Google token parse failed: {e}"))
+                })?;
+                let access_token = token_json
+                    .get("access_token")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| ApiError::BadRequest("Missing Google access_token".into()))?;
+
+                let user_res = self
+                    .http_client
+                    .get("https://www.googleapis.com/oauth2/v3/userinfo")
+                    .bearer_auth(access_token)
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("Google userinfo failed: {e}")))?;
+                let user_json: serde_json::Value = user_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("Google userinfo parse failed: {e}"))
+                })?;
+                user_json
+                    .get("email")
+                    .and_then(|v| v.as_str())
+                    .map(str::to_string)
+                    .ok_or_else(|| {
+                        ApiError::BadRequest("Google account did not return an email address.".into())
+                    })?
+            }
+            "github" => {
+                let token_res = self
+                    .http_client
+                    .post("https://github.com/login/oauth/access_token")
+                    .header("Accept", "application/json")
+                    .form(&[
+                        ("code", code),
+                        ("client_id", cfg.client_id.as_str()),
+                        ("client_secret", cfg.client_secret.as_str()),
+                        ("redirect_uri", callback_url.as_str()),
+                    ])
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("GitHub token request failed: {e}")))?;
+
+                if !token_res.status().is_success() {
+                    return Err(ApiError::BadRequest(
+                        "Failed to exchange GitHub authorization code.".into(),
+                    ));
+                }
+                let token_json: serde_json::Value = token_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("GitHub token parse failed: {e}"))
+                })?;
+                let access_token = token_json
+                    .get("access_token")
+                    .and_then(|v| v.as_str())
+                    .ok_or_else(|| ApiError::BadRequest("Missing GitHub access_token".into()))?;
+
+                let emails_res = self
+                    .http_client
+                    .get("https://api.github.com/user/emails")
+                    .header("User-Agent", "RAPI-Admin-SSO/0.1")
+                    .header("Accept", "application/vnd.github+json")
+                    .bearer_auth(access_token)
+                    .send()
+                    .await
+                    .map_err(|e| ApiError::Internal(format!("GitHub emails request failed: {e}")))?;
+
+                let emails_json: serde_json::Value = emails_res.json().await.map_err(|e| {
+                    ApiError::Internal(format!("GitHub emails parse failed: {e}"))
+                })?;
+
+                let primary_email = emails_json
+                    .as_array()
+                    .and_then(|arr| {
+                        arr.iter()
+                            .find(|e| {
+                                e.get("primary").and_then(|v| v.as_bool()) == Some(true)
+                                    && e.get("verified").and_then(|v| v.as_bool()) == Some(true)
+                            })
+                            .or_else(|| {
+                                arr.iter()
+                                    .find(|e| e.get("verified").and_then(|v| v.as_bool()) == Some(true))
+                            })
+                            .and_then(|e| e.get("email"))
+                            .and_then(|v| v.as_str())
+                    })
+                    .map(str::to_string);
+
+                primary_email.ok_or_else(|| {
+                    ApiError::BadRequest(
+                        "GitHub account does not have a verified email address.".into(),
+                    )
+                })?
+            }
+            _ => {
+                return Err(ApiError::NotFound("Unsupported SSO provider".into()));
+            }
+        };
+
+        // Verify the administrator exists and is active, then issue a 60s single-use sso_code
+        let sso_code = random_hex_32();
+        self.auth
+            .store_sso_cache(&format!("rapi:sso:code:{sso_code}"), &email, 60)
+            .await?;
+
+        Ok((sso_code, redirect_origin.to_string()))
+    }
+
+    pub async fn exchange_admin_sso_code(
+        &self,
+        sso_code: &str,
+        user_agent: Option<&str>,
+        ip: Option<&str>,
+    ) -> ApiResult<AuthTokenResponse> {
+        let Some(email) = self
+            .auth
+            .consume_sso_cache(&format!("rapi:sso:code:{sso_code}"))
+            .await?
+        else {
+            return Err(ApiError::Unauthorized(
+                "Invalid or expired SSO login code.".into(),
+            ));
+        };
+
+        self.auth
+            .login_admin_by_sso_email(&email, user_agent, ip)
+            .await
     }
 
     // =========================================================================
@@ -632,26 +1446,293 @@ impl IntegrationsService {
     }
 
     // =========================================================================
-    // 3. Email Service (`lettre` SMTP + Templates + Outbox)
+    // 3. Email Service (`lettre` SMTP + Templates + Outbox + DB Settings)
     // =========================================================================
 
-    pub fn get_email_settings_status(&self) -> EmailSettingsStatusDto {
-        let smtp_configured = self.config.smtp_host.is_some();
-        EmailSettingsStatusDto {
-            provider: if smtp_configured {
-                "lettre-smtp".to_string()
-            } else {
-                "local-outbox".to_string()
-            },
-            smtp_configured,
-            smtp_host: self.config.smtp_host.clone(),
-            smtp_port: self.config.smtp_port,
-            from_address: self.config.smtp_from.clone(),
+    async fn effective_email_settings(&self) -> ApiResult<(EmailSettingsRecord, bool)> {
+        if let Some(saved) = self.repo.get_email_settings().await? {
+            return Ok((saved, true));
         }
+
+        let raw_from = self.config.smtp_from.trim();
+        let (default_sender_name, default_sender_email) =
+            if let Some((left, right)) = raw_from.split_once('<') {
+                let name = left.trim().trim_matches('"').trim_matches('\'');
+                let email = right.trim_end_matches('>').trim();
+                (
+                    if name.is_empty() {
+                        "Strapi".to_string()
+                    } else {
+                        name.to_string()
+                    },
+                    if email.is_empty() {
+                        "no-reply@strapi.io".to_string()
+                    } else {
+                        email.to_string()
+                    },
+                )
+            } else if !raw_from.is_empty() && raw_from != "noreply@rapi.local" {
+                ("Strapi".to_string(), raw_from.to_string())
+            } else {
+                ("Strapi".to_string(), "no-reply@strapi.io".to_string())
+            };
+
+        let provider = if self.config.smtp_host.is_some() {
+            "nodemailer".to_string()
+        } else {
+            "sendmail".to_string()
+        };
+
+        Ok((
+            EmailSettingsRecord {
+                default_sender_name,
+                default_sender_email,
+                default_reply_to: String::new(),
+                provider,
+                smtp_host: self.config.smtp_host.clone(),
+                smtp_port: self.config.smtp_port,
+                smtp_username: self.config.smtp_username.clone(),
+                smtp_password: self.config.smtp_password.clone(),
+                updated_at: String::new(),
+            },
+            false,
+        ))
+    }
+
+    fn format_email_settings_dto(rec: EmailSettingsRecord, persisted: bool) -> EmailSettingsStatusDto {
+        let smtp_configured =
+            matches!(rec.provider.as_str(), "nodemailer" | "smtp") && rec.smtp_host.is_some();
+        let from_address = if rec.default_sender_name.trim().is_empty() {
+            rec.default_sender_email.clone()
+        } else {
+            format!(
+                "{} <{}>",
+                rec.default_sender_name.trim(),
+                rec.default_sender_email.trim()
+            )
+        };
+        EmailSettingsStatusDto {
+            default_sender_name: rec.default_sender_name,
+            default_sender_email: rec.default_sender_email,
+            default_reply_to: rec.default_reply_to,
+            provider: rec.provider,
+            smtp_configured,
+            smtp_host: rec.smtp_host,
+            smtp_port: rec.smtp_port,
+            smtp_username: rec.smtp_username,
+            has_smtp_password: rec.smtp_password.as_ref().is_some_and(|s| !s.is_empty()),
+            from_address,
+            updated_at: if persisted && !rec.updated_at.is_empty() {
+                Some(rec.updated_at)
+            } else {
+                None
+            },
+        }
+    }
+
+    pub async fn get_email_settings_status(&self) -> ApiResult<EmailSettingsStatusDto> {
+        let (rec, persisted) = self.effective_email_settings().await?;
+        Ok(Self::format_email_settings_dto(rec, persisted))
+    }
+
+    pub async fn update_email_settings(
+        &self,
+        input: UpdateEmailSettingsInput,
+    ) -> ApiResult<EmailSettingsStatusDto> {
+        let sender_name = input.default_sender_name.trim().to_string();
+        if sender_name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Default sender name must be at most 120 characters".into(),
+                details: serde_json::json!({ "field": "defaultSenderName" }),
+            });
+        }
+
+        let sender_email = input.default_sender_email.trim().to_string();
+        validate_email(&sender_email)?;
+        sender_email
+            .parse::<lettre::Address>()
+            .map_err(|e| ApiError::Validation {
+                message: format!("Invalid default sender email '{sender_email}': {e}"),
+                details: serde_json::json!({ "field": "defaultSenderEmail" }),
+            })?;
+
+        let reply_to = input.default_reply_to.trim().to_string();
+        if !reply_to.is_empty() {
+            reply_to
+                .parse::<Mailbox>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid default response email '{reply_to}': {e}"),
+                    details: serde_json::json!({ "field": "defaultReplyTo" }),
+                })?;
+        }
+
+        let normalized_provider = match input.provider.trim().to_ascii_lowercase().as_str() {
+            "sendmail" | "local" | "local-outbox" => "sendmail".to_string(),
+            "nodemailer" | "smtp" | "lettre-smtp" => "nodemailer".to_string(),
+            other => {
+                return Err(ApiError::Validation {
+                    message: format!(
+                        "Unsupported email provider '{other}'. Choose 'sendmail' or 'nodemailer'"
+                    ),
+                    details: serde_json::json!({ "field": "provider" }),
+                });
+            }
+        };
+
+        let (existing, _) = self.effective_email_settings().await?;
+
+        let smtp_host = input
+            .smtp_host
+            .map(|h| h.trim().to_string())
+            .filter(|h| !h.is_empty());
+        let smtp_port = input.smtp_port.unwrap_or(existing.smtp_port);
+        if smtp_port == 0 {
+            return Err(ApiError::Validation {
+                message: "SMTP port must be between 1 and 65535".into(),
+                details: serde_json::json!({ "field": "smtpPort" }),
+            });
+        }
+
+        if normalized_provider == "nodemailer" && smtp_host.is_none() {
+            return Err(ApiError::Validation {
+                message: "SMTP host is required when using the nodemailer (SMTP) provider".into(),
+                details: serde_json::json!({ "field": "smtpHost" }),
+            });
+        }
+
+        let smtp_username = input
+            .smtp_username
+            .map(|u| u.trim().to_string())
+            .filter(|u| !u.is_empty());
+
+        let smtp_password = match input.smtp_password {
+            Some(raw) if raw.is_empty() => None,
+            Some(raw) => Some(raw),
+            None => existing.smtp_password,
+        };
+
+        let saved = self
+            .repo
+            .upsert_email_settings(UpsertEmailSettingsRecord {
+                default_sender_name: sender_name,
+                default_sender_email: sender_email,
+                default_reply_to: reply_to,
+                provider: normalized_provider,
+                smtp_host,
+                smtp_port,
+                smtp_username,
+                smtp_password,
+            })
+            .await?;
+
+        Ok(Self::format_email_settings_dto(saved, true))
     }
 
     pub async fn list_email_templates(&self) -> ApiResult<Vec<EmailTemplateDto>> {
         self.repo.list_email_templates().await
+    }
+
+    pub async fn create_email_template(
+        &self,
+        input: CreateEmailTemplateInput,
+    ) -> ApiResult<EmailTemplateDto> {
+        let name = input.name.trim().to_string();
+        if name.is_empty() || name.len() > 120 {
+            return Err(ApiError::Validation {
+                message: "Template name is required (1..120 characters)".into(),
+                details: serde_json::json!({ "field": "name" }),
+            });
+        }
+
+        let raw_code = input
+            .code
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(slugify_template_code)
+            .unwrap_or_else(|| slugify_template_code(&name));
+
+        if raw_code.len() < 2 || raw_code.len() > 64 {
+            return Err(ApiError::Validation {
+                message: "Template code must be between 2 and 64 characters".into(),
+                details: serde_json::json!({ "field": "code" }),
+            });
+        }
+
+        let shipper_name = if input.shipper_name.trim().is_empty() {
+            "Administration Panel".to_string()
+        } else {
+            input.shipper_name.trim().to_string()
+        };
+
+        let shipper_email = if input.shipper_email.trim().is_empty() {
+            "no-reply@strapi.io".to_string()
+        } else {
+            let trimmed = input.shipper_email.trim().to_string();
+            validate_email(&trimmed)?;
+            trimmed
+                .parse::<lettre::Address>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid shipper email '{trimmed}': {e}"),
+                    details: serde_json::json!({ "field": "shipperEmail" }),
+                })?;
+            trimmed
+        };
+
+        let response_email = input.response_email.trim().to_string();
+        if !response_email.is_empty() {
+            response_email
+                .parse::<Mailbox>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid response email '{response_email}': {e}"),
+                    details: serde_json::json!({ "field": "responseEmail" }),
+                })?;
+        }
+
+        let subject = input.subject.trim().to_string();
+        if subject.is_empty() || subject.len() > 255 {
+            return Err(ApiError::Validation {
+                message: "Subject is required (1..255 characters)".into(),
+                details: serde_json::json!({ "field": "subject" }),
+            });
+        }
+
+        if input.html_body.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Message is required".into(),
+                details: serde_json::json!({ "field": "htmlBody" }),
+            });
+        }
+
+        let text_body = input
+            .text_body
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .unwrap_or_else(|| strip_html_tags(&input.html_body));
+
+        let icon = input
+            .icon
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("mail")
+            .to_string();
+
+        self.repo
+            .create_email_template(CreateEmailTemplateRecord {
+                code: raw_code,
+                name,
+                shipper_name,
+                shipper_email,
+                response_email,
+                subject,
+                html_body: input.html_body,
+                text_body,
+                icon,
+            })
+            .await
     }
 
     pub async fn upsert_email_template(
@@ -659,20 +1740,62 @@ impl IntegrationsService {
         code: &str,
         input: UpsertEmailTemplateInput,
     ) -> ApiResult<EmailTemplateDto> {
-        if code.trim().is_empty() || input.subject.trim().is_empty() {
+        let clean_code = code.trim();
+        if clean_code.is_empty() || input.subject.trim().is_empty() {
             return Err(ApiError::Validation {
                 message: "Template code and subject are required".into(),
-                details: serde_json::json!({}),
+                details: serde_json::json!({ "field": "subject" }),
             });
         }
+        if input.html_body.trim().is_empty() {
+            return Err(ApiError::Validation {
+                message: "Message is required".into(),
+                details: serde_json::json!({ "field": "htmlBody" }),
+            });
+        }
+
+        if let Some(se) = input.shipper_email.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+            validate_email(se)?;
+            se.parse::<lettre::Address>()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid shipper email '{se}': {e}"),
+                    details: serde_json::json!({ "field": "shipperEmail" }),
+                })?;
+        }
+
+        if let Some(re) = input.response_email.as_deref().map(str::trim).filter(|s| !s.is_empty())
+        {
+            re.parse::<Mailbox>().map_err(|e| ApiError::Validation {
+                message: format!("Invalid response email '{re}': {e}"),
+                details: serde_json::json!({ "field": "responseEmail" }),
+            })?;
+        }
+
+        let text_body = if input.text_body.trim().is_empty() {
+            strip_html_tags(&input.html_body)
+        } else {
+            input.text_body
+        };
+
         self.repo
             .upsert_email_template(
-                code.trim(),
-                input.subject.trim(),
-                &input.html_body,
-                &input.text_body,
+                clean_code,
+                UpdateEmailTemplateRecord {
+                    name: input.name,
+                    shipper_name: input.shipper_name,
+                    shipper_email: input.shipper_email,
+                    response_email: input.response_email,
+                    subject: input.subject.trim().to_string(),
+                    html_body: input.html_body,
+                    text_body,
+                    icon: input.icon,
+                },
             )
             .await
+    }
+
+    pub async fn delete_email_template(&self, code: &str) -> ApiResult<()> {
+        self.repo.delete_email_template(code).await
     }
 
     pub async fn list_email_outbox(&self) -> ApiResult<Vec<EmailOutboxDto>> {
@@ -686,11 +1809,14 @@ impl IntegrationsService {
             .as_deref()
             .filter(|s| !s.trim().is_empty())
             .unwrap_or("RAPI Test Email");
-        self.deliver_email(
+        self.deliver_email_with_overrides(
             input.to.trim(),
             subject,
             "<h2>RAPI Email Test</h2><p>Your email delivery pipeline is working properly.</p>",
             "RAPI Email Test: Your email delivery pipeline is working properly.",
+            None,
+            None,
+            None,
         )
         .await
     }
@@ -708,9 +1834,16 @@ impl IntegrationsService {
             .unwrap_or(EmailTemplateDto {
                 id: format!("tpl_{code}"),
                 code: code.to_string(),
+                name: code.to_string(),
+                shipper_name: String::new(),
+                shipper_email: String::new(),
+                response_email: String::new(),
                 subject: format!("Notification ({code})"),
                 html_body: "<p>{{ code }}</p>".to_string(),
                 text_body: "{{ code }}".to_string(),
+                icon: "mail".to_string(),
+                is_system: false,
+                created_at: String::new(),
                 updated_at: String::new(),
             });
 
@@ -718,7 +1851,22 @@ impl IntegrationsService {
         let html = render_template_vars(&tpl.html_body, vars);
         let text = render_template_vars(&tpl.text_body, vars);
 
-        self.deliver_email(to, &subject, &html, &text).await
+        let shipper_name_override = Some(tpl.shipper_name.as_str()).filter(|s| !s.trim().is_empty());
+        let shipper_email_override =
+            Some(tpl.shipper_email.as_str()).filter(|s| !s.trim().is_empty());
+        let response_email_override =
+            Some(tpl.response_email.as_str()).filter(|s| !s.trim().is_empty());
+
+        self.deliver_email_with_overrides(
+            to,
+            &subject,
+            &html,
+            &text,
+            shipper_name_override,
+            shipper_email_override,
+            response_email_override,
+        )
+        .await
     }
 
     pub async fn process_email_job(&self, job: &JobMessage) -> ApiResult<()> {
@@ -730,6 +1878,10 @@ impl IntegrationsService {
             .get("templateCode")
             .and_then(|v| v.as_str())
             .unwrap_or("welcome");
+
+        if self.repo.get_email_template_by_code(tpl_code).await?.is_none() {
+            return Ok(());
+        }
 
         let mut vars = BTreeMap::new();
         if let Some(obj) = job.payload.get("vars").and_then(|v| v.as_object()) {
@@ -743,30 +1895,66 @@ impl IntegrationsService {
         Ok(())
     }
 
-    async fn deliver_email(
+    #[allow(clippy::too_many_arguments)]
+    async fn deliver_email_with_overrides(
         &self,
         to: &str,
         subject: &str,
         html_body: &str,
         text_body: &str,
+        shipper_name_override: Option<&str>,
+        shipper_email_override: Option<&str>,
+        response_email_override: Option<&str>,
     ) -> ApiResult<EmailOutboxDto> {
-        let from_mbox: Mailbox = self
-            .config
-            .smtp_from
+        let (settings, _) = self.effective_email_settings().await?;
+        let effective_sender_email = shipper_email_override
+            .unwrap_or(settings.default_sender_email.as_str())
+            .trim();
+        let effective_sender_name = shipper_name_override
+            .unwrap_or(settings.default_sender_name.as_str())
+            .trim();
+        let effective_reply_to = response_email_override
+            .unwrap_or(settings.default_reply_to.as_str())
+            .trim();
+
+        let sender_addr: lettre::Address = effective_sender_email
             .parse()
             .map_err(|e| ApiError::Validation {
-                message: format!("Invalid SMTP_FROM address: {e}"),
+                message: format!("Invalid sender email address: {e}"),
                 details: serde_json::json!({}),
             })?;
+        let sender_name_opt = if effective_sender_name.is_empty() {
+            None
+        } else {
+            Some(effective_sender_name.to_string())
+        };
+        let from_display = match &sender_name_opt {
+            Some(name) => format!("{name} <{effective_sender_email}>"),
+            None => effective_sender_email.to_string(),
+        };
+        let from_mbox = Mailbox::new(sender_name_opt, sender_addr);
+
         let to_mbox: Mailbox = to.parse().map_err(|e| ApiError::Validation {
             message: format!("Invalid recipient email address '{to}': {e}"),
             details: serde_json::json!({ "field": "to" }),
         })?;
 
-        let email_msg = Message::builder()
+        let mut msg_builder = Message::builder()
             .from(from_mbox)
             .to(to_mbox)
-            .subject(subject)
+            .subject(subject);
+
+        if !effective_reply_to.is_empty() {
+            let reply_mbox: Mailbox = effective_reply_to
+                .parse()
+                .map_err(|e| ApiError::Validation {
+                    message: format!("Invalid response email: {e}"),
+                    details: serde_json::json!({ "field": "responseEmail" }),
+                })?;
+            msg_builder = msg_builder.reply_to(reply_mbox);
+        }
+
+        let email_msg = msg_builder
             .multipart(
                 MultiPart::alternative()
                     .singlepart(
@@ -782,12 +1970,16 @@ impl IntegrationsService {
             )
             .map_err(|e| ApiError::Internal(format!("Build email message failed: {e}")))?;
 
-        if let Some(smtp_host) = &self.config.smtp_host {
+        let use_smtp = matches!(settings.provider.as_str(), "nodemailer" | "smtp")
+            && settings.smtp_host.is_some();
+
+        if use_smtp {
+            let smtp_host = settings.smtp_host.as_deref().unwrap_or_default();
             let mut builder = AsyncSmtpTransport::<Tokio1Executor>::relay(smtp_host)
                 .map_err(|e| ApiError::Internal(format!("SMTP relay init failed: {e}")))?
-                .port(self.config.smtp_port);
+                .port(settings.smtp_port);
 
-            if let (Some(u), Some(p)) = (&self.config.smtp_username, &self.config.smtp_password) {
+            if let (Some(u), Some(p)) = (&settings.smtp_username, &settings.smtp_password) {
                 builder = builder.credentials(Credentials::new(u.clone(), p.clone()));
             }
             let mailer = builder.build();
@@ -796,7 +1988,7 @@ impl IntegrationsService {
                     self.repo
                         .record_email_outbox(RecordEmailOutboxInput {
                             to_address: to.to_string(),
-                            from_address: self.config.smtp_from.clone(),
+                            from_address: from_display,
                             subject: subject.to_string(),
                             html_body: html_body.to_string(),
                             text_body: text_body.to_string(),
@@ -812,7 +2004,7 @@ impl IntegrationsService {
                         .repo
                         .record_email_outbox(RecordEmailOutboxInput {
                             to_address: to.to_string(),
-                            from_address: self.config.smtp_from.clone(),
+                            from_address: from_display,
                             subject: subject.to_string(),
                             html_body: html_body.to_string(),
                             text_body: text_body.to_string(),
@@ -825,11 +2017,11 @@ impl IntegrationsService {
                 }
             }
         } else {
-            // Zero-config local mode: persist constructed MIME message to SQLite `email_outbox`
+            // Zero-config sendmail / local outbox mode: persist constructed MIME message to SQLite `email_outbox`
             self.repo
                 .record_email_outbox(RecordEmailOutboxInput {
                     to_address: to.to_string(),
-                    from_address: self.config.smtp_from.clone(),
+                    from_address: from_display,
                     subject: subject.to_string(),
                     html_body: html_body.to_string(),
                     text_body: text_body.to_string(),
@@ -1359,6 +2551,60 @@ fn render_template_vars(tpl: &str, vars: &BTreeMap<String, String>) -> String {
     for (k, v) in vars {
         out = out.replace(&format!("{{{{ {k} }}}}"), v);
         out = out.replace(&format!("{{{{{k}}}}}"), v);
+        out = out.replace(&format!("<%= {k} %>"), v);
+        out = out.replace(&format!("<%={k}%>"), v);
+        let upper = k.to_ascii_uppercase();
+        out = out.replace(&format!("<%= {upper} %>"), v);
+        out = out.replace(&format!("<%={upper}%>"), v);
+        out = out.replace(&format!("<%= USER.{k} %>"), v);
+    }
+    out
+}
+
+fn slugify_template_code(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut prev_sep = false;
+    for ch in raw.chars() {
+        if ch.is_ascii_alphanumeric() {
+            out.push(ch.to_ascii_lowercase());
+            prev_sep = false;
+        } else if (ch == '-' || ch == '_' || ch.is_whitespace()) && !prev_sep && !out.is_empty() {
+            out.push('_');
+            prev_sep = true;
+        }
+    }
+    out.trim_end_matches('_').to_string()
+}
+
+fn strip_html_tags(html: &str) -> String {
+    let mut out = String::with_capacity(html.len());
+    let mut in_tag = false;
+    for ch in html.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => {
+                in_tag = false;
+                out.push(' ');
+            }
+            _ if !in_tag => out.push(ch),
+            _ => {}
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn percent_encode_component(input: &str) -> String {
+    let mut out = String::with_capacity(input.len() + 8);
+    for b in input.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(*b as char);
+            }
+            _ => {
+                out.push('%');
+                out.push_str(&format!("{:02X}", b));
+            }
+        }
     }
     out
 }

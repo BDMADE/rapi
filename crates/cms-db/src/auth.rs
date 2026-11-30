@@ -16,6 +16,8 @@ pub struct AdminUserRecord {
     pub lastname: String,
     pub is_active: bool,
     pub is_super_admin: bool,
+    pub interface_language: String,
+    pub interface_mode: String,
     pub last_login_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -213,7 +215,7 @@ impl AuthRepository {
     pub async fn find_admin_record_by_email(&self, email: &str) -> ApiResult<Option<AdminUserRecord>> {
         let row = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             WHERE lower(email) = lower(?)
             LIMIT 1
@@ -230,7 +232,7 @@ impl AuthRepository {
     pub async fn find_admin_record_by_id(&self, id: &str) -> ApiResult<Option<AdminUserRecord>> {
         let row = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             WHERE id = ?
             LIMIT 1
@@ -255,7 +257,7 @@ impl AuthRepository {
     pub async fn list_admin_users(&self) -> ApiResult<Vec<AdminUserDto>> {
         let rows = sqlx::query(
             r#"
-            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, last_login_at, created_at, updated_at
+            SELECT id, email, username, password_hash, firstname, lastname, is_active, is_super_admin, interface_language, interface_mode, last_login_at, created_at, updated_at
             FROM admin_users
             ORDER BY created_at ASC
             "#,
@@ -278,9 +280,13 @@ impl AuthRepository {
         id: &str,
         firstname: Option<&str>,
         lastname: Option<&str>,
+        email: Option<&str>,
+        username: Option<&str>,
         is_active: Option<bool>,
         password_hash: Option<&str>,
         role_ids: Option<&[String]>,
+        interface_language: Option<&str>,
+        interface_mode: Option<&str>,
     ) -> ApiResult<AdminUserDto> {
         let Some(existing) = self.find_admin_record_by_id(id).await? else {
             return Err(ApiError::NotFound(format!("Admin user '{id}' not found")));
@@ -295,21 +301,34 @@ impl AuthRepository {
 
         let new_first = firstname.unwrap_or(&existing.firstname);
         let new_last = lastname.unwrap_or(&existing.lastname);
+        let new_email = email.unwrap_or(&existing.email);
+        let new_username = match username {
+            Some(u) if u.trim().is_empty() => None,
+            Some(u) => Some(u.trim()),
+            None => existing.username.as_deref(),
+        };
         let new_active = is_active.unwrap_or(existing.is_active);
         let new_pw = password_hash.unwrap_or(&existing.password_hash);
+        let new_lang = interface_language.unwrap_or(&existing.interface_language);
+        let new_mode = interface_mode.unwrap_or(&existing.interface_mode);
 
         sqlx::query(
             r#"
             UPDATE admin_users
-            SET firstname = ?, lastname = ?, is_active = ?, password_hash = ?,
+            SET firstname = ?, lastname = ?, email = ?, username = ?, is_active = ?, password_hash = ?,
+                interface_language = ?, interface_mode = ?,
                 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
             WHERE id = ?
             "#,
         )
         .bind(new_first)
         .bind(new_last)
+        .bind(new_email)
+        .bind(new_username)
         .bind(if new_active { 1 } else { 0 })
         .bind(new_pw)
+        .bind(new_lang)
+        .bind(new_mode)
         .bind(id)
         .execute(&mut *tx)
         .await
@@ -466,6 +485,73 @@ impl AuthRepository {
             .execute(&self.pools.writer)
             .await
             .map_err(|e| ApiError::Internal(format!("delete user sessions failed: {e}")))?;
+        Ok(())
+    }
+
+    pub async fn list_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_hash: Option<&str>,
+    ) -> ApiResult<Vec<cms_core::AdminSessionDto>> {
+        let rows = sqlx::query(
+            r#"
+            SELECT id, refresh_token_hash, user_agent, ip_address, expires_at, created_at
+            FROM sessions
+            WHERE user_type = 'admin' AND user_id = ?
+            ORDER BY created_at DESC
+            "#,
+        )
+        .bind(user_id)
+        .fetch_all(&self.pools.reader)
+        .await
+        .map_err(|e| ApiError::Internal(format!("list_admin_sessions failed: {e}")))?;
+
+        Ok(rows
+            .into_iter()
+            .map(|r| {
+                let hash: String = r.get("refresh_token_hash");
+                let is_current = current_refresh_hash
+                    .map(|ch| ch == hash)
+                    .unwrap_or(false);
+                cms_core::AdminSessionDto {
+                    id: r.get("id"),
+                    user_agent: r.get("user_agent"),
+                    ip_address: r.get("ip_address"),
+                    created_at: r.get("created_at"),
+                    expires_at: r.get("expires_at"),
+                    is_current,
+                }
+            })
+            .collect())
+    }
+
+    pub async fn delete_admin_session_by_id(
+        &self,
+        user_id: &str,
+        session_id: &str,
+    ) -> ApiResult<()> {
+        sqlx::query("DELETE FROM sessions WHERE user_type = 'admin' AND user_id = ? AND id = ?")
+            .bind(user_id)
+            .bind(session_id)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("delete_admin_session_by_id failed: {e}")))?;
+        Ok(())
+    }
+
+    pub async fn delete_other_admin_sessions(
+        &self,
+        user_id: &str,
+        current_refresh_hash: &str,
+    ) -> ApiResult<()> {
+        sqlx::query(
+            "DELETE FROM sessions WHERE user_type = 'admin' AND user_id = ? AND refresh_token_hash != ?",
+        )
+        .bind(user_id)
+        .bind(current_refresh_hash)
+        .execute(&self.pools.writer)
+        .await
+        .map_err(|e| ApiError::Internal(format!("delete_other_admin_sessions failed: {e}")))?;
         Ok(())
     }
 
@@ -957,6 +1043,134 @@ impl AuthRepository {
 
         Ok(hash)
     }
+
+    pub async fn update_token(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        name: &str,
+        description: &str,
+        token_type: TokenType,
+        permissions: &[PermissionRule],
+    ) -> ApiResult<(ApiTokenDto, String)> {
+        let table = if is_admin_token { "admin_tokens" } else { "api_tokens" };
+        let subject_type = if is_admin_token { "admin_token" } else { "api_token" };
+
+        let mut tx = self
+            .pools
+            .writer
+            .begin()
+            .await
+            .map_err(|e| ApiError::Internal(format!("begin tx failed: {e}")))?;
+
+        let select_sql = format!("SELECT access_key_hash FROM {table} WHERE id = ? LIMIT 1");
+        let existing_hash: Option<String> = sqlx::query_scalar(&select_sql)
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("fetch token hash failed: {e}")))?;
+
+        let Some(hash) = existing_hash else {
+            return Err(ApiError::NotFound(format!("Token '{id}' not found")));
+        };
+
+        let upd_sql = format!(
+            "UPDATE {table} SET name = ?, description = ?, token_type = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+        );
+        if let Err(e) = sqlx::query(&upd_sql)
+            .bind(name)
+            .bind(description)
+            .bind(token_type.as_str())
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+        {
+            if e.to_string().contains("UNIQUE") {
+                return Err(ApiError::Conflict(format!(
+                    "A token named '{name}' already exists"
+                )));
+            }
+            return Err(ApiError::Internal(format!("update token failed: {e}")));
+        }
+
+        sqlx::query("DELETE FROM permissions WHERE subject_type = ? AND subject_id = ?")
+            .bind(subject_type)
+            .bind(id)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| ApiError::Internal(format!("clear token permissions failed: {e}")))?;
+
+        if token_type == TokenType::Custom {
+            for rule in permissions {
+                let pid = Uuid::now_v7().to_string();
+                let props_json = serde_json::json!({ "fields": rule.fields }).to_string();
+                sqlx::query(
+                    "INSERT INTO permissions (id, subject_type, subject_id, action, target_uid, properties_json) VALUES (?, ?, ?, ?, ?, ?)",
+                )
+                .bind(pid)
+                .bind(subject_type)
+                .bind(id)
+                .bind(&rule.action)
+                .bind(&rule.target_uid)
+                .bind(props_json)
+                .execute(&mut *tx)
+                .await
+                .map_err(|e| ApiError::Internal(format!("insert token permission failed: {e}")))?;
+            }
+        }
+
+        tx.commit()
+            .await
+            .map_err(|e| ApiError::Internal(format!("commit update token failed: {e}")))?;
+
+        let updated = self
+            .list_tokens(is_admin_token)
+            .await?
+            .into_iter()
+            .find(|t| t.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("Token '{id}' not found")))?;
+
+        Ok((updated, hash))
+    }
+
+    pub async fn regenerate_token_hash(
+        &self,
+        is_admin_token: bool,
+        id: &str,
+        new_access_key_hash: &str,
+    ) -> ApiResult<(ApiTokenDto, String)> {
+        let table = if is_admin_token { "admin_tokens" } else { "api_tokens" };
+
+        let select_sql = format!("SELECT access_key_hash FROM {table} WHERE id = ? LIMIT 1");
+        let existing_hash: Option<String> = sqlx::query_scalar(&select_sql)
+            .bind(id)
+            .fetch_optional(&self.pools.reader)
+            .await
+            .map_err(|e| ApiError::Internal(format!("fetch token hash failed: {e}")))?;
+
+        let Some(old_hash) = existing_hash else {
+            return Err(ApiError::NotFound(format!("Token '{id}' not found")));
+        };
+
+        let upd_sql = format!(
+            "UPDATE {table} SET access_key_hash = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?"
+        );
+        sqlx::query(&upd_sql)
+            .bind(new_access_key_hash)
+            .bind(id)
+            .execute(&self.pools.writer)
+            .await
+            .map_err(|e| ApiError::Internal(format!("regenerate token hash failed: {e}")))?;
+
+        let updated = self
+            .list_tokens(is_admin_token)
+            .await?
+            .into_iter()
+            .find(|t| t.id == id)
+            .ok_or_else(|| ApiError::NotFound(format!("Token '{id}' not found")))?;
+
+        Ok((updated, old_hash))
+    }
 }
 
 fn map_admin_record(row: sqlx::sqlite::SqliteRow) -> AdminUserRecord {
@@ -969,6 +1183,12 @@ fn map_admin_record(row: sqlx::sqlite::SqliteRow) -> AdminUserRecord {
         lastname: row.get("lastname"),
         is_active: row.get::<i64, _>("is_active") != 0,
         is_super_admin: row.get::<i64, _>("is_super_admin") != 0,
+        interface_language: row
+            .try_get::<String, _>("interface_language")
+            .unwrap_or_else(|_| "en".to_string()),
+        interface_mode: row
+            .try_get::<String, _>("interface_mode")
+            .unwrap_or_else(|_| "light".to_string()),
         last_login_at: row.get("last_login_at"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),
@@ -985,6 +1205,8 @@ fn record_to_dto(rec: AdminUserRecord, roles: Vec<AdminRoleSummary>) -> AdminUse
         is_active: rec.is_active,
         is_super_admin: rec.is_super_admin,
         roles,
+        interface_language: rec.interface_language,
+        interface_mode: rec.interface_mode,
         last_login_at: rec.last_login_at,
         created_at: rec.created_at,
         updated_at: rec.updated_at,
@@ -1002,5 +1224,86 @@ fn slugify_role_code(name: &str) -> String {
         format!("custom-{}", &Uuid::now_v7().simple().to_string()[..8])
     } else {
         format!("rapi-{trimmed}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn admin_interface_preferences_roundtrip() {
+        let pools = DbPools::connect("sqlite::memory:").await.unwrap();
+        pools.run_migrations().await.unwrap();
+        let repo = AuthRepository::new(pools);
+
+        let created = repo
+            .create_admin_user(
+                "pref@test.local",
+                None,
+                "hash",
+                "Pref",
+                "Test",
+                true,
+                true,
+                &["role_super_admin".to_string()],
+            )
+            .await
+            .unwrap();
+        assert_eq!(created.interface_language, "en");
+        assert_eq!(created.interface_mode, "light");
+
+        let updated = repo
+            .update_admin_user(
+                &created.id,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                Some("fr"),
+                Some("dark"),
+            )
+            .await
+            .unwrap();
+        assert_eq!(updated.interface_language, "fr");
+        assert_eq!(updated.interface_mode, "dark");
+
+        // Every read path must surface the stored preferences, not serde defaults.
+        let by_id = repo.find_admin_record_by_id(&created.id).await.unwrap().unwrap();
+        assert_eq!(by_id.interface_language, "fr");
+        assert_eq!(by_id.interface_mode, "dark");
+
+        let by_email = repo
+            .find_admin_record_by_email("pref@test.local")
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(by_email.interface_mode, "dark");
+
+        let listed = repo.list_admin_users().await.unwrap();
+        assert_eq!(listed[0].interface_mode, "dark");
+
+        // Updating unrelated fields must not reset preferences to their defaults.
+        let updated_again = repo
+            .update_admin_user(
+                &created.id,
+                Some("Renamed"),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            )
+            .await
+            .unwrap();
+        assert_eq!(updated_again.firstname, "Renamed");
+        assert_eq!(updated_again.interface_language, "fr");
+        assert_eq!(updated_again.interface_mode, "dark");
     }
 }

@@ -1,3 +1,4 @@
+import { t as translate } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
@@ -87,10 +88,10 @@ export function WebhooksPage() {
       setName("");
       setUrl("");
       setSecret("");
-      pushToast({ title: "Webhook created", tone: "success" });
+      pushToast({ title: translate("Webhook created"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Webhook error", description: e.message, tone: "error" }),
+      pushToast({ title: translate("Webhook error"), description: e.message, tone: "error" }),
   });
 
   const toggleEnabledMut = useMutation({
@@ -111,7 +112,7 @@ export function WebhooksPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Trigger failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("Trigger failed"), description: e.message, tone: "error" }),
   });
 
   const deleteMut = useMutation({
@@ -119,7 +120,7 @@ export function WebhooksPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["webhooks"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
-      pushToast({ title: "Webhook deleted", tone: "success" });
+      pushToast({ title: translate("Webhook deleted"), tone: "success" });
     },
   });
 
@@ -129,14 +130,14 @@ export function WebhooksPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">Webhooks</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">{translate("Webhooks")}</h1>
           <p className="text-xs text-zinc-600">
-            Deliver HMAC-SHA256 signed event notifications (<code className="font-mono text-[11px]">X-Rapi-Signature</code>) with background worker retries.
+            {translate("Deliver HMAC-SHA256 signed event notifications (")}<code className="font-mono text-[11px]">{translate("X-Rapi-Signature")}</code>) with background worker retries.
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
-          Create webhook
+          {translate("Create webhook")}
         </Button>
       </div>
 
@@ -155,7 +156,7 @@ export function WebhooksPage() {
                   {w.hasSecret && (
                     <Badge tone="emerald">
                       <KeyRound className="h-3 w-3" />
-                      HMAC
+                      {translate("HMAC")}
                     </Badge>
                   )}
                 </div>
@@ -204,7 +205,7 @@ export function WebhooksPage() {
                   onClick={() => triggerMut.mutate(w.id)}
                 >
                   <Play className="h-3 w-3" />
-                  Trigger
+                  {translate("Trigger")}
                 </Button>
                 <Button
                   size="sm"
@@ -212,7 +213,7 @@ export function WebhooksPage() {
                   onClick={() => setInspectWebhook(w)}
                 >
                   <Activity className="h-3.5 w-3.5" />
-                  Logs
+                  {translate("Logs")}
                 </Button>
                 <Button
                   size="sm"
@@ -232,39 +233,39 @@ export function WebhooksPage() {
       />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent title="Create Signed Webhook">
+        <DialogContent title={translate("Create Signed Webhook")}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Name</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("Name")}</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Vercel Rebuild Hook"
+                placeholder={translate("Vercel Rebuild Hook")}
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Target URL</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("Target URL")}</label>
               <Input
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://api.example.com/webhooks/rapi"
+                placeholder={translate("https://api.example.com/webhooks/rapi")}
                 className="font-mono text-[11px]"
               />
             </div>
             <div>
               <label className="mb-1 block font-medium text-zinc-700">
-                HMAC-SHA256 Signing Secret (optional)
+                {translate("HMAC-SHA256 Signing Secret (optional)")}
               </label>
               <Input
                 type="password"
                 value={secret}
                 onChange={(e) => setSecret(e.target.value)}
-                placeholder="whsec_..."
+                placeholder={translate("whsec_...")}
                 className="font-mono text-[11px]"
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Events</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("Events")}</label>
               <div className="grid grid-cols-2 gap-1.5 rounded border border-zinc-200 p-2.5">
                 {WEBHOOK_EVENTS.map((ev) => {
                   const checked = selectedEvents.includes(ev);
@@ -286,7 +287,7 @@ export function WebhooksPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button size="sm" variant="secondary" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {translate("Cancel")}
               </Button>
               <Button
                 size="sm"
@@ -298,7 +299,7 @@ export function WebhooksPage() {
                 }
                 onClick={() => createMut.mutate()}
               >
-                Save webhook
+                {translate("Save webhook")}
               </Button>
             </div>
           </div>
@@ -385,10 +386,10 @@ export function EmailSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-outbox"] });
       setTestTo("");
-      pushToast({ title: "Test email dispatched", tone: "success" });
+      pushToast({ title: translate("Test email dispatched"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Send failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("Send failed"), description: e.message, tone: "error" }),
   });
 
   const saveTplMut = useMutation({
@@ -401,10 +402,10 @@ export function EmailSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["email-templates"] });
       setEditingTpl(null);
-      pushToast({ title: "Email template saved", tone: "success" });
+      pushToast({ title: translate("Email template saved"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("Save failed"), description: e.message, tone: "error" }),
   });
 
   const st = statusQuery.data;
@@ -413,10 +414,10 @@ export function EmailSettingsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-          Email Delivery &amp; Templates
+          {translate("Email Delivery & Templates")}
         </h1>
         <p className="text-xs text-zinc-600">
-          Powered by <code className="font-mono text-[11px]">lettre</code> SMTP when{" "}
+          {translate("Powered by")} <code className="font-mono text-[11px]">{translate("lettre")}</code> SMTP when{" "}
           <code className="font-mono text-[11px]">SMTP_HOST</code> is set, with zero-config SQLite
           outbox capture in local development.
         </p>
@@ -425,22 +426,22 @@ export function EmailSettingsPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Transport Status</CardTitle>
+            <CardTitle>{translate("Transport Status")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-zinc-500">Active Provider</span>
+              <span className="text-zinc-500">{translate("Active Provider")}</span>
               <Badge tone={st?.smtpConfigured ? "emerald" : "neutral"}>
                 {st?.provider ?? "loading"}
               </Badge>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-zinc-500">Default Sender</span>
+              <span className="text-zinc-500">{translate("Default Sender")}</span>
               <span className="font-mono">{st?.fromAddress ?? "noreply@rapi.local"}</span>
             </div>
             {st?.smtpHost && (
               <div className="flex items-center justify-between">
-                <span className="text-zinc-500">SMTP Relay</span>
+                <span className="text-zinc-500">{translate("SMTP Relay")}</span>
                 <span className="font-mono">
                   {st.smtpHost}:{st.smtpPort}
                 </span>
@@ -451,14 +452,14 @@ export function EmailSettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Send Test Email</CardTitle>
+            <CardTitle>{translate("Send Test Email")}</CardTitle>
           </CardHeader>
           <CardContent className="flex items-center gap-2">
             <Input
               type="email"
               value={testTo}
               onChange={(e) => setTestTo(e.target.value)}
-              placeholder="developer@example.com"
+              placeholder={translate("developer@example.com")}
             />
             <Button
               size="sm"
@@ -466,14 +467,14 @@ export function EmailSettingsPage() {
               onClick={() => sendTestMut.mutate()}
             >
               <Send className="h-3.5 w-3.5" />
-              Send
+              {translate("Send")}
             </Button>
           </CardContent>
         </Card>
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-sm font-semibold text-zinc-900">Transactional Templates</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{translate("Transactional Templates")}</h2>
         <DataTable
           rows={templatesQuery.data ?? []}
           getRowKey={(t) => t.id}
@@ -505,7 +506,7 @@ export function EmailSettingsPage() {
                   }}
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  Edit template
+                  {translate("Edit template")}
                 </Button>
               ),
             },
@@ -514,7 +515,7 @@ export function EmailSettingsPage() {
       </div>
 
       <div className="space-y-2">
-        <h2 className="text-sm font-semibold text-zinc-900">Recent Outbox Deliveries</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{translate("Recent Outbox Deliveries")}</h2>
         <DataTable
           rows={outboxQuery.data ?? []}
           getRowKey={(o) => o.id}
@@ -559,11 +560,11 @@ export function EmailSettingsPage() {
         <DialogContent title={`Edit Email Template · ${editingTpl?.code ?? ""}`}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Subject</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("Subject")}</label>
               <Input value={tplSubject} onChange={(e) => setTplSubject(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">HTML Body</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("HTML Body")}</label>
               <textarea
                 rows={5}
                 value={tplHtml}
@@ -572,7 +573,7 @@ export function EmailSettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Plaintext Fallback</label>
+              <label className="mb-1 block font-medium text-zinc-700">{translate("Plaintext Fallback")}</label>
               <textarea
                 rows={3}
                 value={tplText}
@@ -582,10 +583,10 @@ export function EmailSettingsPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button size="sm" variant="secondary" onClick={() => setEditingTpl(null)}>
-                Cancel
+                {translate("Cancel")}
               </Button>
               <Button size="sm" disabled={saveTplMut.isPending} onClick={() => saveTplMut.mutate()}>
-                Save template
+                {translate("Save template")}
               </Button>
             </div>
           </div>
@@ -626,11 +627,11 @@ export function DataTransferPage() {
       a.download = `rapi-bundle-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      pushToast({ title: "Downloaded JSON platform bundle", tone: "success" });
+      pushToast({ title: translate("Downloaded JSON platform bundle"), tone: "success" });
     } catch (e) {
       pushToast({
-        title: "Export failed",
-        description: e instanceof Error ? e.message : "Unknown error",
+        title: translate("Export failed"),
+        description: e instanceof Error ? e.message: translate("Unknown error"),
         tone: "error",
       });
     }
@@ -647,11 +648,11 @@ export function DataTransferPage() {
       a.download = `${effectiveUid.replace(/[^a-z0-9]/gi, "_")}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      pushToast({ title: "Downloaded CSV export", tone: "success" });
+      pushToast({ title: translate("Downloaded CSV export"), tone: "success" });
     } catch (e) {
       pushToast({
-        title: "CSV export failed",
-        description: e instanceof Error ? e.message : "Unknown error",
+        title: translate("CSV export failed"),
+        description: e instanceof Error ? e.message: translate("Unknown error"),
         tone: "error",
       });
     }
@@ -667,7 +668,7 @@ export function DataTransferPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "JSON import failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("JSON import failed"), description: e.message, tone: "error" }),
   });
 
   const importCsvMut = useMutation({
@@ -680,7 +681,7 @@ export function DataTransferPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "CSV import failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("CSV import failed"), description: e.message, tone: "error" }),
   });
 
   const importStrapiMut = useMutation({
@@ -694,14 +695,14 @@ export function DataTransferPage() {
       });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Strapi v5 import failed", description: e.message, tone: "error" }),
+      pushToast({ title: translate("Strapi v5 import failed"), description: e.message, tone: "error" }),
   });
 
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-          Data Management &amp; Strapi v5 Migration
+          {translate("Data Management & Strapi v5 Migration")}
         </h1>
         <p className="text-xs text-zinc-600">
           Export or restore full JSON snapshots, per-collection RFC-4180 CSV tables, or migrate
@@ -712,7 +713,7 @@ export function DataTransferPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Full Platform JSON Snapshot</CardTitle>
+            <CardTitle>{translate("Full Platform JSON Snapshot")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
             <p className="text-zinc-600">
@@ -722,11 +723,11 @@ export function DataTransferPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Button size="sm" onClick={handleDownloadJson}>
                 <Download className="h-3.5 w-3.5" />
-                Export JSON bundle
+                {translate("Export JSON bundle")}
               </Button>
               <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 hover:bg-zinc-50">
                 <Upload className="h-3.5 w-3.5" />
-                Import JSON file
+                {translate("Import JSON file")}
                 <input
                   type="file"
                   accept=".json,application/json"
@@ -739,7 +740,7 @@ export function DataTransferPage() {
                     try {
                       importJsonMut.mutate(JSON.parse(txt));
                     } catch {
-                      pushToast({ title: "Invalid JSON file", tone: "error" });
+                      pushToast({ title: translate("Invalid JSON file"), tone: "error" });
                     }
                   }}
                 />
@@ -750,7 +751,7 @@ export function DataTransferPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Collection CSV Export / Import</CardTitle>
+            <CardTitle>{translate("Collection CSV Export / Import")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
             <Select
@@ -762,7 +763,7 @@ export function DataTransferPage() {
                       value: ct.uid,
                       label: `${ct.displayName} (${ct.uid})`,
                     }))
-                  : [{ value: "", label: "No content types available" }]
+                  : [{ value: "", label: translate("No content types available") }]
               }
             />
             <div className="flex flex-wrap items-center gap-2">
@@ -773,12 +774,12 @@ export function DataTransferPage() {
                 onClick={handleDownloadCsv}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5" />
-                Export CSV
+                {translate("Export CSV")}
               </Button>
               {effectiveUid && (
                 <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 text-xs font-medium text-zinc-800 hover:bg-zinc-50">
                   <Upload className="h-3.5 w-3.5" />
-                  Import CSV
+                  {translate("Import CSV")}
                   <input
                     type="file"
                     accept=".csv,text/csv"
@@ -800,11 +801,11 @@ export function DataTransferPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Strapi v5 Archive Importer</CardTitle>
+          <CardTitle>{translate("Strapi v5 Archive Importer")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-xs">
           <p className="text-zinc-600">
-            Paste a Strapi v5 export JSON object (<code className="font-mono text-[11px]">{"{ schemas: [...], entities: [...] }"}</code>) to provision SQLite tables and import entries automatically.
+            {translate("Paste a Strapi v5 export JSON object (")}<code className="font-mono text-[11px]">{"{ schemas: [...], entities: [...] }"}</code>) to provision SQLite tables and import entries automatically.
           </p>
           <textarea
             rows={6}
@@ -822,12 +823,12 @@ export function DataTransferPage() {
                   JSON.parse(strapiJsonText);
                   importStrapiMut.mutate();
                 } catch {
-                  pushToast({ title: "Invalid JSON syntax", tone: "error" });
+                  pushToast({ title: translate("Invalid JSON syntax"), tone: "error" });
                 }
               }}
             >
               <Upload className="h-3.5 w-3.5" />
-              Import Strapi v5 Archive
+              {translate("Import Strapi v5 Archive")}
             </Button>
           </div>
         </CardContent>

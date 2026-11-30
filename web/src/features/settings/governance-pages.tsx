@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowDown,
@@ -69,10 +70,10 @@ export function LocalesPage() {
       setCode("");
       setName("");
       setIsDefault(false);
-      pushToast({ title: "Locale added", tone: "success" });
+      pushToast({ title: t("Locale added"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Failed to add locale", description: e.message, tone: "error" }),
+      pushToast({ title: t("Failed to add locale"), description: e.message, tone: "error" }),
   });
 
   const setDefaultMut = useMutation({
@@ -80,10 +81,10 @@ export function LocalesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["locales"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
-      pushToast({ title: "Updated default locale", tone: "success" });
+      pushToast({ title: t("Updated default locale"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Update failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Update failed"), description: e.message, tone: "error" }),
   });
 
   const deleteMut = useMutation({
@@ -91,10 +92,10 @@ export function LocalesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["locales"] });
       queryClient.invalidateQueries({ queryKey: ["system-overview"] });
-      pushToast({ title: "Locale removed", tone: "success" });
+      pushToast({ title: t("Locale removed"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Cannot delete locale", description: e.message, tone: "error" }),
+      pushToast({ title: t("Cannot delete locale"), description: e.message, tone: "error" }),
   });
 
   const locales = localesQuery.data ?? [];
@@ -104,16 +105,16 @@ export function LocalesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-            Internationalization (i18n)
+            {t("Internationalization (i18n)")}
           </h1>
           <p className="text-xs text-zinc-600">
             Configure BCP-47 locales for multi-language content variants and REST{" "}
-            <code className="font-mono text-[11px]">?locale=</code> queries.
+            <code className="font-mono text-[11px]">?locale=</code> {t("queries.")}
           </p>
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
-          Add locale
+          {t("Add locale")}
         </Button>
       </div>
 
@@ -139,7 +140,7 @@ export function LocalesPage() {
               r.isDefault ? (
                 <Badge tone="emerald">
                   <Star className="h-3 w-3" />
-                  Default
+                  {t("Default")}
                 </Badge>
               ) : (
                 <Button
@@ -148,7 +149,7 @@ export function LocalesPage() {
                   onClick={() => setDefaultMut.mutate(r.id)}
                   disabled={setDefaultMut.isPending}
                 >
-                  Set default
+                  {t("Set default")}
                 </Button>
               ),
           },
@@ -185,10 +186,10 @@ export function LocalesPage() {
       />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent title="Add i18n Locale">
+        <DialogContent title={t("Add i18n Locale")}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Quick preset</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Quick preset")}</label>
               <Select
                 value=""
                 onValueChange={(v) => {
@@ -199,42 +200,42 @@ export function LocalesPage() {
                   }
                 }}
                 options={[
-                  { value: "", label: "Choose common preset (optional)..." },
+                  { value: "", label: t("Choose common preset (optional)...") },
                   ...COMMON_LOCALE_PRESETS.map((p) => ({ value: p.code, label: p.name })),
                 ]}
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">BCP-47 Code</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("BCP-47 Code")}</label>
               <Input
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="e.g. fr, de, bn, en-US"
+                placeholder={t("e.g. fr, de, bn, en-US")}
                 className="font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Display Name</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Display Name")}</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="French (fr)"
+                placeholder={t("French (fr)")}
               />
             </div>
             <div className="flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3 py-2">
-              <span>Make this the default locale</span>
+              <span>{t("Make this the default locale")}</span>
               <Switch checked={isDefault} onCheckedChange={setIsDefault} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 size="sm"
                 disabled={!code.trim() || !name.trim() || createMut.isPending}
                 onClick={() => createMut.mutate()}
               >
-                Save locale
+                {t("Save locale")}
               </Button>
             </div>
           </div>
@@ -276,17 +277,17 @@ export function PreviewSettingsPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["preview-configs"] });
       setEditingUid(null);
-      pushToast({ title: "Saved preview configuration", tone: "success" });
+      pushToast({ title: t("Saved preview configuration"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Save failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Save failed"), description: e.message, tone: "error" }),
   });
 
   const resetMut = useMutation({
     mutationFn: (uid: string) => api.deletePreviewConfig(uid),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["preview-configs"] });
-      pushToast({ title: "Reverted to built-in RAPI preview", tone: "success" });
+      pushToast({ title: t("Reverted to built-in RAPI preview"), tone: "success" });
     },
   });
 
@@ -297,7 +298,7 @@ export function PreviewSettingsPage() {
     <div className="space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-          Live Preview Configuration
+          {t("Live Preview Configuration")}
         </h1>
         <p className="text-xs text-zinc-600">
           Configure external frontend preview URL templates or use RAPI's built-in live SSE preview
@@ -333,7 +334,7 @@ export function PreviewSettingsPage() {
               return cfg ? (
                 <span className="font-mono text-[11px] text-zinc-800">{cfg.urlTemplate}</span>
               ) : (
-                <Badge tone="neutral">Built-in Live Preview</Badge>
+                <Badge tone="neutral">{t("Built-in Live Preview")}</Badge>
               );
             },
           },
@@ -366,7 +367,7 @@ export function PreviewSettingsPage() {
                       setIsEnabled(cfg?.isEnabled ?? true);
                     }}
                   >
-                    Configure
+                    {t("Configure")}
                   </Button>
                   {cfg && (
                     <Button
@@ -374,7 +375,7 @@ export function PreviewSettingsPage() {
                       variant="ghost"
                       onClick={() => resetMut.mutate(ct.uid)}
                     >
-                      Reset
+                      {t("Reset")}
                     </Button>
                   )}
                 </div>
@@ -388,7 +389,7 @@ export function PreviewSettingsPage() {
         <DialogContent title={`Configure Preview · ${editingUid ?? ""}`}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">URL Template</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("URL Template")}</label>
               <Input
                 value={urlTemplate}
                 onChange={(e) => setUrlTemplate(e.target.value)}
@@ -397,26 +398,26 @@ export function PreviewSettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Default Open Mode</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Default Open Mode")}</label>
               <Select
                 value={openMode}
                 onValueChange={(v) => setOpenMode(v as "split" | "tab")}
                 options={[
-                  { value: "split", label: "Split pane inside Entry Editor" },
-                  { value: "tab", label: "New browser tab" },
+                  { value: "split", label: t("Split pane inside Entry Editor") },
+                  { value: "tab", label: t("New browser tab") },
                 ]}
               />
             </div>
             <div className="flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3 py-2">
-              <span>Enable custom preview URL</span>
+              <span>{t("Enable custom preview URL")}</span>
               <Switch checked={isEnabled} onCheckedChange={setIsEnabled} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" size="sm" onClick={() => setEditingUid(null)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button size="sm" onClick={() => saveMut.mutate()} disabled={saveMut.isPending}>
-                Save template
+                {t("Save template")}
               </Button>
             </div>
           </div>
@@ -459,10 +460,10 @@ export function ReleasesPage() {
       setCreateOpen(false);
       setName("");
       setScheduledLocal("");
-      pushToast({ title: "Release group created", tone: "success" });
+      pushToast({ title: t("Release group created"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Create failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Create failed"), description: e.message, tone: "error" }),
   });
 
   const rescheduleMut = useMutation({
@@ -477,10 +478,10 @@ export function ReleasesPage() {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
       setRescheduleId(null);
       setRescheduleLocal("");
-      pushToast({ title: "Release schedule updated", tone: "success" });
+      pushToast({ title: t("Release schedule updated"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Reschedule failed", description: e.message, tone: "error" }),
+      pushToast({ title: t("Reschedule failed"), description: e.message, tone: "error" }),
   });
 
   const publishReleaseMut = useMutation({
@@ -496,7 +497,7 @@ export function ReleasesPage() {
     },
     onError: (e: Error) => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
-      pushToast({ title: "Release failed", description: e.message, tone: "error" });
+      pushToast({ title: t("Release failed"), description: e.message, tone: "error" });
     },
   });
 
@@ -510,7 +511,7 @@ export function ReleasesPage() {
     mutationFn: (id: string) => api.deleteRelease(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["releases"] });
-      pushToast({ title: "Release deleted", tone: "success" });
+      pushToast({ title: t("Release deleted"), tone: "success" });
     },
   });
 
@@ -520,7 +521,7 @@ export function ReleasesPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">Releases</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-900">{t("Releases")}</h1>
           <p className="text-xs text-zinc-600">
             Group multi-document publish/unpublish actions into atomic releases or schedule them
             for automatic execution by the background worker.
@@ -528,18 +529,18 @@ export function ReleasesPage() {
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
-          New release
+          {t("New release")}
         </Button>
       </div>
 
       {releases.length === 0 ? (
         <EmptyState
           icon={Rocket}
-          title="No releases created"
-          description="Create a release here and add draft entries from the Entry Editor inspector rail."
+          title={t("No releases created")}
+          description={t("Create a release here and add draft entries from the Entry Editor inspector rail.")}
           action={
             <Button size="sm" onClick={() => setCreateOpen(true)}>
-              Create first release
+              {t("Create first release")}
             </Button>
           }
         />
@@ -583,7 +584,7 @@ export function ReleasesPage() {
                         }}
                       >
                         <CalendarClock className="h-3.5 w-3.5" />
-                        Schedule
+                        {t("Schedule")}
                       </Button>
                       <Button
                         size="sm"
@@ -591,7 +592,7 @@ export function ReleasesPage() {
                         onClick={() => publishReleaseMut.mutate(rel.id)}
                       >
                         <Play className="h-3.5 w-3.5" />
-                        Publish now
+                        {t("Publish now")}
                       </Button>
                     </>
                   )}
@@ -618,7 +619,7 @@ export function ReleasesPage() {
                   <p className="text-zinc-500">
                     No entries attached yet. Open any document in{" "}
                     <Link to="/content-manager" className="text-indigo-700 underline">
-                      Content Manager
+                      {t("Content Manager")}
                     </Link>{" "}
                     and use "Add to Release".
                   </p>
@@ -666,11 +667,11 @@ export function ReleasesPage() {
       )}
 
       <Dialog open={Boolean(rescheduleId)} onOpenChange={(o) => !o && setRescheduleId(null)}>
-        <DialogContent title="Update Release Schedule">
+        <DialogContent title={t("Update Release Schedule")}>
           <div className="space-y-3 text-xs">
             <div>
               <label className="mb-1 block font-medium text-zinc-700">
-                Scheduled Publish Time (leave blank for manual)
+                {t("Scheduled Publish Time (leave blank for manual)")}
               </label>
               <Input
                 type="datetime-local"
@@ -680,14 +681,14 @@ export function ReleasesPage() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" size="sm" onClick={() => setRescheduleId(null)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 size="sm"
                 disabled={rescheduleMut.isPending}
                 onClick={() => rescheduleMut.mutate()}
               >
-                Save schedule
+                {t("Save schedule")}
               </Button>
             </div>
           </div>
@@ -695,19 +696,19 @@ export function ReleasesPage() {
       </Dialog>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent title="Create Release Group">
+        <DialogContent title={t("Create Release Group")}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Release Name</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Release Name")}</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Spring Launch Campaign"
+                placeholder={t("Spring Launch Campaign")}
               />
             </div>
             <div>
               <label className="mb-1 block font-medium text-zinc-700">
-                Scheduled Publish Time (optional)
+                {t("Scheduled Publish Time (optional)")}
               </label>
               <Input
                 type="datetime-local"
@@ -715,19 +716,19 @@ export function ReleasesPage() {
                 onChange={(e) => setScheduledLocal(e.target.value)}
               />
               <p className="mt-1 text-[11px] text-zinc-500">
-                Leave empty for manual execution, or set a timestamp for the background worker.
+                {t("Leave empty for manual execution, or set a timestamp for the background worker.")}
               </p>
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 size="sm"
                 disabled={!name.trim() || createMut.isPending}
                 onClick={() => createMut.mutate()}
               >
-                Create release
+                {t("Create release")}
               </Button>
             </div>
           </div>
@@ -774,10 +775,10 @@ export function WorkflowsPage() {
       setName("");
       setSelectedRoles([]);
       setRequireForPublish(false);
-      pushToast({ title: "Workflow stage created", tone: "success" });
+      pushToast({ title: t("Workflow stage created"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Failed to create stage", description: e.message, tone: "error" }),
+      pushToast({ title: t("Failed to create stage"), description: e.message, tone: "error" }),
   });
 
   const togglePublishGateMut = useMutation({
@@ -785,7 +786,7 @@ export function WorkflowsPage() {
       api.updateWorkflowStage(id, { requireForPublish: next }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflow-stages"] });
-      pushToast({ title: "Updated workflow publish gate", tone: "success" });
+      pushToast({ title: t("Updated workflow publish gate"), tone: "success" });
     },
   });
 
@@ -809,10 +810,10 @@ export function WorkflowsPage() {
     mutationFn: (id: string) => api.deleteWorkflowStage(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["workflow-stages"] });
-      pushToast({ title: "Stage deleted", tone: "success" });
+      pushToast({ title: t("Stage deleted"), tone: "success" });
     },
     onError: (e: Error) =>
-      pushToast({ title: "Cannot delete stage", description: e.message, tone: "error" }),
+      pushToast({ title: t("Cannot delete stage"), description: e.message, tone: "error" }),
   });
 
   const stages = stagesQuery.data ?? [];
@@ -823,7 +824,7 @@ export function WorkflowsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold tracking-tight text-zinc-900">
-            Review Workflows
+            {t("Review Workflows")}
           </h1>
           <p className="text-xs text-zinc-600">
             Customize editorial stages, role transition permissions, and mandatory publish-approval
@@ -832,7 +833,7 @@ export function WorkflowsPage() {
         </div>
         <Button size="sm" onClick={() => setCreateOpen(true)}>
           <Plus className="h-3.5 w-3.5" />
-          Add stage
+          {t("Add stage")}
         </Button>
       </div>
 
@@ -864,7 +865,7 @@ export function WorkflowsPage() {
             header: "Role Gate",
             render: (s) =>
               s.allowedRoleIds.length === 0 ? (
-                <Badge tone="neutral">All admin roles</Badge>
+                <Badge tone="neutral">{t("All admin roles")}</Badge>
               ) : (
                 <Badge tone="mono">{s.allowedRoleIds.length} role(s)</Badge>
               ),
@@ -883,7 +884,7 @@ export function WorkflowsPage() {
                 {s.requireForPublish && (
                   <Badge tone="emerald">
                     <CheckCircle2 className="h-3 w-3" />
-                    Publish gate
+                    {t("Publish gate")}
                   </Badge>
                 )}
               </div>
@@ -900,7 +901,7 @@ export function WorkflowsPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="Move stage up"
+                    title={t("Move stage up")}
                     disabled={idx <= 0 || reorderStageMut.isPending}
                     onClick={() => reorderStageMut.mutate({ idx, dir: -1 })}
                   >
@@ -909,7 +910,7 @@ export function WorkflowsPage() {
                   <Button
                     size="sm"
                     variant="ghost"
-                    title="Move stage down"
+                    title={t("Move stage down")}
                     disabled={idx < 0 || idx >= stages.length - 1 || reorderStageMut.isPending}
                     onClick={() => reorderStageMut.mutate({ idx, dir: 1 })}
                   >
@@ -936,18 +937,18 @@ export function WorkflowsPage() {
       />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent title="Add Review Workflow Stage">
+        <DialogContent title={t("Add Review Workflow Stage")}>
           <div className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Stage Name</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Stage Name")}</label>
               <Input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Legal Sign-Off"
+                placeholder={t("Legal Sign-Off")}
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-700">Badge Color</label>
+              <label className="mb-1 block font-medium text-zinc-700">{t("Badge Color")}</label>
               <div className="flex items-center gap-2">
                 <input
                   type="color"
@@ -987,19 +988,19 @@ export function WorkflowsPage() {
               </div>
             </div>
             <div className="flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3 py-2">
-              <span>Require this stage before entries can be published</span>
+              <span>{t("Require this stage before entries can be published")}</span>
               <Switch checked={requireForPublish} onCheckedChange={setRequireForPublish} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" size="sm" onClick={() => setCreateOpen(false)}>
-                Cancel
+                {t("Cancel")}
               </Button>
               <Button
                 size="sm"
                 disabled={!name.trim() || createMut.isPending}
                 onClick={() => createMut.mutate()}
               >
-                Create stage
+                {t("Create stage")}
               </Button>
             </div>
           </div>
@@ -1036,7 +1037,7 @@ export function AuditLogsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold tracking-tight text-zinc-900">Audit Logs</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-zinc-900">{t("Audit Logs")}</h1>
         <p className="text-xs text-zinc-600">
           Immutable trail of administrator mutations across schemas, documents, media, roles,
           tokens, releases, and workflows (credentials automatically redacted).
@@ -1050,7 +1051,7 @@ export function AuditLogsPage() {
             setActionFilter(e.target.value);
             setPage(1);
           }}
-          placeholder="Filter action (e.g. entry.publish, schema.create)..."
+          placeholder={t("Filter action (e.g. entry.publish, schema.create)...")}
           className="max-w-xs font-mono text-xs"
         />
         <Input
@@ -1059,7 +1060,7 @@ export function AuditLogsPage() {
             setActorFilter(e.target.value);
             setPage(1);
           }}
-          placeholder="Filter actor email or token..."
+          placeholder={t("Filter actor email or token...")}
           className="max-w-xs font-mono text-xs"
         />
       </div>
@@ -1121,7 +1122,7 @@ export function AuditLogsPage() {
             render: (r) => (
               <Button size="sm" variant="ghost" onClick={() => setSelectedLog(r)}>
                 <ShieldAlert className="h-3.5 w-3.5" />
-                Payload
+                {t("Payload")}
               </Button>
             ),
           },
@@ -1140,7 +1141,7 @@ export function AuditLogsPage() {
               disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
-              Previous
+              {t("Previous")}
             </Button>
             <Button
               size="sm"
@@ -1148,7 +1149,7 @@ export function AuditLogsPage() {
               disabled={page >= pagination.pageCount}
               onClick={() => setPage((p) => p + 1)}
             >
-              Next
+              {t("Next")}
             </Button>
           </div>
         </div>
@@ -1160,11 +1161,11 @@ export function AuditLogsPage() {
             <div className="space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2 rounded border border-zinc-200 bg-zinc-50 p-2.5">
                 <div>
-                  <span className="text-zinc-500">Event ID:</span>{" "}
+                  <span className="text-zinc-500">{t("Event ID:")}</span>{" "}
                   <span className="font-mono">{selectedLog.id}</span>
                 </div>
                 <div>
-                  <span className="text-zinc-500">IP:</span>{" "}
+                  <span className="text-zinc-500">{t("IP:")}</span>{" "}
                   <span className="font-mono">{selectedLog.ipAddress ?? "local"}</span>
                 </div>
               </div>

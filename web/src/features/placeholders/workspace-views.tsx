@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { Link, useParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ interface ModuleSpec {
 
 const SPECS: Record<string, ModuleSpec> = {
   "content-manager": {
-    title: "Content Manager",
+    title: t("Content Manager"),
     phase: "Phase 3",
     summary:
       "Author, filter, localize, and publish entries across collection and single types using Strapi v5 Document Service semantics.",
@@ -25,7 +26,7 @@ const SPECS: Record<string, ModuleSpec> = {
     ],
   },
   "content-type-builder": {
-    title: "Content-Type Builder",
+    title: t("Content-Type Builder"),
     phase: "Phase 2",
     summary:
       "Runtime schema modeling engine generating SQLite tables, indexes, and REST/GraphQL endpoints with zero server restarts.",
@@ -37,7 +38,7 @@ const SPECS: Record<string, ModuleSpec> = {
     ],
   },
   "media-library": {
-    title: "Media Library",
+    title: t("Media Library"),
     phase: "Phase 4",
     summary:
       "Asset storage, hierarchical folders, responsive format generation, and focal-point cropping.",
@@ -76,7 +77,7 @@ export function ModulePlaceholderPage({ moduleKey }: { moduleKey: string }) {
               Settings: {section.replace(/-/g, " ")}
             </h1>
             <p className="mt-0.5 text-xs text-zinc-600">
-              Platform governance, API tokens, webhooks, localization, and data transfer configuration.
+              {t("Platform governance, API tokens, webhooks, localization, and data transfer configuration.")}
             </p>
           </div>
           <Badge tone="indigo">Scheduled in Phases 1–6</Badge>
@@ -84,16 +85,16 @@ export function ModulePlaceholderPage({ moduleKey }: { moduleKey: string }) {
 
         <div className="rounded-md border border-zinc-200 bg-white p-5 text-xs text-zinc-600">
           <p className="font-medium text-zinc-900">
-            Underlying SQLite schema for <code className="font-mono">{section}</code> is already migrated.
+            {t("Underlying SQLite schema for")} <code className="font-mono">{section}</code> {t("is already migrated.")}
           </p>
           <p className="mt-1.5">
-            Tables <code className="font-mono">api_tokens</code>,{" "}
-            <code className="font-mono">webhooks</code>,{" "}
-            <code className="font-mono">locales</code>,{" "}
-            <code className="font-mono">releases</code>,{" "}
+            {t("Tables")} <code className="font-mono">api_tokens</code>,{" "}
+            <code className="font-mono">{t("webhooks")}</code>,{" "}
+            <code className="font-mono">{t("locales")}</code>,{" "}
+            <code className="font-mono">{t("releases")}</code>,{" "}
             <code className="font-mono">workflow_stages</code>, and{" "}
             <code className="font-mono">audit_logs</code> are provisioned in{" "}
-            <code className="font-mono">0001_init_core.sql</code> and ready for service wiring.
+            <code className="font-mono">0001_init_core.sql</code> {t("and ready for service wiring.")}
           </p>
         </div>
       </div>
@@ -114,7 +115,7 @@ export function ModulePlaceholderPage({ moduleKey }: { moduleKey: string }) {
 
       <div className="overflow-hidden rounded-md border border-zinc-200 bg-white">
         <div className="border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
-          <span className="text-xs font-semibold text-zinc-900">Provisioned SQLite tables</span>
+          <span className="text-xs font-semibold text-zinc-900">{t("Provisioned SQLite tables")}</span>
           <div className="flex flex-wrap gap-1.5">
             {spec.tables.map((t) => (
               <Badge key={t} tone="mono">
@@ -134,7 +135,7 @@ export function ModulePlaceholderPage({ moduleKey }: { moduleKey: string }) {
 
       <div>
         <Button variant="secondary" size="sm" asChild>
-          <Link to="/">Return to system overview</Link>
+          <Link to="/">{t("Return to system overview")}</Link>
         </Button>
       </div>
     </div>

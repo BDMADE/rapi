@@ -13,8 +13,9 @@ pub use auth::{AdminUserRecord, AuthRepository, SessionRecord};
 pub use content_repo::DynamicRepository;
 pub use governance_repo::{GovernanceRepository, InsertAuditLogInput};
 pub use integrations_repo::{
-    EndUserRecord, IntegrationsRepository, RecordEmailOutboxInput, RecordWebhookDeliveryInput,
-    WebhookRecord,
+    AdminSsoProviderRecord, CreateEmailTemplateRecord, EmailSettingsRecord, EndUserRecord,
+    IntegrationsRepository, RecordEmailOutboxInput, RecordWebhookDeliveryInput,
+    UpdateEmailTemplateRecord, UpsertEmailSettingsRecord, WebhookRecord,
 };
 pub use media_repo::{InsertMediaInput, MediaRepository};
 pub use pool::DbPools;

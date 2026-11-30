@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   Blocks,
@@ -20,23 +21,23 @@ import { useNavigate } from "react-router-dom";
 import { useUiStore } from "@/app/store";
 
 const COMMAND_ITEMS = [
-  { label: "System overview", path: "/", group: "Workspace", icon: LayoutDashboard },
-  { label: "Content Manager", path: "/content-manager", group: "Workspace", icon: Database },
-  { label: "Content-Type Builder", path: "/content-type-builder", group: "Builder", icon: Blocks },
-  { label: "Media Library", path: "/media-library", group: "Workspace", icon: FolderOpen },
+  { label: t("System overview"), path: "/", group: "Workspace", icon: LayoutDashboard },
+  { label: t("Content Manager"), path: "/content-manager", group: "Workspace", icon: Database },
+  { label: t("Content-Type Builder"), path: "/content-type-builder", group: "Builder", icon: Blocks },
+  { label: t("Media Library"), path: "/media-library", group: "Workspace", icon: FolderOpen },
   { label: "Releases & Scheduled Publishing", path: "/settings/releases", group: "Governance", icon: Rocket },
-  { label: "Review Workflows", path: "/settings/workflows", group: "Governance", icon: GitPullRequest },
-  { label: "Audit Logs", path: "/settings/audit-logs", group: "Governance", icon: ScrollText },
+  { label: t("Review Workflows"), path: "/settings/workflows", group: "Governance", icon: GitPullRequest },
+  { label: t("Audit Logs"), path: "/settings/audit-logs", group: "Governance", icon: ScrollText },
   { label: "Roles & Permissions", path: "/users", group: "Governance", icon: ShieldCheck },
-  { label: "Internationalization (i18n)", path: "/settings/i18n", group: "Settings", icon: Globe },
-  { label: "Live Preview Settings", path: "/settings/preview", group: "Settings", icon: Eye },
-  { label: "API Tokens", path: "/settings/api-tokens", group: "Settings", icon: KeyRound },
-  { label: "Webhooks", path: "/settings/webhooks", group: "Settings", icon: Webhook },
+  { label: t("Internationalization (i18n)"), path: "/settings/i18n", group: "Settings", icon: Globe },
+  { label: t("Live Preview Settings"), path: "/settings/preview", group: "Settings", icon: Eye },
+  { label: t("API Tokens"), path: "/settings/api-tokens", group: "Settings", icon: KeyRound },
+  { label: t("Webhooks"), path: "/settings/webhooks", group: "Settings", icon: Webhook },
   { label: "Email Delivery & Templates", path: "/settings/email", group: "Settings", icon: Globe },
   { label: "Data Transfer & Strapi v5 Import", path: "/settings/data-transfer", group: "Settings", icon: Database },
-  { label: "GraphQL Explorer (/graphql)", path: "/graphql", external: true, group: "API", icon: FileJson },
-  { label: "First-admin onboarding", path: "/onboarding", group: "Auth", icon: ShieldCheck },
-  { label: "OpenAPI 3.1 JSON specification", path: "/openapi.json", external: true, group: "API", icon: FileJson },
+  { label: t("GraphQL Explorer (/graphql)"), path: "/graphql", external: true, group: "API", icon: FileJson },
+  { label: t("First-admin onboarding"), path: "/onboarding", group: "Auth", icon: ShieldCheck },
+  { label: t("OpenAPI 3.1 JSON specification"), path: "/openapi.json", external: true, group: "API", icon: FileJson },
 ];
 
 export function CommandDialog() {
@@ -71,18 +72,18 @@ export function CommandDialog() {
           aria-describedby={undefined}
           className="fixed left-1/2 top-[16%] z-50 w-full max-w-lg -translate-x-1/2 rounded-lg border border-zinc-200 bg-white shadow-xl focus:outline-none"
         >
-          <Dialog.Title className="sr-only">Jump to view</Dialog.Title>
+          <Dialog.Title className="sr-only">{t("Jump to view")}</Dialog.Title>
           <div className="flex items-center gap-2 border-b border-zinc-200 px-3 py-2.5">
             <Search className="h-4 w-4 text-zinc-400" />
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Jump to module, setting, or API resource..."
+              placeholder={t("Jump to module, setting, or API resource...")}
               className="w-full bg-transparent text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none"
             />
             <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] text-zinc-500">
-              ESC
+              {t("ESC")}
             </kbd>
           </div>
           <div className="max-h-72 overflow-y-auto p-1.5">

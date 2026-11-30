@@ -12,8 +12,9 @@ pub mod runtime;
 pub mod schema;
 
 pub use auth::{
-    builtin_permission_catalog, Actor, AdminRoleDto, AdminRoleSummary, AdminUserDto, ApiTokenDto,
-    AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem, PermissionRule, TokenType,
+    builtin_permission_catalog, Actor, AdminRoleDto, AdminRoleSummary, AdminSessionDto,
+    AdminUserDto, ApiTokenDto, AuthTokenResponse, CreatedTokenDto, PermissionCatalogItem,
+    PermissionRule, TokenType,
 };
 pub use content::{
     ContentVersionDto, DocumentQuery, PopulateFieldOpts, PopulateSpec, RelationConnectItem,
@@ -25,9 +26,10 @@ pub use governance::{
     ResolvedPreviewDto, WorkflowEntryDto, WorkflowStageDto,
 };
 pub use integrations::{
-    sanitize_csv_cell, validate_webhook_url, DataTransferSummaryDto, EmailOutboxDto,
-    EmailSettingsStatusDto, EmailTemplateDto, EndUserAuthResponse, EndUserDto, UserRoleDto,
-    WebhookDeliveryDto, WebhookDto, SUPPORTED_WEBHOOK_EVENTS,
+    sanitize_csv_cell, validate_webhook_url, AdminSsoProviderDto, AuthProviderConfigDto,
+    DataTransferSummaryDto, EmailOutboxDto, EmailSettingsStatusDto, EmailTemplateDto,
+    EndUserAuthResponse, EndUserDto, PublicSsoProviderDto, UpAdvancedSettingsDto, UserRoleDto,
+    WebhookDeliveryDto, WebhookDto, WorkflowConfigDto, SUPPORTED_WEBHOOK_EVENTS,
 };
 pub use media::{
     sanitize_filename, validate_storage_key, LocalDiskProvider, MediaFileDto, MediaFolderDto,

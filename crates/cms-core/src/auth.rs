@@ -11,6 +11,8 @@ pub struct AdminUserDto {
     pub is_active: bool,
     pub is_super_admin: bool,
     pub roles: Vec<AdminRoleSummary>,
+    pub interface_language: String,
+    pub interface_mode: String,
     pub last_login_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
@@ -112,6 +114,17 @@ pub struct AuthTokenResponse {
     pub refresh_token: String,
     pub user: AdminUserDto,
     pub permissions: Vec<PermissionRule>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AdminSessionDto {
+    pub id: String,
+    pub user_agent: Option<String>,
+    pub ip_address: Option<String>,
+    pub created_at: String,
+    pub expires_at: String,
+    pub is_current: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

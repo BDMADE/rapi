@@ -9,7 +9,7 @@ pub mod system;
 
 pub use auth::{
     AuthService, CreateAdminUserInput, CreateTokenInput, LoginInput, RegisterAdminInput,
-    UpdateAdminUserInput, UpsertRoleInput,
+    UpdateAdminUserInput, UpdateTokenInput, UpsertRoleInput,
 };
 pub use container::ServiceContainer;
 pub use content::ContentService;
@@ -20,10 +20,12 @@ pub use governance::{
     UpsertPreviewConfigInput, UpsertWorkflowEntryInput,
 };
 pub use integrations::{
-    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateWebhookInput, EndUserLoginInput,
-    EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput, IntegrationsService,
-    PlatformBundleDto, ResetPasswordInput, SendTestEmailInput, UpdateWebhookInput,
-    UpsertEmailTemplateInput,
+    AdminCreateEndUserInput, AdminUpdateEndUserInput, CreateEmailTemplateInput, CreateWebhookInput,
+    EndUserLoginInput, EndUserRegisterInput, ExportedDocumentItem, ForgotPasswordInput,
+    IntegrationsService, PlatformBundleDto, ResetPasswordInput, SendTestEmailInput,
+    UpdateAdminSsoProviderInput, UpdateAuthProviderInput, UpdateEmailSettingsInput,
+    UpdateUpAdvancedSettingsInput, UpdateWebhookInput, UpdateWorkflowConfigInput,
+    UpsertEmailTemplateInput, UpsertUserRoleInput,
 };
 pub use media::{CropImageInput, MediaService, UpdateMediaMetadataInput, UploadFileMetadata};
 pub use schema::SchemaService;
