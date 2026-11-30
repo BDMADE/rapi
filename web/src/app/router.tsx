@@ -7,9 +7,9 @@ import { EmptyState } from "@/components/ui/empty-state";
 import {
   ForgotPasswordPage,
   LoginPage,
-  OnboardingPage,
   ResetPasswordPage,
 } from "@/features/auth/auth-pages";
+import { OnboardingPage } from "@/features/auth/onboarding-page";
 import { ConfigureViewPage } from "@/features/content-manager/configure-view-page";
 import { ContentHistoryPage } from "@/features/content-manager/content-history-page";
 import { ContentManagerLayout } from "@/features/content-manager/content-manager-layout";

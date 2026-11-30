@@ -2,13 +2,12 @@ import { getInterfaceLanguage, setInterfaceLanguage, t } from "@/i18n";
 import { RapiMark } from "@/components/rapi-logo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { setRememberSession, useAuthStore } from "@/features/auth/auth-store";
 import { api } from "@/lib/api";
 
@@ -400,159 +399,6 @@ export function ForgotPasswordPage() {
         <Link to="/login" className="text-[#b7410e] hover:underline">
           {t("Ready to sign in?")}
         </Link>
-      </div>
-    </div>
-  );
-}
-
-const onboardingSchema = z
-  .object({
-    firstname: z.string().min(1, "First name is required"),
-    lastname: z.string().optional(),
-    email: z.string().email("Enter a valid email address"),
-    password: z
-      .string()
-      .min(8, "Password must be at least 8 characters")
-      .regex(/[A-Z]/, "Include at least one uppercase letter")
-      .regex(/[0-9]/, "Include at least one number"),
-    confirmPassword: z.string(),
-  })
-  .refine((d) => d.password === d.confirmPassword, {
-    path: ["confirmPassword"],
-    message: t("Passwords do not match"),
-  });
-
-type OnboardingValues = z.infer<typeof onboardingSchema>;
-
-export function OnboardingPage() {
-  const navigate = useNavigate();
-  const setSession = useAuthStore((s) => s.setSession);
-  const queryClient = useQueryClient();
-  const [serverError, setServerError] = useState<string | null>(null);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<OnboardingValues>({
-    resolver: zodResolver(onboardingSchema),
-  });
-
-  const registerMutation = useMutation({
-    mutationFn: api.registerAdmin,
-    onSuccess: (data) => {
-      setSession(data);
-      if (!applyLanguageAfterLogin(data.user.interfaceLanguage)) {
-        queryClient.invalidateQueries();
-        navigate("/", { replace: true });
-      }
-    },
-    onError: (err: Error) => {
-      setServerError(err.message);
-    },
-  });
-
-  const onSubmit = (values: OnboardingValues) => {
-    setServerError(null);
-    registerMutation.mutate({
-      email: values.email,
-      password: values.password,
-      firstname: values.firstname,
-      lastname: values.lastname ?? "",
-    });
-  };
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 p-4">
-      <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-6">
-        <div className="mb-4 flex items-center gap-2 text-indigo-700">
-          <ShieldCheck className="h-4 w-4" />
-          <span className="text-xs font-semibold">{t("Initial Super Admin Registration")}</span>
-        </div>
-
-        <h1 className="text-base font-semibold text-zinc-900">{t("Create your first administrator")}</h1>
-        <p className="mt-1 text-xs text-zinc-600">
-          {t("This account receives the built-in")} <code className="font-mono">{t("strapi-super-admin")}</code>{" "}
-          role seeded in SQLite.
-        </p>
-
-        {serverError && (
-          <div className="mt-4 rounded border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-            {serverError}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-3.5" noValidate>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="firstname" className="mb-1 block text-xs font-medium text-zinc-700">
-                {t("First name")}
-              </label>
-              <Input id="firstname" placeholder={t("Ada")} {...register("firstname")} />
-              {errors.firstname && (
-                <p className="mt-1 text-[11px] text-rose-600">{errors.firstname.message}</p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="lastname" className="mb-1 block text-xs font-medium text-zinc-700">
-                {t("Last name")}
-              </label>
-              <Input id="lastname" placeholder={t("Lovelace")} {...register("lastname")} />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="ob-email" className="mb-1 block text-xs font-medium text-zinc-700">
-              {t("Email")}
-            </label>
-            <Input
-              id="ob-email"
-              type="email"
-              placeholder={t("ada@rapi.local")}
-              {...register("email")}
-            />
-            {errors.email && (
-              <p className="mt-1 text-[11px] text-rose-600">{errors.email.message}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="ob-password"
-                className="mb-1 block text-xs font-medium text-zinc-700"
-              >
-                {t("Password")}
-              </label>
-              <Input id="ob-password" type="password" {...register("password")} />
-              {errors.password && (
-                <p className="mt-1 text-[11px] text-rose-600">{errors.password.message}</p>
-              )}
-            </div>
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="mb-1 block text-xs font-medium text-zinc-700"
-              >
-                {t("Confirm password")}
-              </label>
-              <Input id="confirmPassword" type="password" {...register("confirmPassword")} />
-              {errors.confirmPassword && (
-                <p className="mt-1 text-[11px] text-rose-600">{errors.confirmPassword.message}</p>
-              )}
-            </div>
-          </div>
-
-          <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
-            {registerMutation.isPending ? "Creating account..." : "Initialize administrator"}
-          </Button>
-        </form>
-
-        <div className="mt-4 text-center text-xs text-zinc-500">
-          <Link to="/login" className="hover:text-zinc-900">
-            {t("Already have an account? Sign in")}
-          </Link>
-        </div>
       </div>
     </div>
   );
